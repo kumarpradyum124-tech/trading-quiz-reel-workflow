@@ -215,3 +215,12 @@ Each entry has the same parts:
   - switch the pop-out to full opacity at once, and let the head rise out as the face slides up
   - keep at least 50 px between the hair and the question text (bubble y 1320, `face_up` 0.40, question y 975)
   - check a strip of bubble crops every 0.3 s through the countdown, not one still
+
+### L29. The explanation felt boring without captions, and the circle frame didn't land
+- **What happened:** after v2 the creator asked for a square face frame instead of the circle, and for on-screen captions because the reel "is looking boring".
+- **Cost:** a third version (v3).
+- **Rule:**
+  - voiceover captions are now standard: `captions` in `project.json`, one text per speech segment, `*green*` / `~red~` key words, y 1290, 64 px, until "SAHI JAWAB"
+  - the words come from the script (no ASR), so say so at delivery and ask the creator to flag any line they said differently
+  - chunk captions in balanced pieces; greedy chunking left one-word chunks like "hua." and cost a second render
+  - the face frame is a rounded square (`BUBBLE_CORNER` 0.16), not a circle

@@ -202,6 +202,7 @@ def _smooth_shots(a, k):              # smooth each shot separately so the crop 
     b = [0] + [c for c in HOOK_CUTS if 0 < c < len(a)] + [len(a)]
     return np.concatenate([np.convolve(np.pad(a[x:y], k // 2, mode='edge'), np.ones(k) / k, 'valid')
                            for x, y in zip(b, b[1:]) if y > x])
+BUB_CORNER = float(PJ.get('BUBBLE_CORNER', 1.0))
 FACE_S = _smooth_shots(_w, _k) * 2.15   # crop side
 MASKS = np.load(POPOUT.get('masks', 'popout_masks.npy'), mmap_mode='r') if POPOUT else None
 MASK_LUT = (np.clip((np.arange(256) - 90) / (200 - 90), 0, 1) * 255).astype(np.uint8)
@@ -252,7 +253,7 @@ def draw_face(ctx, frame, fi, v):
     rad = BUB_R * q
     hw = hw0 + (rad - hw0) * p
     hh = hh0 + (rad - hh0) * p
-    rr = rad * p
+    rr = rad * p * BUB_CORNER          # 1 = circle, ~0.15 = square with rounded corners
     surf = cairo.ImageSurface.create_for_data(memoryview(frame).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)
     if p > 0.02:     # soft shadow/glow behind the bubble
         for wdt, al in ((26, 0.10), (14, 0.16)):
@@ -304,6 +305,75 @@ def draw_face(ctx, frame, fi, v):
         ctx.mask(g)
         ctx.restore()
 
+# ---------------------------------------------------------------- voiceover captions
+# project.json "captions": {"texts": {"clip2": ["text of segment 0", ...], ...}, "y": 1300, "size": 54,
+#   "max_chars": 20, "until": "T_ANSWER"}. One text per speech segment of the clip (print the segments
+#   first, LESSONS L15). *word* = green, ~word~ = red. Each segment is cut into chunks of <= max_chars,
+#   timed in proportion to their length. No speech recognition: the words come from the script.
+RED8 = (255, 77, 77)
+def _parts(chunk):
+    out, col, buf = [], WHITE, ''
+    for ch in chunk:
+        if ch in '*~':
+            if buf:
+                out.append((buf, col))
+            buf = ''
+            tgt = GREEN8 if ch == '*' else RED8
+            col = WHITE if col == tgt else tgt
+        else:
+            buf += ch
+    if buf:
+        out.append((buf, col))
+    return out
+CAPS = []                                   # (t0, t1, sprite)
+_CP = PJ.get('captions')
+if _CP:
+    _starts = dict(clip2=V2, clip3=V3, clip4=V4, clip5=V5)
+    _until = {'T_ANSWER': T_ANSWER, 'END': END}.get(_CP.get('until', 'T_ANSWER'), T_ANSWER)
+    _mc = _CP.get('max_chars', 20)
+    for clip, texts in _CP['texts'].items():
+        segs = SEG[clip]['segments']
+        if len(texts) != len(segs):
+            print('WARNING captions: %s has %d texts for %d segments' % (clip, len(texts), len(segs)))
+        for (a, b), txt in zip(segs, texts):
+            words = txt.split()
+            plain_len = lambda ws: len(' '.join(ws).replace('*', '').replace('~', ''))
+            n = max(1, math.ceil(plain_len(words) / _mc))     # balanced chunks: no one-word leftovers
+            while True:
+                target, chunks, cur = plain_len(words) / n, [], []
+                for w_ in words:
+                    if cur and plain_len(cur + [w_]) > target + 3:
+                        chunks.append(' '.join(cur)); cur = [w_]
+                    else:
+                        cur.append(w_)
+                if cur:
+                    chunks.append(' '.join(cur))
+                if all(plain_len(c.split()) <= _mc + 3 for c in chunks) or n > 8:
+                    break
+                n += 1
+            # keep colour markers balanced inside each chunk
+            fixed, open_ = [], ''
+            for c in chunks:
+                c = open_ + c
+                open_ = ''
+                for m in '*~':
+                    if c.count(m) % 2:
+                        c += m; open_ = m
+                fixed.append(c)
+            lens = [max(4, len(c.replace('*', '').replace('~', ''))) for c in fixed]
+            t = _starts[clip] + a
+            for c, L in zip(fixed, lens):
+                d = (b - a) * L / sum(lens)
+                t0, t1 = t, min(t + d + 0.12, _until)
+                if t0 < _until:
+                    CAPS.append((t0, t1, sprite(_parts(c), _CP.get('size', 54), 800, stroke=7,
+                                                 pill=dict(fill=(0, 0, 0, 150), padx=26, pady=18))))
+                t += d
+    for i in range(len(CAPS) - 1):                # hold each chunk until the next one starts
+        if CAPS[i + 1][0] - CAPS[i][1] < 0.45:
+            CAPS[i] = (CAPS[i][0], CAPS[i + 1][0], CAPS[i][2])
+CAP_Y = _CP.get('y', 1300) if _CP else 1300
+
 # ---------------------------------------------------------------- frame
 def frame_at(f, hook=None):
     v = f / FPS
@@ -337,6 +407,10 @@ def frame_at(f, hook=None):
     if v > T_FOLLOW:
         s, a = pop(v, T_FOLLOW)
         put(ctx, SP_FOLLOW, W / 2, 1410, s, a)
+    for t0, t1, sp in CAPS:
+        if t0 <= v < t1:
+            s, a = pop(v, t0, 0.18)
+            put(ctx, sp, W / 2, CAP_Y, s, a)
     if v > T_DISC:
         put(ctx, SP_DISC, W / 2, 1474, 1.0, 0.9 * seg(v, T_DISC, T_DISC + 0.4))
 

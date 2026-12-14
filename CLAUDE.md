@@ -7,9 +7,11 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
 - **Format:** vertical 9:16 Instagram Reels, 1080×1920, 30 fps.
 - **Language:** on-screen text in **Hinglish (Roman script)**, for example "Tum kya karoge?". The creator speaks Hinglish.
 - **Preferences already given (don't ask again):**
-  - The hook is on camera. The face then shrinks into a circular bubble when the chart appears.
+  - The hook is on camera. The face then shrinks into a framed bubble when the chart appears.
   - The countdown is **3 seconds**.
-  - During the countdown the creator **breaks the frame**: head and hands come out of the circular bubble (`POPOUT` in `project.json`, `src/segment_person.py`).
+  - The face frame is a **rounded square**, not a circle (`BUBBLE_CORNER` 0.16 in `project.json`).
+  - During the countdown the creator **breaks the frame**: head and hands come out of the square (`POPOUT` in `project.json`, `src/segment_person.py`).
+  - **Bold voiceover captions** run under the chart during the explanation (`captions` in `project.json`), with key words in green or red.
   - After the countdown, the explanation is **voice only**, with **soft music + sound effects** under the voice.
   - Keep the **explanation pace brisk**: voice at 1.10× tempo, pauses 0.4 s or shorter.
   - **Everything must sit inside the Instagram safe zone** (docs/06-instagram-safe-zone.md).

@@ -40,5 +40,35 @@
   540,
   1320,
   160
- ]
+ ],
+ "BUBBLE_CORNER": 0.16,
+ "captions": {
+  "y": 1290,
+  "size": 64,
+  "max_chars": 17,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Dekho, price upar ek hi level tak *do baar* gaya,",
+    "aur dono baar wahan se ~reject~ hua.",
+    "*Buyers* us level ke upar nahi le ja paaye."
+   ],
+   "clip3": [
+    "Lekin beech ka jo low tha,",
+    "wahi *neckline support* tha.",
+    "Aur price ne us neckline ko ~tod diya,~ matlab ab ~sellers~ control mein hain."
+   ],
+   "clip4": [
+    "Ab price wapas *neckline* tak aaya, lekin upar nahi ja paaya.",
+    "Jo support tha, wahi ab ~resistance~ ban gaya.",
+    "Isko kehte hain *Double Top.*"
+   ],
+   "clip5": [
+    "Aur jaise hi retest reject hua,",
+    "~Breakdown neeche!~",
+    "Tumne kya choose kiya?",
+    "Comment mein batao, aur aise chart quizzes ke liye follow karo @tradewith_pradyum."
+   ]
+  }
+ }
 }

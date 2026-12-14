@@ -205,3 +205,13 @@ Each entry has the same parts:
 - **What happened:** "tum kya karoge" landed at 2.5 s, but the zoom was hard-coded at 2.75 s. The question text then popped over the candles in the wide view (L16 again).
 - **Cost:** a re-check of stills.
 - **Rule:** the zoom now follows `V_Q` (`ZOOM_Q`), and the question pops at `T_QTEXT`. Set `T_QTEXT` so the text appears after the zoom is about 70% done.
+
+### L28. The first break-the-frame popped the shirt out too
+- **What happened:** v1 drew the whole person mask outside the circle above its centre line. The shoulders stuck out as faded red wings, forearms faded out at the cut line, the head faded in as a half-transparent ghost, and the head nearly touched the question text. The creator rejected it.
+- **Cost:** a full revision (v2).
+- **Rule:**
+  - pop out **hair + skin + accessories only** (`popout_masks.npy`), never clothes, so the shirt stays inside the circle
+  - set the cut line near the bubble's bottom (`cut` 0.9), so arms don't fade out mid-forearm
+  - switch the pop-out to full opacity at once, and let the head rise out as the face slides up
+  - keep at least 50 px between the hair and the question text (bubble y 1320, `face_up` 0.40, question y 975)
+  - check a strip of bubble crops every 0.3 s through the countdown, not one still

@@ -3,11 +3,42 @@
  "V_AUR": 0.85,
  "V_Q": 2.5,
  "T_HOOKTXT": 0.2,
- "HOOK_CUTS": [4.133],
+ "HOOK_CUTS": [
+  4.133
+ ],
  "QUESTION_Y": 975,
  "T_QTEXT": 2.85,
- "END_VIEW": [31, 54, 540, 863, 1.0],
- "POPOUT": {"lead": 0.35, "face_up": 0.50, "cut": 0.0, "feather": 30},
- "anchors": {"circles": [2.93, 3.53], "line1": 0.35, "line2": 1.74, "sup_cap": 3.52,
-             "pattern": 6.83, "brk": 1.65, "answer": 2.8, "comment": 4.16, "follow": 6.5}
+ "END_VIEW": [
+  31,
+  54,
+  540,
+  863,
+  1.0
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.4,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "anchors": {
+  "circles": [
+   2.93,
+   3.53
+  ],
+  "line1": 0.35,
+  "line2": 1.74,
+  "sup_cap": 3.52,
+  "pattern": 6.83,
+  "brk": 1.65,
+  "answer": 2.8,
+  "comment": 4.16,
+  "follow": 6.5
+ },
+ "BUBBLE": [
+  540,
+  1320,
+  160
+ ]
 }

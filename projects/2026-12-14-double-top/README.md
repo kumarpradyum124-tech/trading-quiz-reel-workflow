@@ -20,7 +20,7 @@ No speech recognition, so phrase boundaries came from the energy profile (dips) 
 - `chart_config.json` (= `configs/double_top.json`), `chart_preview.png`, `script.md`
 - `project.json`: the per-project knobs for `compose.py` (hook timing, anchors, end view, pop-out)
 - `segments.json`, `timeline.json`
-- `popout_safe_zone_check.png`: the break-the-frame bubble at 00:01 with the safe-zone overlay
+- `popout_safe_zone_check.png`: the v2 break-the-frame bubble at 5.2 s
 
 ## v1 timeline (39.1 s)
 | Output time (s) | Event |
@@ -28,7 +28,7 @@ No speech recognition, so phrase boundaries came from the energy profile (dips) 
 | 0.00 | Full-screen face, "Tum ek TRADER ho..." pops at 0.2 |
 | 0.85-1.45 | Face shrinks into the bubble, chart builds 1.05-2.5 |
 | 2.47-2.97 | Zoom to the question; "Tum kya karoge?" pops at 2.85 (y 975) |
-| 3.58-3.93 | Pop-out ramps in: face moves up in the bubble, head and hands break out |
+| 3.58-3.93 | Pop-out ramps in: face slides up in the bubble (centre 540,1320), head, arms and hands break out; shirt stays inside |
 | 3.93-6.93 | Countdown 00:03 -> 00:01 |
 | 7.38 | Clip 2: resistance line, circles at 10.31 / 10.91 |
 | 14.66 | Clip 3: neckline at 16.40, caption at 18.18 |
@@ -39,3 +39,5 @@ No speech recognition, so phrase boundaries came from the energy profile (dips) 
 ## Revision log
 - 2026-12-14: chart, preview and script sent with the recording brief.
 - 2026-12-14: v1 delivered (39.1 s) with the break-the-frame countdown bubble.
+- **Creator feedback on v1:** "the circle you broke is not ok". In v1 the whole person mask popped out above the bubble's centre line, so the shoulders stuck out as faded red wings, forearms faded half-way at the cut line, the head faded in as a ghost, and the head almost touched the question text.
+- 2026-12-14: **v2** delivered. Pop-out uses hair + skin + accessories only (no clothes), so the shirt stays in the circle. The cut line moved to cy + 0.9R, the pop-out goes to full opacity at once while the face slides up, and the bubble moved to y 1320 with `face_up` 0.40.

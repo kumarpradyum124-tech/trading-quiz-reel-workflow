@@ -195,7 +195,7 @@ CHART_LINES = ['Aur tumhare saamne', 'ye chart hai…']
 CHART_T = [R.Txt(s, INTER, 45, res=1.0) for s in CHART_LINES]
 
 # ---------------------------------------------------------------- face video
-BUB_C, BUB_R = (540.0, 1290.0), 160.0
+BUB_C, BUB_R = tuple(PJ.get('BUBBLE', [540.0, 1290.0]))[:2], float(PJ.get('BUBBLE', [0, 0, 160.0])[2])
 _w = FACE[:, 2]
 _k = 45
 def _smooth_shots(a, k):              # smooth each shot separately so the crop snaps at a jump cut
@@ -203,7 +203,7 @@ def _smooth_shots(a, k):              # smooth each shot separately so the crop 
     return np.concatenate([np.convolve(np.pad(a[x:y], k // 2, mode='edge'), np.ones(k) / k, 'valid')
                            for x, y in zip(b, b[1:]) if y > x])
 FACE_S = _smooth_shots(_w, _k) * 2.15   # crop side
-MASKS = np.load('person_masks.npy', mmap_mode='r') if POPOUT else None
+MASKS = np.load(POPOUT.get('masks', 'popout_masks.npy'), mmap_mode='r') if POPOUT else None
 MASK_LUT = (np.clip((np.arange(256) - 90) / (200 - 90), 0, 1) * 255).astype(np.uint8)
 
 class HookVideo:
@@ -276,12 +276,14 @@ def draw_face(ctx, frame, fi, v):
         ctx.set_line_width(5)
         ctx.stroke()
     if po > 0.001 and MASKS is not None and p > 0.98:
-        # break the frame: the creator (person mask) is drawn again on top of the ring, everywhere
-        # above the bubble's cut line, so head and hands come out of the circle; below it the body
-        # stays inside. The cut line fades over `feather` px so arms don't end in a hard edge.
+        # break the frame: head, arms and hands (popout mask = hair + skin, no clothes) are drawn
+        # again on top of the ring, so they come out of the circle while the shirt and shoulders stay
+        # inside. Nothing pops out below the cut line (cy + cut * R), so hands at the waist don't float.
         mk = cv2.resize(np.asarray(MASKS[min(fi, len(MASKS) - 1)]), (W, H), interpolation=cv2.INTER_LINEAR)
         mk = MASK_LUT[mk]                   # drop the faint background haze, keep a soft edge
-        mk = (mk.astype(np.uint16) * int(255 * po) // 255).astype(np.uint16)
+        # full opacity almost at once: the head then rises out from behind the ring as the face slides
+        # up, instead of a half-transparent ghost fading in over it
+        mk = (mk.astype(np.uint16) * int(255 * clamp(po * 5)) // 255).astype(np.uint16)
         person = (frame.astype(np.uint16) * mk[..., None] // 255).astype(np.uint8)
         person[..., 3] = mk.astype(np.uint8)
         ps = cairo.ImageSurface.create_for_data(memoryview(person).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)

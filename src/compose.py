@@ -73,6 +73,7 @@ R.TL.update(
     circles=[V2 + s2[2][0] + 0.25, V2 + s2[2][0] + 0.85, V2 + s2[2][0] + 1.45], circ_dur=0.4,
     hs_win=(V2 + 0.4, V3), hs_cap=(V2 + 0.5, V2 + 1.5), hs_out=(V3 - 0.4, V3 - 0.15),
     # step 2 (clip 3): rising trendline + caption
+    sup_box=(V3 + 0.35, V3 + 0.7), brace=(V3 + 0.5, V3 + 0.85),   # zone-1 configs only
     sup_cap=(V3 + s3[1][0], V3 + s3[1][0] + 0.9),
     # step 3 (clip 4): squeeze box, arrow, caption
     liq_box=(V4 + 0.35, V4 + 0.65), liq_arrow=(V4 + 0.5, V4 + 0.85), liq_cap=(V4 + 0.7, V4 + 1.8),

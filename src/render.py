@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trading-quiz candlestick reel — 1080x1920, 30 fps, 22.8 s.
+"""Trading-quiz candlestick reel — 1080x1920, 30 fps, 19.8 s.
 
 Usage:
   QUIZ_CONFIG=quiz.json python3 render.py stills 5.5 13.5 ...   -> frames/t_XX.png
@@ -12,7 +12,7 @@ import cairocffi as cairo
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1080, 1920, 30
-DUR = 22.8
+DUR = 19.8
 NFRAMES = round(DUR * FPS)
 
 def _font(names):
@@ -150,9 +150,9 @@ CAMS = {
     'sup':  _cam_putting(_sup_mid, (481, 1001) if SUP_BOX else (540, 900), 1.5),   # zone 1 / step-2 lines mid-frame
     'liq':  _cam_putting(_liq_mid, (601 if CFG['zone2_side'] == 'right' else W - 601, 836), 1.6),
 }
-CAM_SEGS = [(4.50, 5.00, 'base', 'quiz'), (11.00, 11.35, 'quiz', 'base'),
-            (11.45, 11.80, 'base', 'hs'), (14.10, 14.60, 'hs', 'sup'),
-            (17.20, 17.70, 'sup', 'liq'), (19.55, 20.15, 'liq', 'base')]
+CAM_SEGS = [(4.50, 5.00, 'base', 'quiz'), (8.00, 8.35, 'quiz', 'base'),
+            (8.45, 8.80, 'base', 'hs'), (11.10, 11.60, 'hs', 'sup'),
+            (14.20, 14.70, 'sup', 'liq'), (16.55, 17.15, 'liq', 'base')]
 
 def camera(t):
     cur = CAMS['base']
@@ -369,24 +369,24 @@ BUY_AR = (_quiz_w(712, 722), _quiz_w(836, 612))
 SELL_AR = (_quiz_w(712, 744), _quiz_w(836, 858))
 
 # ---------------------------------------------------------------- timeline
-# Every animation time lives here. The defaults are the 22.8 s template; a
+# Every animation time lives here. The defaults are the 19.8 s template (3 s countdown); a
 # voice-driven reel replaces TL (and CAM_SEGS) with times taken from the voiceover.
 TL = dict(
     build0=0.05, build_span=4.24, build_dur=0.25,      # question candles
-    brk0=19.70, brk_span=0.55, brk_dur=0.20,           # answer / breakout candles
-    rewind0=20.90, rewind_span=1.75,                   # loop rewind (set rewind0 huge to disable)
-    ui_win=(4.7, 11.4),
-    timer_in=(4.75, 5.15), timer_out=(10.95, 11.2),
-    timer_txt_in=(5.0, 5.2), timer_txt_out=(10.95, 11.1),
-    digits=[(5.0, 5), (6.6, 4), (7.7, 3), (8.8, 2), (9.9, 1)],
-    bs_in=(4.8, 5.15), bs_out=(11.0, 11.3),
-    arr_in=(4.85, 5.2), arr_out=(11.0, 11.3),
-    ann_out=(20.90, 21.15),
-    circles=[11.75, 12.05, 12.35], circ_dur=0.4,
-    lines={1: 11.70, 2: 14.55, 3: 17.60}, line_dur=0.6,
-    sup_box=(14.5, 14.85), brace=(14.65, 15.0), sup_cap=(14.75, 15.75),
-    liq_box=(17.55, 17.85), liq_arrow=(17.65, 18.0), liq_cap=(17.8, 18.9),
-    hs_win=(11.8, 14.25), hs_cap=(11.85, 12.9), hs_out=(14.0, 14.2),
+    brk0=16.70, brk_span=0.55, brk_dur=0.20,           # answer / breakout candles
+    rewind0=17.90, rewind_span=1.75,                   # loop rewind (set rewind0 huge to disable)
+    ui_win=(4.7, 8.4),
+    timer_in=(4.75, 5.15), timer_out=(7.95, 8.2),
+    timer_txt_in=(5.0, 5.2), timer_txt_out=(7.95, 8.1),
+    digits=[(5.0, 3), (6.0, 2), (7.0, 1)],             # 3 s countdown (CLAUDE.md preference)
+    bs_in=(4.8, 5.15), bs_out=(8.0, 8.3),
+    arr_in=(4.85, 5.2), arr_out=(8.0, 8.3),
+    ann_out=(17.90, 18.15),
+    circles=[8.75, 9.05, 9.35], circ_dur=0.4,
+    lines={1: 8.70, 2: 11.55, 3: 14.60}, line_dur=0.6,
+    sup_box=(11.5, 11.85), brace=(11.65, 12.0), sup_cap=(11.75, 12.75),
+    liq_box=(14.55, 14.85), liq_arrow=(14.65, 15.0), liq_cap=(14.8, 15.9),
+    hs_win=(8.8, 11.25), hs_cap=(8.85, 9.9), hs_out=(11.0, 11.2),
 )
 
 def candle_growth(i, t):

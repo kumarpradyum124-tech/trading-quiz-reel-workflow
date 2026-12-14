@@ -35,7 +35,7 @@ Research → Concept & chart → Script → Ask inputs + recording brief → Bui
 - **configs/:** chart configs: ascending triangle (BUY), head and shoulders (BUY), double top (SELL)
 - **projects/:** one folder per reel, with brief, inputs, timeline, feedback and lessons
 
-## Quick start (no voice): a 22.8 s template reel
+## Quick start (no voice): a 19.8 s template reel
 ```bash
 pip install --break-system-packages cairocffi
 bash src/make_reel.sh configs/example_double_top.json Double_Top_Quiz.mp4

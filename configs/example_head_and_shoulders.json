@@ -1,0 +1,143 @@
+{
+  "brand": "YOUR BRAND",
+  "title_white": "TRADING ",
+  "title_green": "QUIZ",
+  "closes": [
+    8,
+    14,
+    10,
+    22,
+    17,
+    30,
+    25,
+    38,
+    33,
+    46,
+    41,
+    52,
+    56,
+    98,
+    84,
+    88,
+    83,
+    87,
+    80,
+    76,
+    81,
+    77,
+    74,
+    79,
+    85,
+    91,
+    88,
+    93,
+    85,
+    79,
+    82,
+    78,
+    83,
+    87,
+    84,
+    86,
+    80,
+    66,
+    50,
+    38,
+    46,
+    42,
+    52,
+    58,
+    55,
+    64,
+    72,
+    76,
+    74,
+    78,
+    76,
+    79,
+    80,
+    84,
+    82,
+    89,
+    95,
+    93,
+    101,
+    108,
+    106,
+    114,
+    121
+  ],
+  "quiz_candles": 53,
+  "first_open": 32,
+  "seed": 7,
+  "ohlc_overrides": {
+    "0": [
+      32,
+      34,
+      5,
+      8
+    ]
+  },
+  "high_overrides": {
+    "13": 104,
+    "15": 90,
+    "17": 89,
+    "26": 96,
+    "27": 95,
+    "33": 89,
+    "34": 88.5
+  },
+  "low_overrides": {
+    "39": 29.5,
+    "41": 33
+  },
+  "clamp_range": [
+    48,
+    52,
+    73.2,
+    81.6
+  ],
+  "candle_spacing": 16.6,
+  "circles": [
+    [
+      16,
+      86.5
+    ],
+    [
+      26.5,
+      92.5
+    ],
+    [
+      33.5,
+      85.5
+    ]
+  ],
+  "circle_caption": [
+    "Potential head and",
+    "shoulders"
+  ],
+  "zone1": [
+    3.6,
+    41.5,
+    43.0,
+    29.0
+  ],
+  "zone1_brace_tip": 0.68,
+  "zone1_caption": [
+    "Tested support zone",
+    "and failed to break"
+  ],
+  "zone2": [
+    47.4,
+    52.6,
+    82.4,
+    72.4
+  ],
+  "zone2_caption": [
+    "Climbed back",
+    "to liquidity zone",
+    "and held"
+  ],
+  "zone2_side": "right",
+  "timer_backing": 0.0
+}

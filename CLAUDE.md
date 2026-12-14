@@ -1,0 +1,50 @@
+# CLAUDE.md: rules for making trading-quiz reels for @tradewith_pradyum
+
+Read this file first. Then read **LESSONS.md** in full **before doing any work**. The lessons are mistakes that already happened once; repeating one is the failure this repo exists to prevent.
+
+## Who this is for
+- **Creator:** Pradyum, Instagram **@tradewith_pradyum**. Timezone: Asia/Kolkata.
+- **Format:** vertical 9:16 Instagram Reels, 1080×1920, 30 fps.
+- **Language:** on-screen text in **Hinglish (Roman script)**, for example "Tum kya karoge?". The creator speaks Hinglish.
+- **Preferences already given (don't ask again):**
+  - The hook is on camera. The face then shrinks into a circular bubble when the chart appears.
+  - The countdown is **3 seconds**.
+  - After the countdown, the explanation is **voice only**, with **soft music + sound effects** under the voice.
+  - Keep the **explanation pace brisk**: voice at 1.10× tempo, pauses 0.4 s or shorter.
+  - **Everything must sit inside the Instagram safe zone** (docs/06-instagram-safe-zone.md).
+  - A small "Educational purpose only. Not financial advice." line goes at the end.
+  - Never use another creator's logo, music or exact captions.
+
+## The workflow (in order)
+| Step | Doc | Output |
+|---|---|---|
+| 1. Competitor research | docs/01-competitor-research.md | Reel shortlist and a frame-by-frame breakdown |
+| 2. Concept and chart | docs/02-chart-and-concept.md | Chart config JSON and a 5-panel preview PNG |
+| 3. Script | docs/03-script.md | Hinglish script: hook, steps, answer, CTA |
+| 4. Recording brief | docs/04-recording-brief.md, templates/ | Questions asked in one round, a shoot guide, a file list |
+| 5. Build the reel | docs/05-build-the-reel.md | Voice prep, face track, compose, mix, render |
+| 6. Safe zone | docs/06-instagram-safe-zone.md | Overlay check on stills before rendering |
+| 7. QA | docs/07-qa-checklist.md | Every box ticked before delivery |
+| 8. Deliver and revise | docs/08-delivery-and-revisions.md | MP4 plus a short summary; revision log updated |
+
+## Hard rules
+1. **Instagram links:** don't WebFetch them, because they are blocked. Use a browser (Claude in Chrome). If no browser is connected, ask the creator to connect one or to send the video file.
+2. **Ask for inputs in one go**, using `templates/inputs-questionnaire.md`. Never ask again for something listed under "Preferences already given".
+3. **No speech recognition is available** (Hugging Face is blocked), so:
+   - ask for **one audio file per script section**
+   - time the animations from silence-detected speech segments
+   - show the hook text in phrases, not word by word
+4. **Print the speech segments of every clip and check how many there are** before anchoring animations to them (LESSONS L15).
+5. **Look at stills with the safe-zone overlay** (`SAFE_OVERLAY=1`) at every key moment before the full render.
+6. One full render per request. Fix problems on stills first.
+7. Deliver the MP4 with a short summary: what's in it, what I assumed, what to check. Don't recap the steps.
+8. **At the end of every project:**
+   - add any new mistake to LESSONS.md, using `templates/lessons-entry-template.md`
+   - add a folder under `projects/` with the brief, script, config, timeline and revision log
+   - update "Preferences already given" if the creator stated a new one
+
+## Repo map
+- `src/`: all code. Its README explains each script.
+- `configs/`: chart configs (examples and real projects).
+- `templates/`: questionnaire, script template, recording-brief message, reel breakdown sheet, lessons entry.
+- `projects/`: one folder per finished reel (brief, decisions, timeline, feedback).

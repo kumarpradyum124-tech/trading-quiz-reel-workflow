@@ -1,0 +1,178 @@
+# LESSONS.md: mistakes made once, and the rule that prevents them
+
+Read all of this before starting a new reel. Add new entries at the bottom, using `templates/lessons-entry-template.md`.
+
+Each entry has the same parts:
+- **What happened:** the mistake or surprise.
+- **Cost:** what it cost (time, a round trip with the creator, a re-render).
+- **Rule:** what to do from now on.
+
+---
+
+## Research and access
+
+### L1. Instagram blocks WebFetch
+- **What happened:** WebFetch on the reel URL returned nothing useful.
+- **Cost:** a wasted call, plus a round trip with the creator.
+- **Rule:** for any instagram.com link, go straight to a browser (Claude in Chrome). Load its tools in one ToolSearch call, then call `tabs_context_mcp` first.
+
+### L2. No browser was connected at first
+- **What happened:** the built-in browser wasn't available in that chat, and Claude in Chrome reported "extension not connected". The creator had to set it up, then say "try again" twice.
+- **Cost:** 2 extra round trips.
+- **Rule:** check browser availability right at the start. If nothing is connected, offer both options in one message: connect Claude in Chrome, **or** download the reel and attach the MP4. Either one is enough.
+
+### L3. Studying a reel by watching it play is unreliable
+- **What happened:** screenshots of a playing video catch random moments.
+- **Cost:** gaps in the breakdown.
+- **Rule:**
+  - pause the `<video>` element with JavaScript
+  - seek to exact times (every 0.5–1 s, finer around transitions)
+  - take a zoomed screenshot of the video rectangle at each time
+  - move the mouse off the video first, so the cursor isn't in the frames
+
+  The snippet is in docs/01-competitor-research.md. The first `<video>` in the list is the active reel; check its `duration` and `getBoundingClientRect()`.
+
+### L4. Competitor branding
+- **What happened:** the reference reel carried AccuTrader's logo, wordmark and music.
+- **Cost:** none, because it was caught.
+- **Rule:** never reproduce another brand's logo, wordmark, characters, music or exact captions. Copy the *format and motion*, then use the creator's own handle, chart, words and synthesised music.
+
+## Asking the creator
+
+### L5. Inputs were asked over several rounds
+- **What happened:** the pattern, camera setup, background audio, text language, brand handle and script ownership were asked across 2 question cards and 3 messages. The handle was only asked after the first video was finished, so it shipped with "YOUR BRAND".
+- **Cost:** extra round trips and one re-render.
+- **Rule:** ask everything in **one round** with `templates/inputs-questionnaire.md`: 2 cards of up to 4 questions each, sent back-to-back. Don't ask anything listed under "Preferences already given" in CLAUDE.md.
+
+### L6. Unanswered questions
+- **What happened:** the disclaimer and the on-screen spelling were asked about, but the creator didn't answer.
+- **Cost:** none.
+- **Rule:** use the default (add the disclaimer; use clean Hinglish spelling), say so in one line at delivery, and offer to change it.
+
+## Recordings
+
+### L7. No speech recognition
+- **What happened:** Hugging Face is blocked, so no Whisper or other ASR model can be downloaded.
+- **Cost:** no word timings.
+- **Rule:**
+  - ask for **one audio file per script section** (clip2 = step 1, clip3 = step 2, …)
+  - time events from silence-detected speech segments
+  - show hook text as **phrases** that pop on the speech segments, not word-by-word karaoke
+  - if exact word sync matters, ask the creator for the second-marks
+
+### L8. The recorded hook didn't match the script
+- **What happened:** the script's hook had 3 lines. The creator said a shorter version, about 3.7 s of speech, then gestured silently for about 12 s.
+- **Cost:** none, because it was handled. The silent gesture footage filled the face bubble during the countdown.
+- **Rule:** never assume the recording matches the script.
+  - Measure the speech with an energy profile; dips mark the phrase boundaries.
+  - Ask the creator to hold on camera for about 4 s after the last line. That footage plays inside the bubble during the countdown.
+
+### L9. The hook and the voice clips sounded different
+- **What happened:** the hook was recorded outdoors on the phone camera's mic and came in at −18.7 LUFS, with a different tone. The indoor clips were around −16 LUFS.
+- **Cost:** a slightly audible mismatch.
+- **Rule:** the recording brief says to use the same mic in a quiet place. In the mix, level everything to −16 LUFS (two-pass loudnorm) and add about +2.7 dB to a quiet hook. Master at −14 LUFS.
+
+### L10. Long dead silences inside clips
+- **What happened:** clip 5 had a 3.8 s silence (−60 dB) in the middle.
+- **Cost:** dragging pace in v1.
+- **Rule:** always run pause tightening (prep_voice.py, `MAX_GAP`). Pauses are cut at silence, so every word stays.
+
+## Pace
+
+### L11. The explanation felt slow (v1 feedback)
+- **What happened:** at natural speed, with 0.55 s pauses and 0.25 s gaps between clips, the creator said the explanation was "very slow".
+- **Cost:** a full revision (v2).
+- **Rule:** the defaults are now:
+  - `TEMPO = 1.10` (atempo keeps the pitch)
+  - `MAX_GAP = 0.40` s
+  - 0.15 s between clips
+  - 0.45 s from the end of the countdown to the first explanation line
+
+  The hook stays at 1.0× because it is lip-synced video. v2 ran 41 s instead of 45 s.
+
+## Layout
+
+### L12. v1 ignored the Instagram safe zone
+- **What happened:** v1 put the handle in the top 220 px, and the face bubble, answer badge, comment prompt, follow pill and disclaimer in the bottom 420 px, where Instagram's UI covers them.
+- **Cost:** a full revision (v2).
+- **Rule:** design inside the safe zone from the start:
+  - top 220 px clear
+  - bottom 420 px clear
+  - 35 px clear at each side
+  - the right-hand like/comment/share column (x > 950, y > 1150) clear
+
+  Check stills with `SAFE_OVERLAY=1` before rendering. Positions that work are in docs/06.
+
+### L13. The zone boxes were too opaque
+- **What happened:** the support and liquidity boxes rendered nearly solid white, which hid the candles.
+- **Cost:** a re-render of stills.
+- **Rule:** use a light grey fill (0.80) at alpha 0.50, and keep the boxes' glow contribution low (0.07).
+
+### L14. Glow tinted small red candles orange
+- **What happened:** wide bloom from neighbouring green candles washed over small red bodies.
+- **Cost:** a re-render.
+- **Rule:** glow weights 0.7 (tight, σ 1.6) and 1.0 (wide, σ 6) at quarter resolution, not 0.85 and 1.25.
+
+### L15. Segment counts change when tempo or pause settings change
+- **What happened:** after the 1.10× tempo change, two segments of clip 4 merged (3 became 2). `s4[2][0]` then raised an IndexError.
+- **Cost:** a crash, then a fix.
+- **Rule:**
+  - print every clip's segments after `prep_voice.py`
+  - anchor events by meaning, not by a blind index (for example "1.45 s before the end of the last segment")
+  - add a fallback whenever an anchor uses an index
+
+### L16. Text collided with other elements during transitions
+- **What happened:**
+  - the question text in the caption slot would have overlapped the countdown box
+  - at y 1062 it would have sat on early candles in the wide view, before the zoom
+- **Cost:** re-planning.
+- **Rule:**
+  - put the question text between the chart and the bubble (y about 1062)
+  - pop it only after the zoom has started
+  - shorten the chart build so the zoom starts early (build span 1.45 s)
+  - check stills *during* transitions, not only at the holds
+
+### L17. A caption ran off the edge
+- **What happened:** the step-3 caption "Resistance ke neeche squeeze ho raha hai" in 2 lines ran past the right edge at 1.6× zoom.
+- **Cost:** a re-render of stills.
+- **Rule:** captions to the right of a zone get **14 characters or fewer per line** (3 short lines). Captions elsewhere get 22 characters or fewer.
+
+### L18. Bearish setups break the default layout
+- **What happened:** on a double-top test, the zone-2 caption sat on the breakdown candles and the timer box sat over candles.
+- **Cost:** none, because it was caught in testing.
+- **Rule:**
+  - use `zone2_side` to pick the side with empty space
+  - use `timer_backing` 0.8 whenever candles sit behind the countdown box
+
+## Environment
+
+### L19. cairocffi and numpy buffers
+- **What happened:** `create_for_data(memoryview(arr))` failed because the length counts rows, not bytes.
+- **Cost:** a crash.
+- **Rule:** use `memoryview(arr).cast('B')`.
+
+### L20. Haar cascade files were missing from the installed OpenCV
+- **What happened:** `cv2.data.haarcascades` didn't exist.
+- **Cost:** a crash.
+- **Rule:** run `src/get_haar_cascade.sh`. It pulls the opencv-python-headless wheel from PyPI (allowed) and extracts the XML.
+
+### L21. Network allowlist
+- **What happened:** only package registries (PyPI, npm) and GitHub are reachable from the shell.
+- **Cost:** model downloads fail.
+- **Rule:** don't plan on Hugging Face models or other downloads. Synthesise the music with numpy, and take fonts from the system.
+
+## Process
+
+### L22. A reusable workflow wasn't saved as a skill until the creator asked
+- **What happened:** the creator had to ask "have you added it to your skills?"
+- **Cost:** a round trip.
+- **Rule:** at the end of any new, repeatable workflow, offer once to save or update it as a skill or in this repo.
+
+### L23. GitHub wasn't linked
+- **What happened:** `gh` had an invalid token, and no GitHub account was linked in claude.ai.
+- **Cost:** the creator had to link GitHub.
+- **Rule:** before promising a push, check with `gh auth status` and `list_repos`. If neither works, ask the creator once to:
+  1. create an empty repo
+  2. connect GitHub at claude.ai/customize/connectors/integration-github
+
+  Meanwhile, deliver a zip.

@@ -1,0 +1,15 @@
+# creator media and build outputs stay out of the repo
+work/
+in/
+voice/
+voice_*/
+frames/
+*.mp4
+*.mov
+*.m4a
+*.wav
+*.part.*
+face_track.json
+mix_raw.wav
+__pycache__/
+src/haarcascade_frontalface_default.xml

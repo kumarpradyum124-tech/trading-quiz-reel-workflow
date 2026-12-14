@@ -1,0 +1,640 @@
+#!/usr/bin/env python3
+"""Trading-quiz candlestick reel — 1080x1920, 30 fps, 22.8 s.
+
+Usage:
+  QUIZ_CONFIG=quiz.json python3 render.py stills 5.5 13.5 ...   -> frames/t_XX.png
+  QUIZ_CONFIG=quiz.json python3 render.py video out.mp4         -> silent mp4
+Without QUIZ_CONFIG the built-in example (DEFAULTS below) is rendered.
+"""
+import math, os, sys, subprocess, random, json
+import numpy as np, cv2
+import cairocffi as cairo
+from PIL import Image, ImageDraw, ImageFont
+
+W, H, FPS = 1080, 1920, 30
+DUR = 22.8
+NFRAMES = round(DUR * FPS)
+
+def _font(names):
+    for n in names:
+        if os.path.exists(n):
+            return n
+    sys.exit('font not found: ' + names[0] + ' (set fonts in config)')
+
+# ---------------------------------------------------------------- config
+# Prices are on a 0..~120 scale: 0 sits near the bottom of the chart, ~100 near
+# the top of the full view, the breakout may go to ~125. Candle i of the first
+# `quiz_candles` builds before the question; the rest are the answer/breakout.
+DEFAULTS = {
+    "brand": "YOUR BRAND",
+    "title_white": "TRADING ",
+    "title_green": "QUIZ",
+    "closes": [8, 14, 10, 22, 17, 30, 25, 38, 33, 46, 41, 52, 56, 98, 84, 88, 83, 87, 80, 76,
+               81, 77, 74, 79, 85, 91, 88, 93, 85, 79, 82, 78, 83, 87, 84, 86, 80, 66, 50, 38,
+               46, 42, 52, 58, 55, 64, 72, 76, 74, 78, 76, 79, 80,
+               84, 82, 89, 95, 93, 101, 108, 106, 114, 121],
+    "quiz_candles": 53,
+    "first_open": 32,
+    "seed": 7,
+    "ohlc_overrides": {"0": [32, 34, 5, 8]},          # index -> [o, h, l, c]
+    "high_overrides": {"13": 104, "15": 90, "17": 89, "26": 96, "27": 95, "33": 89, "34": 88.5},
+    "low_overrides": {"39": 29.5, "41": 33},
+    "clamp_range": [48, 52, 73.2, 81.6],                # candles i0..i1 kept within lo..hi
+    "candle_spacing": 16.6,
+    # step 1 — pattern circles: [candle index (may be fractional), price at circle centre]
+    "circles": [[16, 86.5], [26.5, 92.5], [33.5, 85.5]],
+    "circle_caption": ["Potential head and", "shoulders"],
+    # step 2 — zone with a brace under it: [from candle, to candle, top price, bottom price]
+    "zone1": [3.6, 41.5, 43.0, 29.0],
+    "zone1_brace_tip": 0.68,
+    "zone1_caption": ["Tested support zone", "and failed to break"],
+    # step 3 — zone with an arrow + caption to its lower right
+    "zone2": [47.4, 52.6, 82.4, 72.4],
+    "zone2_caption": ["Climbed back", "to liquidity zone", "and held"],
+    "zone2_side": "right",          # caption/arrow at the zone's lower "right" or lower "left"
+    "lines": [],                    # [{"from": [i, p], "to": [i, p], "step": 1|2|3, "dash": false}]
+    "zone1_caption_at": None,       # [i, p] caption centre when zone1 is null (step 2 without a box)
+    "clamp_ranges": [],             # extra [i0, i1, lo, hi] wick clamps
+    "timer_backing": 0.0,           # 0..1 dark fill inside the countdown box (use if candles sit behind it)
+    "header_y": [216, 334],         # brand line, title (cap centres). Instagram-safe: [262, 352]
+    "caption_y": 452,               # first line of the step-1 caption under the title
+    "fonts": {
+        "title": ["/usr/share/fonts/truetype/google-fonts/ofl/montserrat/Montserrat[wght].ttf"],
+        "text": ["/usr/share/fonts/opentype/inter/Inter-Regular.otf"],
+    },
+}
+CFG = dict(DEFAULTS)
+if os.environ.get('QUIZ_CONFIG'):
+    with open(os.environ['QUIZ_CONFIG']) as fh:
+        CFG.update(json.load(fh))
+if os.environ.get('BRAND'):
+    CFG['brand'] = os.environ['BRAND']
+
+MONT = _font(CFG['fonts']['title'])
+INTER = _font(CFG['fonts']['text'])
+BRAND = CFG['brand']
+TITLE_A, TITLE_B = CFG['title_white'], CFG['title_green']
+
+GREEN = (0.20, 1.0, 0.22)
+RED = (1.0, 0.15, 0.15)
+GREEN8 = (58, 255, 60)
+
+# ---------------------------------------------------------------- easing
+def clamp(x, a=0.0, b=1.0):
+    return a if x < a else b if x > b else x
+def e_out(p):
+    p = clamp(p); return 1 - (1 - p) ** 3
+def e_io(p):
+    p = clamp(p); return 4 * p ** 3 if p < .5 else 1 - (-2 * p + 2) ** 3 / 2
+def seg(t, t0, t1):
+    return clamp((t - t0) / (t1 - t0))
+
+# ---------------------------------------------------------------- price data
+CL = list(CFG['closes'])
+NQ = int(CFG['quiz_candles'])   # candles built before the question
+NC = len(CL)                    # all candles incl. breakout
+
+rng = random.Random(CFG['seed'])
+OHLC = []
+prev = float(CFG['first_open'])
+for i, c in enumerate(CL):
+    o = float(CFG['first_open']) if i == 0 else prev + rng.uniform(-0.7, 0.7)
+    if (c >= CL[i - 1] if i else False) and o > c - 0.6:
+        o = c - 0.8
+    hi = max(o, c) + rng.uniform(0.6, 2.8)
+    lo = min(o, c) - rng.uniform(0.6, 2.8)
+    OHLC.append([o, hi, lo, c])
+    prev = c
+for k, v in CFG['ohlc_overrides'].items():
+    OHLC[int(k)] = [float(x) for x in v]
+for k, v in CFG['high_overrides'].items():
+    OHLC[int(k)][1] = float(v)
+for k, v in CFG['low_overrides'].items():
+    OHLC[int(k)][2] = float(v)
+for _cr in ([CFG['clamp_range']] if CFG.get('clamp_range') else []) + list(CFG.get('clamp_ranges') or []):
+    i0, i1, lo_, hi_ = _cr
+    for i in range(int(i0), int(i1) + 1):
+        OHLC[i][1] = min(OHLC[i][1], hi_)
+        OHLC[i][2] = max(OHLC[i][2], lo_)
+
+X0, DX = 12.0, float(CFG['candle_spacing'])
+def wx(i): return X0 + i * DX
+def wy(p): return 1512.0 - 8.09 * p
+
+# ---------------------------------------------------------------- camera
+def _cam_putting(world, screen, s):
+    """Camera (cx, cy, s) that shows world point `world` at screen point `screen`."""
+    return (world[0] - (screen[0] - W / 2) / s, world[1] - (screen[1] - H / 2) / s, s)
+
+# annotation layout in world units (base view == screen at scale 1)
+CIRCLES = [(wx(i), wy(p)) for i, p in CFG['circles']]
+CIRC_R = 44.0
+_z1, _z2 = CFG['zone1'], CFG['zone2']
+SUP_BOX = (wx(_z1[0]), wy(_z1[2]), wx(_z1[1]), wy(_z1[3])) if _z1 else None   # x0, y0(top), x1, y1(bottom)
+LINES = [dict(a=(wx(l['from'][0]), wy(l['from'][1])), b=(wx(l['to'][0]), wy(l['to'][1])),
+              step=int(l.get('step', 1)), dash=bool(l.get('dash', False))) for l in CFG['lines']]
+LIQ_BOX = (wx(_z2[0]), wy(_z2[2]), wx(_z2[1]), wy(_z2[3]))
+
+_last = (wx(NQ - 1), wy(OHLC[NQ - 1][3]))
+_circ_mid = (sum(c[0] for c in CIRCLES) / len(CIRCLES), sum(c[1] for c in CIRCLES) / len(CIRCLES))
+if SUP_BOX:
+    _sup_mid = ((SUP_BOX[0] + SUP_BOX[2]) / 2, (SUP_BOX[1] + SUP_BOX[3]) / 2)
+else:                                   # focus on the step-2 lines
+    _pts = [p for L in LINES if L['step'] == 2 for p in (L['a'], L['b'])] or [(540.0, 960.0)]
+    _sup_mid = (sum(p[0] for p in _pts) / len(_pts), sum(p[1] for p in _pts) / len(_pts))
+_liq_mid = ((LIQ_BOX[0] + LIQ_BOX[2]) / 2, (LIQ_BOX[1] + LIQ_BOX[3]) / 2)
+CAMS = {
+    'base': (540.0, 960.0, 1.0),
+    'quiz': _cam_putting(_last, (673, 738), 1.6),       # last candle, upper-middle right
+    'hs':   _cam_putting(_circ_mid, (571, 729), 1.6),   # circles under the caption
+    'sup':  _cam_putting(_sup_mid, (481, 1001) if SUP_BOX else (540, 900), 1.5),   # zone 1 / step-2 lines mid-frame
+    'liq':  _cam_putting(_liq_mid, (601 if CFG['zone2_side'] == 'right' else W - 601, 836), 1.6),
+}
+CAM_SEGS = [(4.50, 5.00, 'base', 'quiz'), (11.00, 11.35, 'quiz', 'base'),
+            (11.45, 11.80, 'base', 'hs'), (14.10, 14.60, 'hs', 'sup'),
+            (17.20, 17.70, 'sup', 'liq'), (19.55, 20.15, 'liq', 'base')]
+
+def camera(t):
+    cur = CAMS['base']
+    for t0, t1, a, b in CAM_SEGS:
+        if t < t0:
+            break
+        if t < t1:
+            p = e_io(seg(t, t0, t1))
+            A, B = CAMS[a], CAMS[b]
+            s = math.exp(math.log(A[2]) * (1 - p) + math.log(B[2]) * p)
+            return (A[0] + (B[0] - A[0]) * p, A[1] + (B[1] - A[1]) * p, s)
+        cur = CAMS[b]
+    return cur
+
+def apply_cam(ctx, cam):
+    cx, cy, s = cam
+    ctx.translate(W / 2, H / 2)
+    ctx.scale(s, s)
+    ctx.translate(-cx, -cy)
+
+# ---------------------------------------------------------------- text sprites
+def _to_cairo(img):
+    arr = np.asarray(img).astype(np.float32)
+    a = arr[..., 3:4] / 255.0
+    bgra = np.concatenate([arr[..., 2:3] * a, arr[..., 1:2] * a, arr[..., 0:1] * a, arr[..., 3:4]], axis=2)
+    bgra = np.ascontiguousarray(np.clip(bgra + 0.5, 0, 255).astype(np.uint8))
+    h, w = bgra.shape[:2]
+    surf = cairo.ImageSurface.create_for_data(memoryview(bgra).cast("B"), cairo.FORMAT_ARGB32, w, h, w * 4)
+    return surf, bgra
+
+class Txt:
+    """Text rendered once with Pillow, drawn anywhere with cairo (world or screen units)."""
+    def __init__(self, text, path, size, res=2.0, color=(255, 255, 255), weight=None, tracking=0.0):
+        px = size * res
+        f = ImageFont.truetype(path, max(1, round(px)))
+        if weight:
+            f.set_variation_by_axes([weight])
+        widths = [f.getlength(ch) for ch in text]
+        trk = tracking * px
+        ink = (f.getlength(text) if not tracking else sum(widths) + trk * (len(text) - 1))
+        asc, desc = f.getmetrics()
+        pad = int(px * 0.35) + 2
+        img = Image.new('RGBA', (int(math.ceil(ink)) + 2 * pad, asc + desc + 2 * pad), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        if tracking:
+            x = pad
+            for ch, w_ in zip(text, widths):
+                d.text((x, pad), ch, font=f, fill=tuple(color) + (255,))
+                x += w_ + trk
+        else:
+            d.text((pad, pad), text, font=f, fill=tuple(color) + (255,))
+        cb = f.getbbox('H')
+        self.capc = (pad + (cb[1] + cb[3]) / 2) / res   # cap-height centre, from top
+        self.surf, self._keep = _to_cairo(img)
+        self.res, self.pad, self.ink = res, pad / res, ink / res
+        self.soft = px * 1.4                              # soft wipe edge (image px)
+
+    def draw(self, ctx, x, y, anchor='c', reveal=1.0, alpha=1.0):
+        if alpha <= 0.002 or reveal <= 0.0:
+            return
+        left = x - {'c': self.ink / 2, 'r': self.ink}.get(anchor, 0) - self.pad
+        top = y - self.capc
+        ctx.save()
+        ctx.translate(left, top)
+        ctx.scale(1 / self.res, 1 / self.res)
+        pat = cairo.SurfacePattern(self.surf)
+        pat.set_filter(cairo.FILTER_GOOD)
+        ctx.set_source(pat)
+        if reveal >= 1.0:
+            ctx.paint_with_alpha(alpha)
+        else:
+            e = self.pad * self.res + reveal * (self.ink * self.res + self.soft)
+            g = cairo.LinearGradient(e - self.soft, 0, e, 0)
+            g.add_color_stop_rgba(0, 0, 0, 0, alpha)
+            g.add_color_stop_rgba(1, 0, 0, 0, 0)
+            ctx.mask(g)
+        ctx.restore()
+
+def typed(lines, p):
+    """Split one typing progress p (0..1) across lines by character count."""
+    n = [len(l) for l in lines]
+    tot = sum(n)
+    out, acc = [], 0
+    for k in n:
+        out.append(clamp((p * tot - acc) / k))
+        acc += k
+    return out
+
+# world-space sprites
+TIMER = {d: Txt('00:0%d' % d, INTER, 50, res=2.2) for d in range(1, 6)}
+BUY = Txt('BUY', MONT, 27, res=2.4, weight=700)
+SELL = Txt('SELL', MONT, 27, res=2.4, weight=700)
+SUP_LINES = list(CFG['zone1_caption'])
+SUP_T = [Txt(s, INTER, 21, res=3) for s in SUP_LINES]
+LIQ_LINES = list(CFG['zone2_caption'])
+LIQ_T = [Txt(s, INTER, 21, res=3) for s in LIQ_LINES]
+# screen-space sprite
+HS_LINES = list(CFG['circle_caption'])
+HS_T = [Txt(s, INTER, 45, res=1.0) for s in HS_LINES]
+
+# ---------------------------------------------------------------- static layers
+def make_bg():
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    d = ((xx - 540) / 640) ** 2 + ((yy - 380) / 560) ** 2
+    v = 30.0 * np.exp(-d * 2.0) + 2.0
+    v = np.clip(v, 0, 255).astype(np.uint8)
+    bgra = np.dstack([v, v, v, np.full_like(v, 255)])
+    bgra = np.ascontiguousarray(bgra)
+    return cairo.ImageSurface.create_for_data(memoryview(bgra).cast("B"), cairo.FORMAT_ARGB32, W, H, W * 4), bgra
+
+def make_title():
+    """Brand line + TRADING QUIZ with soft glow, premultiplied, full width x 560."""
+    TH = 560
+    img = Image.new('RGBA', (W, TH), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # title
+    f = ImageFont.truetype(MONT, 74); f.set_variation_by_axes([800])
+    wa, wb = f.getlength(TITLE_A), f.getlength(TITLE_B)
+    x = (W - (wa + wb)) / 2
+    cb = f.getbbox('H'); capc = (cb[1] + cb[3]) / 2
+    y = CFG['header_y'][1] - capc
+    d.text((x, y), TITLE_A, font=f, fill=(255, 255, 255, 255))
+    d.text((x + wa, y), TITLE_B, font=f, fill=GREEN8 + (255,))
+    # brand line (placeholder wordmark: small candle icon + tracked caps)
+    fb = ImageFont.truetype(MONT, 33); fb.set_variation_by_axes([400])
+    trk = 0.28 * 33
+    ws = [fb.getlength(ch) for ch in BRAND]
+    bw = sum(ws) + trk * (len(BRAND) - 1)
+    icon_w = 30
+    bx = (W - (bw + icon_w)) / 2 + icon_w
+    cbb = fb.getbbox('H'); bcap = (cbb[1] + cbb[3]) / 2
+    BY = CFG['header_y'][0]
+    by = BY - bcap
+    for ch, w_ in zip(BRAND, ws):
+        d.text((bx, by), ch, font=fb, fill=(235, 235, 235, 255))
+        bx += w_ + trk
+    ix = (W - (bw + icon_w)) / 2 + 6
+    d.rectangle([ix + 3, BY - 16, ix + 5, BY + 16], fill=GREEN8 + (255,))
+    d.rectangle([ix, BY - 10, ix + 8, BY + 10], fill=GREEN8 + (255,))
+
+    a = np.asarray(img).astype(np.float32) / 255.0
+    pm = a[..., :3] * a[..., 3:4]
+    al = a[..., 3:4]
+    g1 = cv2.GaussianBlur(np.dstack([pm, al]), (0, 0), 6)
+    g2 = cv2.GaussianBlur(np.dstack([pm, al]), (0, 0), 22)
+    glow = g1 * 0.55 + g2 * 0.75
+    glow = np.clip(glow, 0, 1)
+    out_rgb = pm + glow[..., :3] * (1 - al)
+    out_a = al + glow[..., 3:4] * (1 - al)
+    out = np.dstack([out_rgb[..., 2], out_rgb[..., 1], out_rgb[..., 0], out_a[..., 0]])
+    out = np.ascontiguousarray(np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8))
+    return cairo.ImageSurface.create_for_data(memoryview(out).cast("B"), cairo.FORMAT_ARGB32, W, TH, W * 4), out
+
+BG_SURF, _bg_keep = make_bg()
+TITLE_SURF, _title_keep = make_title()
+
+# ---------------------------------------------------------------- geometry helpers
+def polyline_trim(pts, p):
+    if p <= 0:
+        return pts[:1]
+    L = [math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1)]
+    target = sum(L) * clamp(p)
+    out = [pts[0]]
+    for i, l in enumerate(L):
+        if target >= l:
+            out.append(pts[i + 1]); target -= l
+        else:
+            f = target / l if l else 0
+            a, b = pts[i], pts[i + 1]
+            out.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f))
+            break
+    return out
+
+def stroke_poly(ctx, pts):
+    if len(pts) < 2:
+        return
+    ctx.move_to(*pts[0])
+    for q in pts[1:]:
+        ctx.line_to(*q)
+    ctx.stroke()
+
+def arrow_head(ctx, tip, ang, ln, wd):
+    ctx.move_to(*tip)
+    ctx.line_to(tip[0] - ln * math.cos(ang) + wd / 2 * math.sin(ang),
+                tip[1] - ln * math.sin(ang) - wd / 2 * math.cos(ang))
+    ctx.line_to(tip[0] - ln * math.cos(ang) - wd / 2 * math.sin(ang),
+                tip[1] - ln * math.sin(ang) + wd / 2 * math.cos(ang))
+    ctx.close_path()
+    ctx.fill()
+
+# ---------------------------------------------------------------- annotation layout (world units)
+if SUP_BOX:
+    BR_TOP = SUP_BOX[3] + 12
+    BR_D = 20
+    BR_TIP_X = SUP_BOX[0] + CFG['zone1_brace_tip'] * (SUP_BOX[2] - SUP_BOX[0])
+    SUP_CAP = (BR_TIP_X, BR_TOP + BR_D + 30)
+else:
+    _ca = CFG['zone1_caption_at'] or [NQ * 0.6, 20]
+    SUP_CAP = (wx(_ca[0]), wy(_ca[1]))
+_sg = 1 if CFG['zone2_side'] == 'right' else -1
+_bx, _by = (LIQ_BOX[2] if _sg > 0 else LIQ_BOX[0]), LIQ_BOX[3]   # zone-2 bottom corner on that side
+LIQ_ARROW = [(_bx + _sg * 41.8, _by + 73.7), (_bx + _sg * 32.8, _by + 25.7), (_bx - _sg * 11.2, _by + 7.7)]  # quad bezier S, C, E
+LIQ_TXT_X, LIQ_TXT_Y0, LIQ_LH = _bx + _sg * 39.8, _by + 93.7, 27.0
+LIQ_ANCHOR = 'l' if _sg > 0 else 'r'
+
+def _quiz_w(x, y):
+    cx, cy, s = CAMS['quiz']
+    return ((x - W / 2) / s + cx, (y - H / 2) / s + cy)
+TIMER_C = _quiz_w(242, 496)
+TIMER_W, TIMER_H = 274 / 1.6, 134 / 1.6
+BUY_P = _quiz_w(870, 596)
+SELL_P = _quiz_w(866, 884)
+BUY_AR = (_quiz_w(712, 722), _quiz_w(836, 612))
+SELL_AR = (_quiz_w(712, 744), _quiz_w(836, 858))
+
+# ---------------------------------------------------------------- timeline
+# Every animation time lives here. The defaults are the 22.8 s template; a
+# voice-driven reel replaces TL (and CAM_SEGS) with times taken from the voiceover.
+TL = dict(
+    build0=0.05, build_span=4.24, build_dur=0.25,      # question candles
+    brk0=19.70, brk_span=0.55, brk_dur=0.20,           # answer / breakout candles
+    rewind0=20.90, rewind_span=1.75,                   # loop rewind (set rewind0 huge to disable)
+    ui_win=(4.7, 11.4),
+    timer_in=(4.75, 5.15), timer_out=(10.95, 11.2),
+    timer_txt_in=(5.0, 5.2), timer_txt_out=(10.95, 11.1),
+    digits=[(5.0, 5), (6.6, 4), (7.7, 3), (8.8, 2), (9.9, 1)],
+    bs_in=(4.8, 5.15), bs_out=(11.0, 11.3),
+    arr_in=(4.85, 5.2), arr_out=(11.0, 11.3),
+    ann_out=(20.90, 21.15),
+    circles=[11.75, 12.05, 12.35], circ_dur=0.4,
+    lines={1: 11.70, 2: 14.55, 3: 17.60}, line_dur=0.6,
+    sup_box=(14.5, 14.85), brace=(14.65, 15.0), sup_cap=(14.75, 15.75),
+    liq_box=(17.55, 17.85), liq_arrow=(17.65, 18.0), liq_cap=(17.8, 18.9),
+    hs_win=(11.8, 14.25), hs_cap=(11.85, 12.9), hs_out=(14.0, 14.2),
+)
+
+def candle_growth(i, t):
+    if i < NQ:
+        s0 = TL['build0'] + i * (TL['build_span'] / NQ)
+        g = e_out(seg(t, s0, s0 + TL['build_dur']))
+    else:
+        s0 = TL['brk0'] + (i - NQ) * (TL['brk_span'] / max(1, NC - NQ))
+        g = e_out(seg(t, s0, s0 + TL['brk_dur']))
+    td = TL['rewind0'] + (NC - 1 - i) / (NC / TL['rewind_span'])
+    if t > td - 0.12:
+        g *= 1 - e_io(seg(t, td - 0.12, td))
+    return g
+
+# ---------------------------------------------------------------- scene drawing
+def draw_candles(ctx, t):
+    for i, (o, h, l, c) in enumerate(OHLC):
+        g = candle_growth(i, t)
+        if g <= 0.001:
+            continue
+        x = wx(i)
+        col = GREEN if c >= o else RED
+        cc = o + (c - o) * g
+        hh = o + (h - o) * g
+        ll = o + (l - o) * g
+        ctx.set_source_rgb(*col)
+        ctx.rectangle(x - 1.0, wy(hh), 2.0, wy(ll) - wy(hh))
+        ctx.fill()
+        top, bot = wy(max(o, cc)), wy(min(o, cc))
+        if bot - top < 1.6:
+            m = (top + bot) / 2; top, bot = m - 0.8, m + 0.8
+        ctx.rectangle(x - 5.2, top, 10.4, bot - top)
+        ctx.fill()
+
+def draw_world(ctx, t, glow=False):
+    draw_candles(ctx, t)
+    A = 1 - seg(t, *TL['ann_out'])          # global annotation fade at the end
+    ta = 0.55 if glow else 1.0              # text strength in glow pass
+
+    # --- quiz UI: timer box + countdown, BUY / SELL arrows
+    if TL['ui_win'][0] < t < TL['ui_win'][1]:
+        frac = e_out(seg(t, *TL['timer_in'])) if t < TL['timer_out'][0] else 1 - e_io(seg(t, *TL['timer_out']))
+        if frac > 0:
+            cx, cy = TIMER_C
+            x0, y0, x1, y1 = cx - TIMER_W / 2, cy - TIMER_H / 2, cx + TIMER_W / 2, cy + TIMER_H / 2
+            if CFG['timer_backing'] > 0 and not glow:
+                ctx.set_source_rgba(0, 0, 0, CFG['timer_backing'] * frac)
+                ctx.rectangle(x0, y0, x1 - x0, y1 - y0)
+                ctx.fill()
+            ctx.set_source_rgba(1, 1, 1, 0.95)
+            ctx.set_line_width(3.0)
+            ctx.set_line_join(cairo.LINE_JOIN_MITER)
+            ctx.set_line_cap(cairo.LINE_CAP_SQUARE)
+            stroke_poly(ctx, polyline_trim([(x0, y0), (x1, y0), (x1, y1)], frac))
+            stroke_poly(ctx, polyline_trim([(x0, y0), (x0, y1), (x1, y1)], frac))
+        ta_t = seg(t, *TL['timer_txt_in']) * (1 - seg(t, *TL['timer_txt_out']))
+        if ta_t > 0:
+            chg, d = TL['digits'][0]
+            for k_, (tc, dg) in enumerate(TL['digits']):
+                if t >= tc:
+                    chg, d = tc, dg
+            pop = 0.35 + 0.65 * e_out(seg(t, chg, chg + 0.12)) if chg != TL['digits'][0][0] else 1.0
+            TIMER[d].draw(ctx, TIMER_C[0], TIMER_C[1], 'c', alpha=ta_t * pop * ta)
+        # BUY / SELL
+        rv = e_out(seg(t, *TL['bs_in'])) if t < TL['bs_out'][0] else 1 - e_io(seg(t, *TL['bs_out']))
+        BUY.draw(ctx, BUY_P[0], BUY_P[1], 'l', reveal=rv, alpha=ta)
+        SELL.draw(ctx, SELL_P[0], SELL_P[1], 'l', reveal=rv, alpha=ta)
+        ap = e_out(seg(t, *TL['arr_in'])) if t < TL['arr_out'][0] else 1 - e_io(seg(t, *TL['arr_out']))
+        if ap > 0.01:
+            for (S, E), col in ((BUY_AR, GREEN), (SELL_AR, RED)):
+                ex, ey = S[0] + (E[0] - S[0]) * ap, S[1] + (E[1] - S[1]) * ap
+                ang = math.atan2(E[1] - S[1], E[0] - S[0])
+                ctx.set_source_rgb(*col)
+                ctx.set_line_width(2.8)
+                ctx.set_line_cap(cairo.LINE_CAP_BUTT)
+                hl = 13 * min(1, ap * 1.5)
+                ctx.move_to(*S)
+                ctx.line_to(ex - hl * 0.6 * math.cos(ang), ey - hl * 0.6 * math.sin(ang))
+                ctx.stroke()
+                arrow_head(ctx, (ex, ey), ang, hl, 12 * min(1, ap * 1.5))
+
+    if A <= 0:
+        return
+
+    # --- head & shoulders circles (dashed, drawn on)
+    for k, (cx, cy) in enumerate(CIRCLES):
+        tc = TL['circles'][min(k, len(TL['circles']) - 1)]
+        p = e_out(seg(t, tc, tc + TL['circ_dur']))
+        if p <= 0:
+            continue
+        ctx.save()
+        ctx.set_source_rgba(1, 1, 1, 0.95 * A)
+        ctx.set_line_width(2.4)
+        circ = 2 * math.pi * CIRC_R
+        ctx.set_dash([circ / 9 * 0.74, circ / 9 * 0.26])
+        a0 = -math.pi * 0.75
+        ctx.new_sub_path()
+        ctx.arc(cx, cy, CIRC_R, a0, a0 + 2 * math.pi * p)
+        ctx.stroke()
+        ctx.restore()
+
+    # --- support zone box + brace + caption
+    # --- trend / level lines, drawn on at the start of their step
+    for L in LINES:
+        p = e_out(seg(t, TL['lines'][L['step']], TL['lines'][L['step']] + TL['line_dur']))
+        if p <= 0:
+            continue
+        (ax, ay), (bx, by) = L['a'], L['b']
+        ctx.save()
+        ctx.set_source_rgba(1, 1, 1, 0.92 * A)
+        ctx.set_line_width(2.6)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        if L['dash']:
+            ctx.set_dash([14, 9])
+        ctx.move_to(ax, ay)
+        ctx.line_to(ax + (bx - ax) * p, ay + (by - ay) * p)
+        ctx.stroke()
+        ctx.restore()
+
+    pb = e_out(seg(t, *TL['sup_box'])) if SUP_BOX else 0
+    if pb > 0:
+        x0, y0, x1, y1 = SUP_BOX
+        ctx.save()
+        ctx.rectangle(x0, y0 - 5, (x1 - x0) * pb, y1 - y0 + 10)
+        ctx.clip()
+        ctx.set_source_rgba(0.80, 0.80, 0.80, (0.07 if glow else 0.50) * A)
+        ctx.rectangle(x0, y0, x1 - x0, y1 - y0)
+        ctx.fill()
+        ctx.restore()
+    pbr = e_out(seg(t, *TL['brace'])) if SUP_BOX else 0
+    if pbr > 0:
+        x0, x1 = SUP_BOX[0], SUP_BOX[2]
+        xt, yt, d = BR_TIP_X, BR_TOP, BR_D
+        ym, q = yt + d / 2, d * 0.9
+        ctx.save()
+        ctx.rectangle(xt - (xt - x0 + 4) * pbr, yt - 4, (xt - x0 + 4) * pbr + (x1 - xt + 4) * pbr, d + 8)
+        ctx.clip()
+        ctx.set_source_rgba(1, 1, 1, 0.9 * A)
+        ctx.set_line_width(1.8)
+        ctx.move_to(x0, yt)
+        ctx.curve_to(x0, ym - 2, x0 + q * 0.2, ym, x0 + q, ym)
+        ctx.line_to(xt - q, ym)
+        ctx.curve_to(xt - q * 0.25, ym, xt, ym + 1, xt, yt + d)
+        ctx.curve_to(xt, ym + 1, xt + q * 0.25, ym, xt + q, ym)
+        ctx.line_to(x1 - q, ym)
+        ctx.curve_to(x1 - q * 0.2, ym, x1, ym - 2, x1, yt)
+        ctx.stroke()
+        ctx.restore()
+    if t > TL['sup_cap'][0]:
+        rv = typed(SUP_LINES, seg(t, *TL['sup_cap']))
+        for k, T in enumerate(SUP_T):
+            T.draw(ctx, SUP_CAP[0], SUP_CAP[1] + k * 27, 'c', reveal=rv[k], alpha=A * ta)
+
+    # --- liquidity zone box + arrow + caption
+    pl = e_out(seg(t, *TL['liq_box']))
+    if pl > 0:
+        x0, y0, x1, y1 = LIQ_BOX
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        sw, sh = (x1 - x0) * (0.6 + 0.4 * pl), (y1 - y0) * (0.6 + 0.4 * pl)
+        ctx.set_source_rgba(0.80, 0.80, 0.80, (0.07 if glow else 0.50) * A * pl)
+        ctx.rectangle(cx - sw / 2, cy - sh / 2, sw, sh)
+        ctx.fill()
+    pa = e_out(seg(t, *TL['liq_arrow']))
+    if pa > 0:
+        S, C, E = LIQ_ARROW
+        pts = []
+        for k in range(41):
+            u = k / 40
+            pts.append(((1 - u) ** 2 * S[0] + 2 * (1 - u) * u * C[0] + u * u * E[0],
+                        (1 - u) ** 2 * S[1] + 2 * (1 - u) * u * C[1] + u * u * E[1]))
+        tp = polyline_trim(pts, pa)
+        ctx.set_source_rgba(1, 1, 1, 0.95 * A)
+        ctx.set_line_width(2.4)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        if len(tp) >= 2:
+            a, b = tp[-2], tp[-1]
+            ang = math.atan2(b[1] - a[1], b[0] - a[0])
+            back = [(b[0] - 7 * math.cos(ang), b[1] - 7 * math.sin(ang))]
+            stroke_poly(ctx, tp[:-1] + back)
+            arrow_head(ctx, b, ang, 12, 11)
+    if t > TL['liq_cap'][0]:
+        rv = typed(LIQ_LINES, seg(t, *TL['liq_cap']))
+        for k, T in enumerate(LIQ_T):
+            T.draw(ctx, LIQ_TXT_X, LIQ_TXT_Y0 + k * LIQ_LH, LIQ_ANCHOR, reveal=rv[k], alpha=A * ta)
+
+def draw_screen(ctx, t, glow=False):
+    if TL['hs_win'][0] < t < TL['hs_win'][1]:
+        rv = typed(HS_LINES, seg(t, *TL['hs_cap']))
+        a = 1 - seg(t, *TL['hs_out'])
+        for k, T in enumerate(HS_T):
+            T.draw(ctx, W / 2, CFG['caption_y'] + k * 53, 'c', reveal=rv[k], alpha=a * (0.5 if glow else 1.0))
+
+# ---------------------------------------------------------------- frame
+GQ = 4  # glow buffer downscale
+def render_frame(t):
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(surf)
+    ctx.set_source_surface(BG_SURF, 0, 0)
+    ctx.paint()
+    cam = camera(t)
+    ctx.save(); apply_cam(ctx, cam); draw_world(ctx, t); ctx.restore()
+    draw_screen(ctx, t)
+    ctx.set_source_surface(TITLE_SURF, 0, 0)
+    ctx.paint()
+
+    gs = cairo.ImageSurface(cairo.FORMAT_ARGB32, W // GQ, H // GQ)
+    g = cairo.Context(gs)
+    g.scale(1 / GQ, 1 / GQ)
+    g.save(); apply_cam(g, cam); draw_world(g, t, glow=True); g.restore()
+    draw_screen(g, t, glow=True)
+
+    surf.flush(); gs.flush()
+    main = np.ndarray((H, W, 4), np.uint8, buffer=surf.get_data())
+    ga = np.ndarray((H // GQ, W // GQ, 4), np.uint8, buffer=gs.get_data())
+    b1 = cv2.GaussianBlur(ga, (0, 0), 1.6)
+    b2 = cv2.GaussianBlur(ga, (0, 0), 6.0)
+    gl = cv2.addWeighted(b1, 0.7, b2, 1.0, 0)
+    gl = cv2.resize(gl, (W, H), interpolation=cv2.INTER_LINEAR)
+    out = cv2.add(main, gl)
+    out[..., 3] = 255
+    return out
+
+# ---------------------------------------------------------------- main
+if __name__ == '__main__':
+    mode = sys.argv[1]
+    if mode == 'stills':
+        os.makedirs('frames', exist_ok=True)
+        for s in sys.argv[2:]:
+            t = float(s)
+            fr = render_frame(t)
+            cv2.imwrite('frames/t_%05.2f.png' % t, cv2.cvtColor(fr, cv2.COLOR_BGRA2BGR))
+            print('wrote', t)
+    elif mode == 'video':
+        out = sys.argv[2]
+        tmp = out[:-4] + '.part.mp4'
+        cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra',
+               '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+               '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
+               '-movflags', '+faststart', tmp]
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        for f in range(NFRAMES):
+            fr = render_frame(f / FPS)
+            p.stdin.write(fr.tobytes())
+            if f % 60 == 0:
+                print('frame', f, flush=True)
+        p.stdin.close()
+        if p.wait() == 0:
+            os.replace(tmp, out)
+            print('done', out)
+        else:
+            sys.exit('ffmpeg failed')

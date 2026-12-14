@@ -1,0 +1,6 @@
+# system: ffmpeg (with libx264, aac), fonts Montserrat (variable) + Inter Regular
+cairocffi
+numpy
+opencv-python        # any build with cv2.GaussianBlur / CascadeClassifier
+Pillow
+scipy

@@ -1,0 +1,167 @@
+{
+  "brand": "@tradewith_pradyum",
+  "closes": [
+    22,
+    19,
+    27,
+    25,
+    33,
+    31,
+    40,
+    37,
+    46,
+    44,
+    53,
+    51,
+    60,
+    66,
+    64,
+    72,
+    77,
+    73,
+    68,
+    64,
+    58,
+    55,
+    54,
+    59,
+    63,
+    61,
+    68,
+    72,
+    75,
+    78,
+    74,
+    71,
+    67,
+    65,
+    63,
+    66,
+    69,
+    68,
+    72,
+    75,
+    74,
+    77,
+    78,
+    75,
+    73,
+    71,
+    73,
+    75,
+    74,
+    77,
+    76,
+    78,
+    77,
+    83,
+    81,
+    88,
+    94,
+    92,
+    99,
+    106,
+    104,
+    112,
+    118
+  ],
+  "quiz_candles": 53,
+  "first_open": 15,
+  "seed": 21,
+  "ohlc_overrides": {},
+  "high_overrides": {
+    "16": 80,
+    "29": 80,
+    "42": 80
+  },
+  "low_overrides": {
+    "22": 52,
+    "34": 61.4,
+    "45": 69.6
+  },
+  "clamp_range": [
+    47,
+    52,
+    73.0,
+    79.6
+  ],
+  "clamp_ranges": [
+    [
+      13,
+      46,
+      0,
+      79.6
+    ]
+  ],
+  "circles": [
+    [
+      16,
+      76.5
+    ],
+    [
+      29,
+      76.5
+    ],
+    [
+      42,
+      76.5
+    ]
+  ],
+  "circle_caption": [
+    "Resistance pe 3 baar",
+    "reject hua"
+  ],
+  "lines": [
+    {
+      "from": [
+        13.5,
+        80.6
+      ],
+      "to": [
+        54,
+        80.6
+      ],
+      "step": 1,
+      "dash": true
+    },
+    {
+      "from": [
+        20.5,
+        50.6
+      ],
+      "to": [
+        54,
+        76.1
+      ],
+      "step": 2,
+      "dash": false
+    }
+  ],
+  "zone1": null,
+  "zone1_caption_at": [
+    37,
+    52
+  ],
+  "zone1_caption": [
+    "Har dip pe",
+    "higher low"
+  ],
+  "zone2": [
+    46.6,
+    52.6,
+    81.2,
+    72.2
+  ],
+  "zone2_side": "right",
+  "zone2_caption": [
+    "Resistance ke",
+    "neeche squeeze",
+    "ho raha hai"
+  ],
+  "timer_backing": 0.8,
+  "header_y": [
+    262,
+    352
+  ],
+  "caption_y": 474
+}

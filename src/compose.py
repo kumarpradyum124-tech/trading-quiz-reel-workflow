@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Voice-driven trading-quiz reel (face-cam hook -> chart quiz -> voiceover explanation).
+
+Run from a WORK folder that contains:
+  in/hook.mp4                  creator's on-camera hook (vertical)
+  voice/<piece>.wav + voice/segments.json   (made by prep_voice.py)
+  face_track.json              (made by track_face.py)
+
+  QUIZ_CONFIG=<chart.json> python3 <repo>/src/compose.py timeline        -> timeline.json
+  SAFE_OVERLAY=1 QUIZ_CONFIG=... python3 <repo>/src/compose.py stills 0.6 3.1 5 ...
+  QUIZ_CONFIG=... python3 <repo>/src/compose.py video silent.mp4
+
+PER-PROJECT KNOBS (edit for every new reel; see docs/05-build-the-reel.md):
+  HOOK_T0      where the usable hook starts in hook.mp4 (just before the first word)
+  V_AUR        output time of the chart-reveal phrase ("aur tumhare saamne ...")
+  V_Q          output time of the question ("tum kya karoge?")
+  TL[...]      which voice segment each step's animation is anchored to
+  T_PATTERN / T_ANSWER / T_COMMENT / T_FOLLOW   anchors for the end overlays
+  SP_* sprites the on-screen texts (hook line, question, pattern name, answer, CTA)
+Check the printed segments of every clip first: segment counts change when the
+tempo or the pause settings change, and index-based anchors then point elsewhere.
+"""
+import os, sys, json, math, subprocess
+import numpy as np, cv2
+os.environ.setdefault('QUIZ_CONFIG', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'configs', 'ascending_triangle.json'))
+import render as R
+import cairocffi as cairo
+from PIL import Image, ImageDraw, ImageFont
+
+W, H, FPS = R.W, R.H, R.FPS
+clamp, seg, e_out, e_io = R.clamp, R.seg, R.e_out, R.e_io
+MONT, INTER = R.MONT, R.INTER
+GREEN8 = R.GREEN8
+HANDLE = R.CFG['brand']
+
+SEG = json.load(open('voice/segments.json'))
+FACE = np.array(json.load(open('face_track.json')))   # per frame from hook 0.45 s, 1080x1920 coords
+
+# ---------------------------------------------------------------- timeline (seconds of output video)
+HOOK_T0 = 0.45                      # hook video/audio trimmed from here
+V_AUR = 1.15                        # "aur tumhare saamne ye chart ..."  -> bubble + chart
+V_Q = 2.78                          # "tum kya karoge?"
+CD0 = SEG['hook']['segments'][-1][1] + 0.05          # countdown starts when the hook ends
+CD_END = CD0 + 3.0
+GAP = 0.15
+V2 = CD_END + 0.45
+V3 = V2 + SEG['clip2']['dur'] + GAP
+V4 = V3 + SEG['clip3']['dur'] + GAP
+V5 = V4 + SEG['clip4']['dur'] + GAP
+END = V5 + SEG['clip5']['dur'] + 0.9
+NFRAMES = int(math.ceil(END * FPS))
+s2, s3, s4, s5 = (SEG[k]['segments'] for k in ('clip2', 'clip3', 'clip4', 'clip5'))
+
+BIG = 1e9
+# Instagram Reels safe zone (from the size guide): keep text and key elements inside
+SAFE = dict(top=220, bottom=1920 - 420, left=35, right=1080 - 35, icons=(950, 1150))  # icons: x>950 for y>1150
+# closing view: frame the triangle + breakout (prices ~45..120) between the header and the answer stack
+R.CAMS['end'] = (610.0, R.wy(82.5) + 97.0, 1.0)
+R.CAMS['hs'] = R._cam_putting(R._circ_mid, (571, 690), 1.6)
+R.TL.update(
+    build0=1.35, build_span=1.45, build_dur=0.22,
+    brk0=V5 + 1.15, brk_span=0.9, brk_dur=0.22,
+    rewind0=BIG,
+    ui_win=(2.9, CD_END + 0.5),
+    bs_in=(3.0, 3.35), arr_in=(3.05, 3.4),
+    timer_in=(CD0 - 0.35, CD0 + 0.05), timer_txt_in=(CD0, CD0 + 0.12),
+    digits=[(CD0, 3), (CD0 + 1, 2), (CD0 + 2, 1)],
+    timer_out=(CD_END, CD_END + 0.25), timer_txt_out=(CD_END, CD_END + 0.15),
+    bs_out=(CD_END, CD_END + 0.3), arr_out=(CD_END, CD_END + 0.3),
+    ann_out=(BIG, BIG + 1),
+    # step 1 (clip 2): resistance line, then the three rejections while you say "teen baar"
+    lines={1: V2 + 0.35, 2: V3 + 0.55, 3: BIG}, line_dur=0.7,
+    circles=[V2 + s2[2][0] + 0.25, V2 + s2[2][0] + 0.85, V2 + s2[2][0] + 1.45], circ_dur=0.4,
+    hs_win=(V2 + 0.4, V3), hs_cap=(V2 + 0.5, V2 + 1.5), hs_out=(V3 - 0.4, V3 - 0.15),
+    # step 2 (clip 3): rising trendline + caption
+    sup_cap=(V3 + s3[1][0], V3 + s3[1][0] + 0.9),
+    # step 3 (clip 4): squeeze box, arrow, caption
+    liq_box=(V4 + 0.35, V4 + 0.65), liq_arrow=(V4 + 0.5, V4 + 0.85), liq_cap=(V4 + 0.7, V4 + 1.8),
+)
+R.CAM_SEGS = [(2.75, 3.25, 'base', 'quiz'), (CD_END, CD_END + 0.3, 'quiz', 'base'),
+              (CD_END + 0.4, CD_END + 0.75, 'base', 'hs'), (V3 - 0.3, V3 + 0.25, 'hs', 'sup'),
+              (V4 - 0.3, V4 + 0.25, 'sup', 'liq'), (V5 - 0.1, V5 + 0.6, 'liq', 'end')]
+
+T_PATTERN = V4 + (s4[2][0] if len(s4) > 2 else s4[-1][1] - 1.45)   # "Isko kehte hain Ascending Triangle"
+T_ANSWER = V5 + s5[2][0]            # "Sahi jawab tha BUY"
+T_COMMENT = V5 + s5[3][0]           # "Tumne kya choose kiya? Comment ..."
+T_FOLLOW = V5 + s5[4][0]            # "follow karo @tradewith_pradyum"
+T_DISC = T_ANSWER
+
+TIMELINE = dict(CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
+                T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW,
+                circles=R.TL['circles'], brk0=R.TL['brk0'], cams=R.CAM_SEGS)
+
+# ---------------------------------------------------------------- sprites
+def _cairo(img):
+    return R._to_cairo(img)
+
+def sprite(parts, size, weight=800, font=None, stroke=0, pill=None, glow=None, check=False):
+    """parts: [(text, rgb)], returns dict(surf, keep, w, h). pill: dict(fill, outline, width, padx, pady)."""
+    f = ImageFont.truetype(font or MONT, size)
+    if (font or MONT) == MONT:
+        f.set_variation_by_axes([weight])
+    widths = [f.getlength(t) for t, _ in parts]
+    tw = sum(widths)
+    cb = f.getbbox('H')
+    cap_h = cb[3] - cb[1]
+    chk_w = int(cap_h * 1.15) if check else 0
+    gap = int(size * 0.35) if check else 0
+    padx = pill['padx'] if pill else 0
+    pady = pill['pady'] if pill else 0
+    m = int(size * 0.9) + stroke * 2
+    bw = int(tw + chk_w + gap + 2 * padx)
+    bh = int(cap_h + 2 * pady)
+    Wc, Hc = bw + 2 * m, bh + 2 * m
+    img = Image.new('RGBA', (Wc, Hc), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    if pill:
+        box = [m, m, m + bw, m + bh]
+        d.rounded_rectangle(box, radius=bh // 2, fill=pill.get('fill'),
+                            outline=pill.get('outline'), width=pill.get('width', 0))
+    x = m + padx
+    ytop = m + pady - cb[1]
+    if check:
+        cx0, cy0 = x, m + pady
+        col = parts[0][1]
+        d.line([(cx0 + chk_w * 0.08, cy0 + cap_h * 0.55), (cx0 + chk_w * 0.40, cy0 + cap_h * 0.92),
+                (cx0 + chk_w * 0.95, cy0 + cap_h * 0.08)], fill=col + (255,), width=max(4, size // 9), joint='curve')
+        x += chk_w + gap
+    for (t, col), w_ in zip(parts, widths):
+        d.text((x, ytop), t, font=f, fill=col + (255,), stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+        x += w_
+    a = np.asarray(img).astype(np.float32) / 255.0
+    pm = np.dstack([a[..., :3] * a[..., 3:4], a[..., 3:4]])
+    if glow:
+        gcol, sig, k = glow
+        ga = cv2.GaussianBlur(a[..., 3], (0, 0), sig) * k
+        gl = np.dstack([np.full_like(ga, gcol[0] / 255) * ga, np.full_like(ga, gcol[1] / 255) * ga,
+                        np.full_like(ga, gcol[2] / 255) * ga, ga])
+        pm = pm + gl * (1 - pm[..., 3:4])
+    if stroke:   # soft drop shadow for text over video
+        sa = cv2.GaussianBlur(a[..., 3], (0, 0), size * 0.12) * 0.55
+        sa = np.roll(sa, int(size * 0.06), axis=0)
+        sh = np.dstack([np.zeros_like(sa)] * 3 + [sa])
+        pm = pm + sh * (1 - pm[..., 3:4])
+    pm = np.clip(pm, 0, 1)
+    out = Image.fromarray((np.dstack([pm[..., :3] / np.maximum(pm[..., 3:4], 1e-6), pm[..., 3:4]]) * 255).clip(0, 255).astype(np.uint8), 'RGBA')
+    surf, keep = _cairo(out)
+    return dict(surf=surf, keep=keep, w=Wc, h=Hc)
+
+def put(ctx, sp, x, y, scale=1.0, alpha=1.0):
+    if alpha <= 0.003 or scale <= 0.001:
+        return
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(scale, scale)
+    ctx.set_source_surface(sp['surf'], -sp['w'] / 2, -sp['h'] / 2)
+    ctx.get_source().set_filter(cairo.FILTER_GOOD)
+    ctx.paint_with_alpha(alpha)
+    ctx.restore()
+
+def pop(t, t0, dur=0.28):
+    """scale/alpha for a pop-in with a little overshoot."""
+    p = clamp((t - t0) / dur)
+    if p <= 0:
+        return 0.0, 0.0
+    c1 = 1.9
+    s = 1 + (c1 + 1) * (p - 1) ** 3 + c1 * (p - 1) ** 2
+    return 0.82 + 0.18 * s, min(1.0, p * 2.2)
+
+WHITE = (255, 255, 255)
+SP_HOOK = sprite([('Tum ek ', WHITE), ('TRADER', GREEN8), (' ho…', WHITE)], 76, 800, stroke=8)
+SP_QUESTION = sprite([('Tum kya ', WHITE), ('karoge?', GREEN8)], 70, 800, glow=((255, 255, 255), 14, 0.35))
+SP_PATTERN = sprite([('ASCENDING TRIANGLE', WHITE)], 44, 800,
+                    pill=dict(fill=(0, 0, 0, 170), outline=(255, 255, 255, 235), width=4, padx=34, pady=22),
+                    glow=((255, 255, 255), 12, 0.35))
+SP_ANSWER = sprite([('SAHI JAWAB: BUY', (8, 20, 8))], 52, 800, check=True,
+                   pill=dict(fill=GREEN8 + (255,), padx=44, pady=28), glow=(GREEN8, 22, 0.9))
+SP_COMMENT = sprite([('Tumne kya choose kiya? ', WHITE), ('Comment karo!', GREEN8)], 35, 600)
+SP_FOLLOW = sprite([('FOLLOW  ', GREEN8), (HANDLE, WHITE)], 40, 700,
+                   pill=dict(fill=(0, 0, 0, 160), outline=(255, 255, 255, 230), width=3, padx=36, pady=22))
+SP_DISC = sprite([('Educational purpose only. Not financial advice.', (150, 150, 150))], 27, 400, font=INTER)
+CHART_LINES = ['Aur tumhare saamne', 'ye chart hai…']
+CHART_T = [R.Txt(s, INTER, 45, res=1.0) for s in CHART_LINES]
+
+# ---------------------------------------------------------------- face video
+BUB_C, BUB_R = (540.0, 1290.0), 160.0
+_w = FACE[:, 2]
+_k = 45
+FACE_S = np.convolve(np.pad(_w, _k // 2, mode='edge'), np.ones(_k) / _k, 'valid') * 2.15   # crop side
+
+class HookVideo:
+    def __init__(self):
+        self.p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-ss', str(HOOK_T0), '-i', 'in/hook.mp4',
+                                   '-t', str(CD_END + 0.6), '-vf', f'scale={W}:{H}:flags=lanczos', '-pix_fmt', 'bgra',
+                                   '-f', 'rawvideo', '-'], stdout=subprocess.PIPE)
+        self.idx = -1
+        self.frame = None
+    def get(self, i):
+        while self.idx < i:
+            b = self.p.stdout.read(W * H * 4)
+            if len(b) < W * H * 4:
+                break
+            self.frame = np.frombuffer(b, np.uint8).reshape(H, W, 4).copy()
+            self.idx += 1
+        return self.frame
+
+def rounded_rect(ctx, cx, cy, hw, hh, r):
+    r = min(r, hw, hh)
+    x0, y0, x1, y1 = cx - hw, cy - hh, cx + hw, cy + hh
+    ctx.new_path()
+    ctx.arc(x1 - r, y0 + r, r, -math.pi / 2, 0)
+    ctx.arc(x1 - r, y1 - r, r, 0, math.pi / 2)
+    ctx.arc(x0 + r, y1 - r, r, math.pi / 2, math.pi)
+    ctx.arc(x0 + r, y0 + r, r, math.pi, 1.5 * math.pi)
+    ctx.close_path()
+
+def draw_face(ctx, frame, fi, v):
+    """Full-screen hook video that shrinks into a circular bubble at V_AUR, gone after the countdown."""
+    p = e_io(seg(v, V_AUR, V_AUR + 0.6))
+    q = 1 - e_io(seg(v, CD_END, CD_END + 0.3))          # exit
+    if q <= 0.001:
+        return
+    i = min(fi, len(FACE) - 1)
+    fcx, fcy = FACE[i, 0], FACE[i, 1] + 0.10 * FACE_S[i]
+    S = FACE_S[i]
+    k1 = 2 * BUB_R / S
+    k = math.exp(math.log(k1) * p) * q
+    cx = fcx + (BUB_C[0] - fcx) * p
+    cy = fcy + (BUB_C[1] - fcy) * p
+    hw0, hh0 = max(fcx, W - fcx) + 4, max(fcy, H - fcy) + 4
+    rad = BUB_R * q
+    hw = hw0 + (rad - hw0) * p
+    hh = hh0 + (rad - hh0) * p
+    rr = rad * p
+    surf = cairo.ImageSurface.create_for_data(memoryview(frame).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)
+    if p > 0.02:     # soft shadow/glow behind the bubble
+        for wdt, al in ((26, 0.10), (14, 0.16)):
+            rounded_rect(ctx, cx, cy, hw, hh, rr)
+            ctx.set_source_rgba(1, 1, 1, al * p * q)
+            ctx.set_line_width(wdt)
+            ctx.stroke()
+    ctx.save()
+    rounded_rect(ctx, cx, cy, hw, hh, rr)
+    ctx.clip()
+    ctx.translate(cx, cy)
+    ctx.scale(k, k)
+    ctx.translate(-fcx, -fcy)
+    ctx.set_source_surface(surf, 0, 0)
+    ctx.get_source().set_filter(cairo.FILTER_GOOD)
+    ctx.paint_with_alpha(min(1.0, q * 1.5))
+    ctx.restore()
+    if p > 0.02:
+        rounded_rect(ctx, cx, cy, hw, hh, rr)
+        ctx.set_source_rgba(1, 1, 1, 0.95 * p * min(1, q * 1.5))
+        ctx.set_line_width(5)
+        ctx.stroke()
+
+# ---------------------------------------------------------------- frame
+def frame_at(f, hook=None):
+    v = f / FPS
+    if v < V_AUR:                                   # full-screen face only
+        out = np.zeros((H, W, 4), np.uint8)
+    else:
+        out = R.render_frame(v)
+    surf = cairo.ImageSurface.create_for_data(memoryview(out).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)
+    ctx = cairo.Context(surf)
+
+    # chart-scene captions (screen space)
+    if V_AUR + 0.15 < v < V_Q + 0.1:
+        rv = R.typed(CHART_LINES, seg(v, V_AUR + 0.2, V_AUR + 1.1))
+        a = 1 - seg(v, V_Q - 0.15, V_Q)
+        for k, T in enumerate(CHART_T):
+            T.draw(ctx, W / 2, 474 + k * 53, 'c', reveal=rv[k], alpha=a)
+    if V_Q < v < CD_END + 0.3:
+        s, a = pop(v, V_Q + 0.17)
+        put(ctx, SP_QUESTION, W / 2, 1062, s, a * (1 - seg(v, CD_END, CD_END + 0.25)))
+    if v > T_PATTERN:
+        s, a = pop(v, T_PATTERN)
+        put(ctx, SP_PATTERN, W / 2, 492, s, a)
+    if v > T_ANSWER:
+        s, a = pop(v, T_ANSWER, 0.32)
+        put(ctx, SP_ANSWER, W / 2, 1244, s, a)
+    if v > T_COMMENT:
+        s, a = pop(v, T_COMMENT)
+        put(ctx, SP_COMMENT, W / 2, 1336, s, a)
+    if v > T_FOLLOW:
+        s, a = pop(v, T_FOLLOW)
+        put(ctx, SP_FOLLOW, W / 2, 1410, s, a)
+    if v > T_DISC:
+        put(ctx, SP_DISC, W / 2, 1474, 1.0, 0.9 * seg(v, T_DISC, T_DISC + 0.4))
+
+    # face video + hook text
+    if v < CD_END + 0.3 and hook is not None:
+        fr = hook.get(f)
+        if fr is not None:
+            draw_face(ctx, fr, f, v)
+    if v < V_AUR + 0.2:
+        s, a = pop(v, 0.38)
+        put(ctx, SP_HOOK, W / 2, 1140, s, a * (1 - seg(v, V_AUR, V_AUR + 0.18)))
+    surf.flush()
+    out[..., 3] = 255
+    return out
+
+if __name__ == '__main__':
+    mode = sys.argv[1]
+    if mode == 'timeline':
+        print(json.dumps(TIMELINE, indent=1, default=lambda x: round(x, 3)))
+        json.dump(TIMELINE, open('timeline.json', 'w'), indent=1)
+    elif mode == 'stills':
+        os.makedirs('frames', exist_ok=True)
+        want = sorted(int(round(float(s) * FPS)) for s in sys.argv[2:])
+        hook = HookVideo()
+        for f in want:
+            fr = frame_at(f, hook)
+            if os.environ.get('SAFE_OVERLAY'):
+                fr = fr.copy()
+                cv2.rectangle(fr, (SAFE['left'], SAFE['top']), (SAFE['right'], SAFE['bottom']), (0, 255, 255, 255), 3)
+                cv2.rectangle(fr, (SAFE['icons'][0], SAFE['icons'][1]), (SAFE['right'], SAFE['bottom']), (0, 0, 255, 255), 3)
+            cv2.imwrite('frames/c_%05.2f.png' % (f / FPS), cv2.cvtColor(fr, cv2.COLOR_BGRA2BGR))
+            print('wrote', f / FPS)
+        hook.p.kill()
+    elif mode == 'video':
+        out = sys.argv[2]
+        tmp = out[:-4] + '.part.mp4'
+        cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgra',
+               '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+               '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-pix_fmt', 'yuv420p',
+               '-movflags', '+faststart', tmp]
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        hook = HookVideo()
+        for f in range(NFRAMES):
+            p.stdin.write(frame_at(f, hook).tobytes())
+            if f % 150 == 0:
+                print('frame', f, '/', NFRAMES, flush=True)
+        p.stdin.close()
+        hook.p.kill()
+        if p.wait() == 0:
+            os.replace(tmp, out)
+            print('done', out)
+        else:
+            sys.exit('ffmpeg failed')

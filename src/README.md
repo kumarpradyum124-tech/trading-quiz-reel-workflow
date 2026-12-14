@@ -2,8 +2,8 @@
 
 | File | What it does | Run as |
 |---|---|---|
-| `render.py` | The chart engine: candles, camera, annotations (circles, lines, zone boxes, brace, arrow), countdown UI, header, glow. Every time comes from `TL` and `CAM_SEGS`; the defaults are the 22.8 s template. | `QUIZ_CONFIG=cfg.json python3 render.py stills 5.6 12.9 …` / `video out.mp4` |
-| `audio.py` | Soundtrack for the 22.8 s template (no voice). | `QUIZ_CONFIG=cfg.json AUDIO_OUT=a.wav python3 audio.py` |
+| `render.py` | The chart engine: candles, camera, annotations (circles, lines, zone boxes, brace, arrow), countdown UI, header, glow. Every time comes from `TL` and `CAM_SEGS`; the defaults are the 19.8 s template with a 3 s countdown. | `QUIZ_CONFIG=cfg.json python3 render.py stills 5.6 12.9 …` / `video out.mp4` |
+| `audio.py` | Soundtrack for the 19.8 s template (no voice), timed to the 3 s countdown. | `QUIZ_CONFIG=cfg.json AUDIO_OUT=a.wav python3 audio.py` |
 | `make_reel.sh` | Template reel in one command: video + audio + mux. | `bash make_reel.sh cfg.json Out.mp4` |
 | `prep_voice.py` | Cleans, levels and speeds up the voice clips, tightens pauses, and writes `voice/segments.json`. | from `work/`: `python3 <repo>/src/prep_voice.py` |
 | `track_face.py` | Face track for the bubble → `face_track.json`. | `python3 track_face.py in/hook.mp4 0.45 8.0` |

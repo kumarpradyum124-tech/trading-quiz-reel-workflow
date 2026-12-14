@@ -11,7 +11,7 @@ if os.environ.get('QUIZ_CONFIG'):
         NQ = int(json.load(fh).get('quiz_candles', 53))
 OUT = os.environ.get('AUDIO_OUT', 'audio.wav')
 SR = 48000
-DUR = 22.8
+DUR = 19.8
 N = int(SR * DUR)
 rng = np.random.default_rng(3)
 mixL = np.zeros(N); mixR = np.zeros(N)
@@ -95,14 +95,14 @@ def midi(m):
 # ---------- music bed
 CHORDS = [[45, 57, 60, 64], [41, 53, 57, 60], [48, 55, 60, 64], [43, 55, 59, 62]]   # Am F C G
 cd = 2.85
-for k in range(8):
+for k in range(int(np.ceil(DUR / cd))):
     ch = CHORDS[k % 4]
     for j, m in enumerate(ch):
         add(pad_note(midi(m), cd + 0.9), k * cd, 0.055 if j else 0.07, pan=(j - 1.5) * 0.35)
 
 BEAT = 60 / 105
 def beat_on(t):
-    return (t < 4.45) or (11.4 <= t < 20.85)
+    return (t < 4.45) or (8.4 <= t < 17.85)
 b = 0.0
 while b < DUR:
     if beat_on(b):
@@ -114,23 +114,23 @@ while b < DUR:
 for i in range(NQ):                         # candles building
     add(tick(1.6 + (i % 5) * 0.06, 0.04), 0.05 + i * (4.24 / NQ), 0.045, pan=-0.6 + 1.2 * i / max(1, NQ - 1))
 add(riser(0.9), 3.6, 0.35)
-for t0 in (4.50, 11.00, 11.45, 14.10, 17.20):
+for t0 in (4.50, 8.00, 8.45, 11.10, 14.20):
     add(whoosh(0.55), t0 - 0.05, 0.38)
-add(whoosh(0.75), 19.50, 0.45)
+add(whoosh(0.75), 16.50, 0.45)
 add(impact(), 5.0, 0.55)
-for k, t0 in enumerate((5.0, 6.6, 7.7, 8.8, 9.9)):  # countdown
+for k, t0 in enumerate((5.0, 6.0, 7.0)):  # 3 s countdown
     add(tick(1.0, 0.12), t0, 0.55)
     add(tick(0.75, 0.10), t0 + 0.5, 0.30)
-add(blip(660, 990), 10.95, 0.35)
+add(blip(660, 990), 7.95, 0.35)
 for k in range(3):                           # circles
-    add(blip(990, 1480, 0.18), 11.75 + 0.3 * k, 0.22, pan=-0.4 + 0.4 * k)
-add(blip(520, 780), 14.5, 0.28)
-add(blip(620, 930), 17.55, 0.28)
-add(riser(0.7), 19.0, 0.3)
-add(impact(1.4), 19.7, 0.5)
+    add(blip(990, 1480, 0.18), 8.75 + 0.3 * k, 0.22, pan=-0.4 + 0.4 * k)
+add(blip(520, 780), 11.5, 0.28)
+add(blip(620, 930), 14.55, 0.28)
+add(riser(0.7), 16.0, 0.3)
+add(impact(1.4), 16.7, 0.5)
 for i in range(10):                          # breakout candles
-    add(blip(700 + 70 * i, 1000 + 90 * i, 0.12), 19.7 + i * 0.055, 0.10)
-add(whoosh(1.6, rev=True, lo=200, hi=3000), 20.9, 0.45)
+    add(blip(700 + 70 * i, 1000 + 90 * i, 0.12), 16.7 + i * 0.055, 0.10)
+add(whoosh(1.6, rev=True, lo=200, hi=3000), 17.9, 0.45)
 
 # ---------- master
 mix = np.stack([mixL, mixR], 1)

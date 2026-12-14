@@ -171,8 +171,11 @@ Each entry has the same parts:
 ### L23. GitHub wasn't linked
 - **What happened:** `gh` had an invalid token, and no GitHub account was linked in claude.ai.
 - **Cost:** the creator had to link GitHub.
-- **Rule:** before promising a push, check with `gh auth status` and `list_repos`. If neither works, ask the creator once to:
-  1. create an empty repo
-  2. connect GitHub at claude.ai/customize/connectors/integration-github
+- **Rule:** Claude can't create repos from here, and Claude in Chrome is unreachable when the creator is on mobile. The route that worked:
+  1. The creator creates an **empty** repo at github.com/new and sends the link.
+  2. Run `add_repo(owner, repo, access="push")`.
+  3. Clone with `--depth 1` (an empty clone is fine).
+  4. `git pull <local repo> main`.
+  5. `git push -u origin main`.
 
-  Meanwhile, deliver a zip.
+  Ask for the repo link in the **same message** as delivering the zip. Don't do it as a separate step.

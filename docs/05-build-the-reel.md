@@ -40,7 +40,17 @@ Run every command from `work/`. Set `export QUIZ_CONFIG=<repo>/configs/<chart>.j
 - `face_track.json` holds `[cx, cy, w]` per output frame in 1080×1920 coordinates.
 - The bubble crop side is 2.15 × the face width, smoothed over 45 frames, so the bubble doesn't pump.
 
+## 3b. Person mask for the break-the-frame bubble: `src/segment_person.py`
+```bash
+apt-get install -y libegl1 libgles2 && pip install --break-system-packages mediapipe
+curl -sSLfo models/selfie_multiclass.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
+python3 <repo>/src/segment_person.py in/hook.mp4 <HOOK_T0> 9.0 models/selfie_multiclass.tflite   # -> person_masks.npy
+```
+During the countdown the face moves up in the bubble (`face_up`) and the person is drawn again on top of the ring above the bubble's centre line (soft `feather`), so the head and hands come out of the circle.
+
 ## 4. Timeline: `compose.py timeline`
+Put the per-project knobs in **`project.json`** in the work folder (example: `projects/2026-12-14-double-top/project.json`): `HOOK_T0`, `V_AUR`, `V_Q`, `T_HOOKTXT`, `T_QTEXT`, `ZOOM_Q`, `QUESTION_Y`, `HOOK_CUTS`, `END_VIEW`, `POPOUT` and `anchors` (offsets inside each clip for circles, lines, captions, pattern label, breakout, answer, comment, follow). Missing keys fall back to the 2026-12-13 rules below. The pattern label and answer come from `pattern_name` and `answer` in the chart config.
+
 Edit the **per-project knobs** at the top of `compose.py`:
 
 | Knob | 2026-12-13 value | How to find it |

@@ -179,3 +179,29 @@ Each entry has the same parts:
   5. `git push -u origin main`.
 
   Ask for the repo link in the **same message** as delivering the zip. Don't do it as a separate step.
+
+## 2026-12-14 (double top reel)
+
+### L24. Montserrat isn't installed in a fresh container
+- **What happened:** `render.py` stopped with "font not found: Montserrat[wght].ttf". raw.githubusercontent.com returned 403.
+- **Cost:** a few minutes.
+- **Rule:** get it from npm: `npm pack @fontsource-variable/montserrat@5`, then convert `montserrat-latin-wght-normal.woff2` to TTF with fontTools (`pip install fonttools brotli`, `f.flavor=None; f.save(...)`) into the path the config expects.
+
+### L25. "Break the frame" needs a person mask, and MediaPipe needs libEGL
+- **What happened:** the creator asked to pop out of the bubble during the countdown. The MediaPipe wheel (PyPI) has no models and failed with `libEGL.so.1` missing. The first masks came out grey because `2 * uint8_array` overflowed.
+- **Cost:** two re-runs of the segmentation.
+- **Rule:**
+  - `apt-get install -y libegl1 libgles2`, `pip install mediapipe`
+  - download `selfie_multiclass_256x256.tflite` from storage.googleapis.com/mediapipe-models (reachable)
+  - run `src/segment_person.py`; cast to float **before** any arithmetic on uint8 masks
+  - threshold the soft mask (90..200 to 0..255) or a faint haze shows as a dark box around the bubble
+
+### L26. The hook video had a jump cut
+- **What happened:** the hook had a cut at 4.13 s (the creator steps back). Smoothing the face track across it would drift the bubble crop for about 1.5 s.
+- **Cost:** none, because the frame-difference check caught it.
+- **Rule:** before tracking, find cuts with a frame-difference scan (mean abs diff of 90x160 grey frames, spikes about 3x the rest). Pass them as `CUTS=` to `track_face.py` and `HOOK_CUTS` in `project.json`, so each shot is smoothed on its own.
+
+### L27. An early question line pushes the zoom earlier
+- **What happened:** "tum kya karoge" landed at 2.5 s, but the zoom was hard-coded at 2.75 s. The question text then popped over the candles in the wide view (L16 again).
+- **Cost:** a re-check of stills.
+- **Rule:** the zoom now follows `V_Q` (`ZOOM_Q`), and the question pops at `T_QTEXT`. Set `T_QTEXT` so the text appears after the zoom is about 70% done.

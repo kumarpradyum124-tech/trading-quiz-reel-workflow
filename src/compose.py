@@ -85,7 +85,9 @@ R.TL.update(
     lines={1: V2 + anc('line1', 0.35), 2: V3 + anc('line2', 0.55), 3: BIG}, line_dur=0.7,
     circles=[V2 + c for c in anc('circles', [s2[2][0] + 0.25, s2[2][0] + 0.85, s2[2][0] + 1.45])[:len(R.CIRCLES)]], circ_dur=0.4,
     hs_win=(V2 + 0.4, V3), hs_cap=(V2 + 0.5, V2 + 1.5), hs_out=(V3 - 0.4, V3 - 0.15),
-    # step 2 (clip 3): rising trendline + caption
+    # step 2 (clip 3): zone-1 box + brace (when the chart has one), step-2 lines, caption
+    sup_box=(V3 + anc('sup_box', 0.35), V3 + anc('sup_box', 0.35) + 0.35),
+    brace=(V3 + anc('sup_box', 0.35) + 0.15, V3 + anc('sup_box', 0.35) + 0.5),
     sup_cap=(V3 + anc('sup_cap', s3[1][0]), V3 + anc('sup_cap', s3[1][0]) + 0.9),
     # step 3 (clip 4): squeeze box, arrow, caption
     liq_box=(V4 + 0.35, V4 + 0.65), liq_arrow=(V4 + 0.5, V4 + 0.85), liq_cap=(V4 + 0.7, V4 + 1.8),

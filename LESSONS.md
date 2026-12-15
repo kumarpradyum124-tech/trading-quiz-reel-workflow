@@ -224,3 +224,31 @@ Each entry has the same parts:
   - the words come from the script (no ASR), so say so at delivery and ask the creator to flag any line they said differently
   - chunk captions in balanced pieces; greedy chunking left one-word chunks like "hua." and cost a second render
   - the face frame is a rounded square (`BUBBLE_CORNER` 0.16), not a circle
+
+## 2026-12-15 (FVG reel)
+
+### L30. The ElevenLabs connector can't clone a voice
+- **What happened:** the creator asked for an ElevenLabs clone of their voice. The connector only designs voices from a text description and generates speech; there is no instant-voice-clone tool, and api.elevenlabs.io isn't reachable from the shell.
+- **Cost:** one round trip.
+- **Rule:**
+  - make the clone sample yourself: concatenate the creator's earlier clean recordings (hook audio + clips), `highpass, afftdn, silenceremove, loudnorm -16`, mono MP3, 30-60 s
+  - in the same message, ask the creator to create it at elevenlabs.io (Voices, Add a new voice, Instant Voice Clone) and send its name
+  - find it with `creative_list_voices(search=<name>)`; the clone now exists: **"Pradum 1"** (voice_id 929P6enWKTKFlBSKutsv)
+  - generate one clip per script section on one flow (`creative_create_flow` first); download from `fallback_download_url` (storage.googleapis.com is allowed, elevenlabsusercontent.com may not be)
+  - write the handle as words ("trade with Pradyum"), so the TTS doesn't read "@" or underscores
+  - the result carries **word timings**: save them; they make anchors exact (divide by 1.10 for the tempo, then shift to the tightened segment start)
+
+### L31. OpenCV 5 has no CascadeClassifier
+- **What happened:** `pip install mediapipe` pulled opencv-contrib-python 5.x, and `track_face.py` failed with "module 'cv2' has no attribute 'CascadeClassifier'".
+- **Cost:** a re-install.
+- **Rule:** `pip install "opencv-python-headless<5" "opencv-contrib-python<5"` after installing mediapipe. scipy is also missing in a fresh container (`prep_voice.py`).
+
+### L32. A chart with a zone-1 box got the template's box timing
+- **What happened:** `compose.py` never set `sup_box`/`brace`, so the step-2 box would have appeared at the 22.8 s template's 14.5 s. The double top had no zone-1 box, so it went unnoticed.
+- **Cost:** none, caught while reading the code.
+- **Rule:** `compose.py` now times the box from clip 3 (`anchors.sup_box`, default 0.35 s). When a chart uses a feature the last reel didn't, check its timing in `compose.py` before the stills.
+
+### L33. The default step-1 framing put the rally under the caption
+- **What happened:** for the FVG, the circles sit low and the rally climbs up and to the right, straight through "Badi candle ne / gap chhod diya".
+- **Cost:** one re-render of the preview.
+- **Rule:** set `cams` in the chart config (`{"hs": [x, y, scale], "sup": [...], "liq": [...]}`) to place each step's focus point where the chart has room, and check the step-1 panel of the preview first.

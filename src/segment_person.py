@@ -9,12 +9,13 @@ in the same 9:16 frame as the hook video scaled to 1080x1920 (so x4 to get outpu
 Model: MediaPipe selfie_multiclass_256x256 (storage.googleapis.com/mediapipe-models/... is
 reachable; Hugging Face is not). pip install mediapipe (PyPI wheel, no bundled models).
 """
-import sys, subprocess
+import os, sys, subprocess
 import numpy as np, cv2
 import mediapipe as mp
 from mediapipe.tasks.python import vision, BaseOptions
 
 video, start, dur, model = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
+HEAD_ONLY = os.environ.get('HEAD_ONLY') == '1'   # HEAD_ONLY=1: pop-out mask = hair + face only
 W, H = 540, 960                        # segment at half size
 seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
     base_options=BaseOptions(model_asset_path=model), output_confidence_masks=True))
@@ -33,6 +34,8 @@ while True:
     out.append((m * 255).astype(np.uint8))
     cm = r.confidence_masks                          # 1 hair, 2 body skin, 3 face skin, 4 clothes, 5 other (bracelets, watch)
     pm = np.clip(cm[1].numpy_view() + cm[2].numpy_view() + cm[3].numpy_view() + cm[5].numpy_view(), 0, 1)
+    if HEAD_ONLY:                                    # hair + face skin: only the head breaks out, no hands
+        pm = np.clip(cm[1].numpy_view() + cm[3].numpy_view(), 0, 1)
     pop.append((cv2.resize(pm, (270, 480), interpolation=cv2.INTER_AREA) * 255).astype(np.uint8))
 def tsmooth(arr):                                     # 3-frame smoothing against edge flicker
     a32 = arr.astype(np.float32)

@@ -133,7 +133,8 @@ place(sfx, blip(880, 1320, 0.15), TLN['T_COMMENT'], 0.05)
 place(sfx, blip(990, 1480, 0.15), TLN['T_FOLLOW'], 0.05)
 sfx *= duck * 0.6 + 0.4                                               # SFX dip a little under speech
 
-mix = voice + music.astype(np.float32) + sfx.astype(np.float32)
+MUSIC = float(os.environ.get('MUSIC', '1'))   # MUSIC=0: no background music (voice + SFX only)
+mix = voice + MUSIC * music.astype(np.float32) + sfx.astype(np.float32)
 mix = mix[:int(END * SR)]
 pk = np.max(np.abs(mix))
 if pk > 0.97:

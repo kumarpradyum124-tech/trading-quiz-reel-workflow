@@ -32,17 +32,17 @@
   "sup_box": 0.45,
   "sup_cap": null,
   "pattern": 6.95,
-  "brk": 1.7,
-  "answer": null,
-  "comment": null,
-  "follow": 9.8
+  "brk": 1.75,
+  "answer": 4.58,
+  "comment": 6.14,
+  "follow": 10.21
  },
  "BUBBLE": [
   540,
   1320,
   160
  ],
- "BUBBLE_CORNER": 0.16,
+ "BUBBLE_CORNER": 1.0,
  "captions": {
   "y": 1290,
   "size": 64,
@@ -66,12 +66,13 @@
     "Isko kehte hain *Fair Value Gap.*"
    ],
    "clip5": [
-    "Aur jaise hi buyers aaye, *seedha rally upar,*",
+    "Aur jaise hi buyers aaye,",
+    "*seedha rally upar,*",
     "pichhla high bhi *toot gaya!*",
     "Sahi jawab tha BUY.",
     "Tumne kya choose kiya?",
     "Comment mein batao,",
-    "aur aise chart quizzes ke liye follow karo @tradewith_pradyum."
+    "aur trading patterns aur concepts ke liye follow kar lo @tradewith_pradyum."
    ]
   }
  }

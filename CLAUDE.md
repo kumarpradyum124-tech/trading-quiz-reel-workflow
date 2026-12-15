@@ -9,11 +9,12 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
 - **Preferences already given (don't ask again):**
   - The hook is on camera. The face then shrinks into a framed bubble when the chart appears.
   - The countdown is **3 seconds**.
-  - The face frame is a **rounded square**, not a circle (`BUBBLE_CORNER` 0.16 in `project.json`).
-  - During the countdown the creator **breaks the frame**: head and hands come out of the square (`POPOUT` in `project.json`, `src/segment_person.py`).
+  - The face frame is a **circle** (`BUBBLE_CORNER` 1.0 in `project.json`). (The square of 2026-12-14 was replaced on 2026-12-15.)
+  - During the countdown the creator **breaks the frame with the head only**: hands stay inside the circle (`HEAD_ONLY=1 src/segment_person.py`, `POPOUT` in `project.json`).
   - **Bold voiceover captions** run under the chart during the explanation (`captions` in `project.json`), with key words in green or red.
   - The explanation voice can be generated with the creator's **ElevenLabs clone "Pradum 1"** (LESSONS L30) instead of recording; ask per reel which they want.
-  - After the countdown, the explanation is **voice only**, with **soft music + sound effects** under the voice.
+  - After the countdown, the explanation is **voice only**, with **sound effects** under it and **no background music** (`MUSIC=0 src/audio_voice.py`).
+  - The follow CTA is spoken as "…aur trading patterns aur concepts ke liye follow kar lo", not "aise chart quizzes ke liye follow karo".
   - Keep the **explanation pace brisk**: voice at 1.10× tempo, pauses 0.4 s or shorter.
   - **Everything must sit inside the Instagram safe zone** (docs/06-instagram-safe-zone.md).
   - A small "Educational purpose only. Not financial advice." line goes at the end.

@@ -22,7 +22,7 @@ The script has five parts. Each part maps to one recording and one animation ste
   1. breakout description
   2. "Sahi jawab tha BUY"
   3. "Tumne kya choose kiya? Comment mein batao"
-  4. "follow karo @tradewith_pradyum"
+  4. "aur trading patterns aur concepts ke liye follow kar lo @tradewith_pradyum" (the creator's wording since 2026-12-15)
 
   Each sentence triggers an overlay.
 - **Length:** keep each clip to about 2–3 sentences. Long clips drag even at 1.1× (LESSONS L11).

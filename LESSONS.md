@@ -252,3 +252,10 @@ Each entry has the same parts:
 - **What happened:** for the FVG, the circles sit low and the rally climbs up and to the right, straight through "Badi candle ne / gap chhod diya".
 - **Cost:** one re-render of the preview.
 - **Rule:** set `cams` in the chart config (`{"hs": [x, y, scale], "sup": [...], "liq": [...]}`) to place each step's focus point where the chart has room, and check the step-1 panel of the preview first.
+
+### L34. v1 feedback: no music, circle frame, head-only pop-out, new follow line
+- **What happened:** after FVG v1 the creator asked to (1) remove the background music, (2) replace "aise chart quizzes ke liye follow karo" with "trading patterns aur concepts ke liye follow kar lo", (3) go back to a circle during the countdown and let only the head come out, not the hands.
+- **Cost:** a second version (v2) and one more ElevenLabs generation for clip 5.
+- **Rule:**
+  - these are now the defaults in CLAUDE.md: `MUSIC=0` for `audio_voice.py`, `BUBBLE_CORNER` 1.0, `HEAD_ONLY=1` for `segment_person.py` (hair + face skin only)
+  - a changed CTA sentence changes clip 5's segment count (6 became 7 here): re-anchor `answer`, `comment`, `follow` and the clip-5 captions by meaning (L15)

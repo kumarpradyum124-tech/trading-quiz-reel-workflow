@@ -37,3 +37,5 @@ circles 4.29 / 5.01 s into clip 2 ("pehle" / "baad"), zone-1 box 0.45 s into cli
 - 2026-12-15: chart, preview and script sent with the recording brief.
 - 2026-12-15: creator chose to reuse the 2026-12-14 hook, then asked for the voiceover to be made with an ElevenLabs clone of their voice. Made a 39 s clone sample from the 2026-12-14 recordings; creator created the clone "Pradum 1"; clips 2-5 generated with it.
 - 2026-12-15: **v1** delivered (42.8 s).
+- **Creator feedback on v1:** no background music; follow line "trading patterns aur concepts ke liye follow kar lo"; circle frame in the countdown with only the head breaking out.
+- 2026-12-15: **v2** delivered (43.4 s, -14.2 LUFS). Clip 5 regenerated with the clone (7 segments; anchors answer 4.58, comment 6.14, follow 10.21, brk 1.75), `MUSIC=0`, `BUBBLE_CORNER` 1.0, head-only pop-out masks.

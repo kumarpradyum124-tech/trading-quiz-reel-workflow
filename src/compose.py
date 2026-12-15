@@ -64,7 +64,8 @@ R.CAMS['end'] = (610.0, R.wy(82.5) + 97.0, 1.0)
 if PJ.get('END_VIEW'):              # [candle index, price, screen x, screen y, scale]
     _ev = PJ['END_VIEW']
     R.CAMS['end'] = R._cam_putting((R.wx(_ev[0]), R.wy(_ev[1])), (_ev[2], _ev[3]), _ev[4])
-R.CAMS['hs'] = R._cam_putting(R._circ_mid, (571, 690), 1.6)
+if 'hs' not in (R.CFG.get('cams') or {}):
+    R.CAMS['hs'] = R._cam_putting(R._circ_mid, (571, 690), 1.6)
 ZQ = PJ.get('ZOOM_Q', V_Q - 0.03)   # zoom to the question; the question text pops at V_Q + 0.17 (LESSONS L16)
 A = PJ.get('anchors', {})            # offsets (s) inside each clip; None -> the default rule below
 def anc(key, default):

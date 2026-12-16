@@ -48,11 +48,11 @@ POPOUT = PJ.get('POPOUT')           # "break the frame" during the countdown, ne
 CD0 = SEG['hook']['segments'][-1][1] + 0.05          # countdown starts when the hook ends
 CD_END = CD0 + 3.0
 GAP = 0.15
-V2 = CD_END + 0.45
+V2 = CD_END + PJ.get('LEAD_IN', 0.45)        # countdown end -> first explanation line
 V3 = V2 + SEG['clip2']['dur'] + GAP
 V4 = V3 + SEG['clip3']['dur'] + GAP
 V5 = V4 + SEG['clip4']['dur'] + GAP
-END = V5 + SEG['clip5']['dur'] + 0.9
+END = V5 + SEG['clip5']['dur'] + PJ.get('END_TAIL', 0.9)
 NFRAMES = int(math.ceil(END * FPS))
 s2, s3, s4, s5 = (SEG[k]['segments'] for k in ('clip2', 'clip3', 'clip4', 'clip5'))
 
@@ -70,6 +70,7 @@ ZQ = PJ.get('ZOOM_Q', V_Q - 0.03)   # zoom to the question; the question text po
 A = PJ.get('anchors', {})            # offsets (s) inside each clip; None -> the default rule below
 def anc(key, default):
     return A[key] if A.get(key) is not None else default
+_c0 = s2[2][0] if len(s2) > 2 else s2[0][0]   # default circle anchor; guarded, it is evaluated even when overridden (L35)
 R.TL.update(
     build0=V_AUR + 0.2, build_span=PJ.get('BUILD_SPAN', 1.45), build_dur=0.22,
     brk0=V5 + anc('brk', 1.15), brk_span=0.9, brk_dur=0.22,
@@ -83,12 +84,12 @@ R.TL.update(
     ann_out=(BIG, BIG + 1),
     # step 1 (clip 2): resistance line, then the three rejections while you say "teen baar"
     lines={1: V2 + anc('line1', 0.35), 2: V3 + anc('line2', 0.55), 3: BIG}, line_dur=0.7,
-    circles=[V2 + c for c in anc('circles', [s2[2][0] + 0.25, s2[2][0] + 0.85, s2[2][0] + 1.45])[:len(R.CIRCLES)]], circ_dur=0.4,
+    circles=[V2 + c for c in anc('circles', [_c0 + 0.25, _c0 + 0.85, _c0 + 1.45])[:len(R.CIRCLES)]], circ_dur=0.4,
     hs_win=(V2 + 0.4, V3), hs_cap=(V2 + 0.5, V2 + 1.5), hs_out=(V3 - 0.4, V3 - 0.15),
     # step 2 (clip 3): zone-1 box + brace (when the chart has one), step-2 lines, caption
     sup_box=(V3 + anc('sup_box', 0.35), V3 + anc('sup_box', 0.35) + 0.35),
     brace=(V3 + anc('sup_box', 0.35) + 0.15, V3 + anc('sup_box', 0.35) + 0.5),
-    sup_cap=(V3 + anc('sup_cap', s3[1][0]), V3 + anc('sup_cap', s3[1][0]) + 0.9),
+    sup_cap=(V3 + anc('sup_cap', s3[min(1, len(s3) - 1)][0]), V3 + anc('sup_cap', s3[min(1, len(s3) - 1)][0]) + 0.9),
     # step 3 (clip 4): squeeze box, arrow, caption
     liq_box=(V4 + 0.35, V4 + 0.65), liq_arrow=(V4 + 0.5, V4 + 0.85), liq_cap=(V4 + 0.7, V4 + 1.8),
 )
@@ -133,7 +134,7 @@ T_DISC = T_ANSWER
 
 TIMELINE = dict(V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
                 T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW, T_WHY=T_WHY, T_RULE=T_RULE,
-                circles=R.TL['circles'], brk0=R.TL['brk0'], cams=R.CAM_SEGS)
+                circles=R.TL['circles'], brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
 
 # ---------------------------------------------------------------- sprites
 def _cairo(img):

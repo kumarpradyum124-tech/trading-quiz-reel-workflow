@@ -259,3 +259,14 @@ Each entry has the same parts:
 - **Rule:**
   - these are now the defaults in CLAUDE.md: `MUSIC=0` for `audio_voice.py`, `BUBBLE_CORNER` 1.0, `HEAD_ONLY=1` for `segment_person.py` (hair + face skin only)
   - a changed CTA sentence changes clip 5's segment count (6 became 7 here): re-anchor `answer`, `comment`, `follow` and the clip-5 captions by meaning (L15)
+
+## 2026-12-16 (Liquidity grab, first short-structure reel)
+
+### L35. The ElevenLabs clone speaks slower than the word-count estimate
+- **What happened:** the first script (66 words, ~2.5 words/s planned) came back from "Pradum 1" at 31 s of raw speech; with the hook and countdown the reel would have run about 36 s, over the 30 s limit. The clips were regenerated with a shorter script (about 50 words). Separately, `compose.py` crashed with an IndexError because the default circle anchor (`s2[2]`) was evaluated even though `anchors.circles` was set (L15 again).
+- **Cost:** a second round of ElevenLabs generations (about 300 credits) and one crash.
+- **Rule:**
+  - for the clone, budget about **2 words per second of raw speech**; the four clips together should be **45-52 words** for a 25-30 s reel with a 3.9 s hook
+  - add up the `duration_secs` of the generations *before* downloading; END = CD_END + 0.45 + sum(raw)/1.1 + gaps + tail must be 30 s or less
+  - run `prep_voice.py` with `MAX_GAP=0.30` for TTS clips (it pauses ~0.5 s at every comma)
+  - every default anchor in `compose.py` is now guarded against short segment lists; keep new ones guarded

@@ -123,13 +123,16 @@ for d in range(3):                                                   # 3-2-1 cou
 place(sfx, blip(660, 990), TLN['CD_END'], 0.14)
 for k, tc in enumerate(TLN['circles']):
     place(sfx, blip(990, 1480, 0.18), tc, 0.08)
-place(sfx, blip(520, 780), TLN['V4'] + 0.35, 0.08)
+place(sfx, blip(520, 780), TLN.get('liq_box', TLN['V4'] + 0.35), 0.08)   # zone-2 box
 place(sfx, blip(700, 1050), TLN['T_PATTERN'], 0.10)
 place(sfx, impact(1.4), TLN['brk0'], 0.18)
 for i in range(10):
     place(sfx, blip(700 + 70 * i, 1000 + 90 * i, 0.12), TLN['brk0'] + i * 0.09, 0.035)
 place(sfx, chime(), TLN['T_ANSWER'], 0.12)
 place(sfx, blip(880, 1320, 0.15), TLN['T_COMMENT'], 0.05)
+for _k in ('T_WHY', 'T_RULE'):            # short structure: why card, rule card
+    if TLN.get(_k, 1e9) < TLN['END']:
+        place(sfx, blip(760, 1140, 0.15), TLN[_k], 0.05)
 place(sfx, blip(990, 1480, 0.15), TLN['T_FOLLOW'], 0.05)
 sfx *= duck * 0.6 + 0.4                                               # SFX dip a little under speech
 

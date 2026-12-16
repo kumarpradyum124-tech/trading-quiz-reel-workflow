@@ -22,7 +22,7 @@ PIECES = {
     'clip5': ('clip5.m4a', 0.0, None),
 }
 CLEAN = 'highpass=f=85,afftdn=nf=-28,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2'
-MAX_GAP = 0.40     # longest pause kept inside a clip (s)
+MAX_GAP = float(os.environ.get('MAX_GAP', 0.40))   # longest pause kept inside a clip (s); 0.30 for ElevenLabs clips (L35)
 TEMPO = 1.10       # explanation clips play 10% faster (pitch kept)
 
 def run(cmd):

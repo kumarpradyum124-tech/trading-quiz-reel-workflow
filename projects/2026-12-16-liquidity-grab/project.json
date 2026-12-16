@@ -1,0 +1,83 @@
+{
+ "STRUCTURE": "short",
+ "HOOK_T0": 0.0,
+ "V_AUR": 0.85,
+ "V_Q": 2.5,
+ "T_HOOKTXT": 0.2,
+ "HOOK_CUTS": [
+  4.133
+ ],
+ "QUESTION_Y": 975,
+ "T_QTEXT": 2.85,
+ "END_VIEW": [
+  34,
+  60,
+  500,
+  770,
+  0.92
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.4,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "BUBBLE": [
+  540,
+  1320,
+  160
+ ],
+ "BUBBLE_CORNER": 1.0,
+ "STACK": {
+  "answer": 1150,
+  "why": 1262,
+  "comment": 1352,
+  "follow": 1418,
+  "disc": 1478
+ },
+ "comment_text": "Tumne kya socha? ",
+ "why_text": [
+  "Breakout *fake* tha,",
+  "liquidity lekar ~neeche~"
+ ],
+ "rule_text": [
+  "RULE: wick upar, close neeche",
+  "= ~TRAP~"
+ ],
+ "anchors": {
+  "line1": 0.1,
+  "circles": [
+   0.45,
+   0.8,
+   1.15
+  ],
+  "liq_box": 0.3,
+  "answer": 1.02,
+  "why": 1.54,
+  "brk": 0.0,
+  "rule": 0.06,
+  "comment": 3.88,
+  "follow": 7.0
+ },
+ "captions": {
+  "y": 1290,
+  "size": 64,
+  "max_chars": 22,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Price *teen baar* same high pe ruka,",
+    "upar *stop losses* jama hain."
+   ],
+   "clip3": [
+    "Phir wick *upar* gaya,",
+    "stops",
+    "*hit* hue,",
+    "close ~neeche.~",
+    "Ye hai *Liquidity Grab.*"
+   ]
+  }
+ },
+ "END_TAIL": 0.8
+}

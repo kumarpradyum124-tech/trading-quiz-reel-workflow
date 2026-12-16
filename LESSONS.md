@@ -266,7 +266,14 @@ Each entry has the same parts:
 - **What happened:** the first script (66 words, ~2.5 words/s planned) came back from "Pradum 1" at 31 s of raw speech; with the hook and countdown the reel would have run about 36 s, over the 30 s limit. The clips were regenerated with a shorter script (about 50 words). Separately, `compose.py` crashed with an IndexError because the default circle anchor (`s2[2]`) was evaluated even though `anchors.circles` was set (L15 again).
 - **Cost:** a second round of ElevenLabs generations (about 300 credits) and one crash.
 - **Rule:**
-  - for the clone, budget about **2 words per second of raw speech**; the four clips together should be **45-52 words** for a 25-30 s reel with a 3.9 s hook
+  - for the clone, budget about **2 words per second of raw speech** and add up `duration_secs` before building, so the length is known early (but see L36: never cut words to hit a length)
   - add up the `duration_secs` of the generations *before* downloading; END = CD_END + 0.45 + sum(raw)/1.1 + gaps + tail must be 30 s or less
-  - run `prep_voice.py` with `MAX_GAP=0.30` for TTS clips (it pauses ~0.5 s at every comma)
   - every default anchor in `compose.py` is now guarded against short segment lists; keep new ones guarded
+
+### L36. v1 feedback: "not explaining clearly, skipping words"
+- **What happened:** to fit the 30 s cap, the script was cut to telegraphic Hinglish ("Sahi jawab SELL", "stops hit hue, close neeche", "Rule: wick upar, close neeche"). The creator said the explanation wasn't clear and words were skipped. An energy check showed the edit had cut no audio; the missing words were in the script.
+- **Cost:** a second version (v2) and another round of ElevenLabs generations.
+- **Rule:**
+  - write every line as a **complete, natural sentence** (subject, verb, "hai/hua", connectors like "aur", "kyunki", "lekin"). Never drop words to save time
+  - clarity beats the length target: the creator accepted about 38 s. Keep the answer by about 21 s by keeping clips 2-3 to one idea each, not by clipping words
+  - if a script can't fit, say so with the real length before generating, and let the creator choose

@@ -30,6 +30,7 @@ Notes on the timing:
   3. "aur trading patterns aur concepts ke liye follow kar lo @tradewith_pradyum" (the creator's wording since 2026-12-15)
 
   Each sentence triggers an overlay.
+- **Clarity first:** every line is a complete, natural sentence; never drop words to save time (LESSONS L36). If the full script runs past 30 s, that's acceptable (the creator chose about 38 s on 2026-12-16); keep the answer by about 21 s.
 - **Length:** count the words before recording. About 2.5 words per second at 1.1×, so the four voice clips together should total about 55–65 words. Long clips drag even at 1.1× (LESSONS L11).
 - **Spelling on screen:** clean Hinglish ("tumhare", "saamne", "kya"). The creator may speak looser; that's fine.
 

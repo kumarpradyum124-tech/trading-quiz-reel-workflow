@@ -15,7 +15,7 @@
 | Piece | Source | Speech (after prep) | Notes |
 |---|---|---|---|
 | hook | **reused** `hook.mov` from 2026-12-14 (creator's choice) | 0.20-3.88 s | jump cut 4.133 s (L26); face track and head-only masks regenerated |
-| clip2-5 | **ElevenLabs** "Pradum 1" (929P6enWKTKFlBSKutsv), eleven_v4, take 1 of 2, flow "Liquidity grab quiz reel voiceover" | 2 / 5 / 4 / 8 segments | first script ran 36 s, regenerated shorter (L35); `MAX_GAP=0.30` |
+| clip2-5 (v2) | **ElevenLabs** "Pradum 1" (929P6enWKTKFlBSKutsv), eleven_v4, take 1 of 2, flow "Liquidity grab quiz reel voiceover" | 3 / 4 / 3 / 6 segments | v1 used a 50-word script and `MAX_GAP=0.30`; v2 the full-sentence script (L36) |
 
 ## Anchors (project.json)
 circles 0.45/0.8/1.15 s into clip 2 ("teen baar"), sweep box 0.3 s into clip 3, pattern label on clip 3's last segment ("Ye hai Liquidity Grab"), breakout at the start of clip 4, SAHI JAWAB 1.02 s into clip 4 ("SELL"), why card 1.54 s ("kyunki"), rule card at clip 5 start, comment 3.88 s ("Tumne kya socha"), follow 7.0 s ("follow kar lo"). `LEAD_IN` 0.45, `END_TAIL` 0.8. End view [34, 60, 500, 770, 0.92].
@@ -33,4 +33,6 @@ circles 0.45/0.8/1.15 s into clip 2 ("teen baar"), sweep box 0.3 s into clip 3, 
 
 ## Revision log
 - 2026-12-16: chart, preview and script sent; creator chose the old hook + Pradum 1 voice.
-- 2026-12-16: **v1** delivered (29.8 s).
+- 2026-12-16: **v1** delivered (29.8 s, shortened script to fit 30 s).
+- **Creator feedback on v1:** "You are not explaining clearly and you are skipping words." (Audio check: no words were cut by pause tightening; the script itself was telegraphic.) Creator chose full sentences at about 38 s over the 30 s cap.
+- 2026-12-16: **v2** delivered (38.4 s, -14.1 LUFS, SAHI JAWAB at 21.3 s). Clips 2-5 regenerated in full sentences (3 / 4 / 3 / 6 segments), `MAX_GAP` back to 0.40, anchors: circles 1.15/1.5/1.85, liq_box 0.7, answer 1.05, why 1.8, comment 5.88, follow 9.9; rule card split into 2 lines (one line ran into the icon column).

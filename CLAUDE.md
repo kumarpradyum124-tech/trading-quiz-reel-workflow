@@ -9,6 +9,7 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
 - **Preferences already given (don't ask again):**
   - The hook is on camera. The face then shrinks into a circular bubble when the chart appears.
   - The countdown is **3 seconds**.
+  - **Reel length 25–30 s**, using the short structure in docs/03-script.md: hook → chart + countdown → one key signal → answer + why → one rule + comment prompt. Reveal the answer by about 15–21 s; never spend 20+ s explaining before the answer. Treat the creator's reference structure as a guide for timing, not as wording to copy.
   - After the countdown, the explanation is **voice only**, with **soft music + sound effects** under the voice.
   - Keep the **explanation pace brisk**: voice at 1.10× tempo, pauses 0.4 s or shorter.
   - **Everything must sit inside the Instagram safe zone** (docs/06-instagram-safe-zone.md).

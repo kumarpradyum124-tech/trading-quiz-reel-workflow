@@ -573,8 +573,9 @@ def draw_world(ctx, t, glow=False):
             arrow_head(ctx, b, ang, 12, 11)
     if t > TL['liq_cap'][0]:
         rv = typed(LIQ_LINES, seg(t, *TL['liq_cap']))
+        ca = A * ta * (1 - seg(t, *TL.get('liq_cap_out', (1e9, 1e9 + 1))))   # optional fade (short structure)
         for k, T in enumerate(LIQ_T):
-            T.draw(ctx, LIQ_TXT_X, LIQ_TXT_Y0 + k * LIQ_LH, LIQ_ANCHOR, reveal=rv[k], alpha=A * ta)
+            T.draw(ctx, LIQ_TXT_X, LIQ_TXT_Y0 + k * LIQ_LH, LIQ_ANCHOR, reveal=rv[k], alpha=ca)
 
 def draw_screen(ctx, t, glow=False):
     if TL['hs_win'][0] < t < TL['hs_win'][1]:

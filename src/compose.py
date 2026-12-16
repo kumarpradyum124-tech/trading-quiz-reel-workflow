@@ -100,10 +100,39 @@ T_PATTERN = V4 + anc('pattern', s4[2][0] if len(s4) > 2 else s4[-1][1] - 1.45)  
 T_ANSWER = V5 + anc('answer', s5[2][0] if len(s5) > 2 else s5[-1][0])            # "Sahi jawab tha BUY/SELL"
 T_COMMENT = V5 + anc('comment', s5[3][0] if len(s5) > 3 else T_ANSWER - V5 + 1.3)   # "Tumne kya choose kiya? ..."
 T_FOLLOW = V5 + anc('follow', s5[4][0] if len(s5) > 4 else s5[-1][0])            # "follow karo @handle"
+T_WHY = T_RULE = BIG
+
+# ---- short structure (25-30 s, docs/03 from 2026-12-16): "STRUCTURE": "short" in project.json
+#   clip2 = the key signal (step 1: line + circles, 'hs' view)
+#   clip3 = what it means (step 3: zone-2 box + arrow + caption, 'liq' view), ends on the pattern name
+#   clip4 = answer + why (breakout, SAHI JAWAB, why card)
+#   clip5 = rule card, comment prompt, follow
+# Step 2 (zone 1 / step-2 lines) is skipped. Anchors are offsets inside the clip; the defaults go by
+# meaning, with fallbacks when a clip has fewer segments than expected (LESSONS L15).
+SHORT = PJ.get('STRUCTURE') == 'short'
+if SHORT:
+    _lb = anc('liq_box', 0.35)
+    R.TL.update(
+        brk0=V4 + anc('brk', -0.25), brk_span=0.9,
+        lines={1: V2 + anc('line1', 0.25), 2: BIG, 3: BIG},
+        sup_box=(BIG, BIG + 1), brace=(BIG, BIG + 1), sup_cap=(BIG, BIG + 1),
+        liq_box=(V3 + _lb, V3 + _lb + 0.3), liq_arrow=(V3 + _lb + 0.15, V3 + _lb + 0.5),
+        liq_cap=(V3 + _lb + 0.35, V3 + _lb + 1.45),
+        liq_cap_out=(V4 - 0.45, V4 - 0.1),          # the zone-2 caption would sit on the breakout in the end view
+    )
+    R.CAM_SEGS = [(ZQ, ZQ + 0.5, 'base', 'quiz'), (CD_END, CD_END + 0.3, 'quiz', 'base'),
+                  (CD_END + 0.4, CD_END + 0.75, 'base', 'hs'), (V3 - 0.3, V3 + 0.25, 'hs', 'liq'),
+                  (V4 - 0.45, V4 + 0.25, 'liq', 'end')]
+    T_PATTERN = V3 + anc('pattern', s3[-1][0])                                   # "Isko kehte hain <pattern>"
+    T_ANSWER = V4 + anc('answer', s4[0][0] + 0.1)                                # "Sahi jawab hai SELL, ..."
+    T_WHY = V4 + anc('why', s4[1][0] if len(s4) > 1 else s4[0][1] - 1.0)          # the reason
+    T_RULE = V5 + anc('rule', s5[0][0])                                          # "Rule yaad rakho: ..."
+    T_COMMENT = V5 + anc('comment', s5[-2][0] if len(s5) > 2 else s5[-1][0] - 1.0)   # "Tumne kya socha tha? ..."
+    T_FOLLOW = V5 + anc('follow', s5[-1][0])                                     # "... follow kar lo"
 T_DISC = T_ANSWER
 
 TIMELINE = dict(V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
-                T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW,
+                T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW, T_WHY=T_WHY, T_RULE=T_RULE,
                 circles=R.TL['circles'], brk0=R.TL['brk0'], cams=R.CAM_SEGS)
 
 # ---------------------------------------------------------------- sprites
@@ -183,6 +212,21 @@ def pop(t, t0, dur=0.28):
     return 0.82 + 0.18 * s, min(1.0, p * 2.2)
 
 WHITE = (255, 255, 255)
+RED8 = (255, 77, 77)
+def _parts(chunk):
+    out, col, buf = [], WHITE, ''
+    for ch in chunk:
+        if ch in '*~':
+            if buf:
+                out.append((buf, col))
+            buf = ''
+            tgt = GREEN8 if ch == '*' else RED8
+            col = WHITE if col == tgt else tgt
+        else:
+            buf += ch
+    if buf:
+        out.append((buf, col))
+    return out
 SP_HOOK = sprite([('Tum ek ', WHITE), ('TRADER', GREEN8), (' ho…', WHITE)], 76, 800, stroke=8)
 SP_QUESTION = sprite([('Tum kya ', WHITE), ('karoge?', GREEN8)], 70, 800, glow=((255, 255, 255), 14, 0.35))
 SP_PATTERN = sprite([(R.CFG.get('pattern_name', 'ASCENDING TRIANGLE'), WHITE)], 44, 800,
@@ -190,7 +234,14 @@ SP_PATTERN = sprite([(R.CFG.get('pattern_name', 'ASCENDING TRIANGLE'), WHITE)], 
                     glow=((255, 255, 255), 12, 0.35))
 SP_ANSWER = sprite([('SAHI JAWAB: ' + R.CFG.get('answer', 'BUY'), (8, 20, 8))], 52, 800, check=True,
                    pill=dict(fill=GREEN8 + (255,), padx=44, pady=28), glow=(GREEN8, 22, 0.9))
-SP_COMMENT = sprite([('Tumne kya choose kiya? ', WHITE), ('Comment karo!', GREEN8)], 35, 600)
+SP_COMMENT = sprite([(PJ.get('comment_text', 'Tumne kya choose kiya? '), WHITE), ('Comment karo!', GREEN8)], 35, 600)
+# answer stack positions (y); short structure adds a "why" card under SAHI JAWAB, replaced by the rule card on clip 5
+STACK = dict(answer=1244, why=1336, comment=1336, follow=1410, disc=1474)
+STACK.update(PJ.get('STACK', {}))
+def _card(lines, size=40):
+    return [sprite(_parts(l), size, 800, stroke=6) for l in lines]
+SP_WHY = _card(PJ.get('why_text', []))
+SP_RULE = _card(PJ.get('rule_text', []))
 SP_FOLLOW = sprite([('FOLLOW  ', GREEN8), (HANDLE, WHITE)], 40, 700,
                    pill=dict(fill=(0, 0, 0, 160), outline=(255, 255, 255, 230), width=3, padx=36, pady=22))
 SP_DISC = sprite([('Educational purpose only. Not financial advice.', (150, 150, 150))], 27, 400, font=INTER)
@@ -313,21 +364,6 @@ def draw_face(ctx, frame, fi, v):
 #   "max_chars": 20, "until": "T_ANSWER"}. One text per speech segment of the clip (print the segments
 #   first, LESSONS L15). *word* = green, ~word~ = red. Each segment is cut into chunks of <= max_chars,
 #   timed in proportion to their length. No speech recognition: the words come from the script.
-RED8 = (255, 77, 77)
-def _parts(chunk):
-    out, col, buf = [], WHITE, ''
-    for ch in chunk:
-        if ch in '*~':
-            if buf:
-                out.append((buf, col))
-            buf = ''
-            tgt = GREEN8 if ch == '*' else RED8
-            col = WHITE if col == tgt else tgt
-        else:
-            buf += ch
-    if buf:
-        out.append((buf, col))
-    return out
 CAPS = []                                   # (t0, t1, sprite)
 _CP = PJ.get('captions')
 if _CP:
@@ -403,19 +439,25 @@ def frame_at(f, hook=None):
         put(ctx, SP_PATTERN, W / 2, 492, s, a)
     if v > T_ANSWER:
         s, a = pop(v, T_ANSWER, 0.32)
-        put(ctx, SP_ANSWER, W / 2, 1244, s, a)
+        put(ctx, SP_ANSWER, W / 2, STACK['answer'], s, a)
+    for cards, t0, t1 in ((SP_WHY, T_WHY, T_RULE), (SP_RULE, T_RULE, BIG)):
+        if cards and t0 < v < t1 + 0.2:
+            s, a = pop(v, t0)
+            a *= 1 - seg(v, t1, t1 + 0.2)
+            for k, sp in enumerate(cards):
+                put(ctx, sp, W / 2, STACK['why'] + (k - (len(cards) - 1) / 2) * 52, s, a)
     if v > T_COMMENT:
         s, a = pop(v, T_COMMENT)
-        put(ctx, SP_COMMENT, W / 2, 1336, s, a)
+        put(ctx, SP_COMMENT, W / 2, STACK['comment'], s, a)
     if v > T_FOLLOW:
         s, a = pop(v, T_FOLLOW)
-        put(ctx, SP_FOLLOW, W / 2, 1410, s, a)
+        put(ctx, SP_FOLLOW, W / 2, STACK['follow'], s, a)
     for t0, t1, sp in CAPS:
         if t0 <= v < t1:
             s, a = pop(v, t0, 0.18)
             put(ctx, sp, W / 2, CAP_Y, s, a)
     if v > T_DISC:
-        put(ctx, SP_DISC, W / 2, 1474, 1.0, 0.9 * seg(v, T_DISC, T_DISC + 0.4))
+        put(ctx, SP_DISC, W / 2, STACK['disc'], 1.0, 0.9 * seg(v, T_DISC, T_DISC + 0.4))
 
     # face video + hook text
     if v < CD_END + 0.3 and hook is not None:

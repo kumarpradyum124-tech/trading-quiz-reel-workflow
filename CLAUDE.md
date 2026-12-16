@@ -16,7 +16,8 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
   - After the countdown, the explanation is **voice only**, with **sound effects** under it and **no background music** (`MUSIC=0 src/audio_voice.py`).
   - The follow CTA is spoken as "…aur trading patterns aur concepts ke liye follow kar lo", not "aise chart quizzes ke liye follow karo".
   - **Reel length 25–30 s**, using the short structure in docs/03-script.md: hook → chart + countdown → one key signal → answer + why → one rule + comment prompt. Reveal the answer by about 15–21 s; never spend 20+ s explaining before the answer. Treat the creator's reference structure as a guide for timing, not as wording to copy.
-  - **Clear, complete sentences come first** (2026-12-16): never cut words to hit 30 s. A reel of about 35–40 s is fine if the answer still lands by about 21 s (LESSONS L36).
+  - **Clear, complete sentences come first** (2026-12-16): never cut words to hit 30 s. A reel of about 35–42 s is fine (LESSONS L36).
+  - **Explain everything on the chart first, then give the answer** (2026-12-16): setup → what happened → why + rule → "Isliye sahi jawab hai …" → CTA. This overrides "reveal the answer by 15–21 s" (`ANSWER_CLIP: clip5`, LESSONS L37).
   - Keep the **explanation pace brisk**: voice at 1.10× tempo, pauses 0.4 s or shorter.
   - **Everything must sit inside the Instagram safe zone** (docs/06-instagram-safe-zone.md).
   - A small "Educational purpose only. Not financial advice." line goes at the end.

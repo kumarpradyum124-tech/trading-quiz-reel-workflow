@@ -128,6 +128,15 @@ if SHORT:
     T_ANSWER = V4 + anc('answer', s4[0][0] + 0.1)                                # "Sahi jawab hai SELL, ..."
     T_WHY = V4 + anc('why', s4[1][0] if len(s4) > 1 else s4[0][1] - 1.0)          # the reason
     T_RULE = V5 + anc('rule', s5[0][0])                                          # "Rule yaad rakho: ..."
+    if PJ.get('ANSWER_CLIP') == 'clip5':
+        # "explain first, answer last" (creator, 2026-12-16): clip 4 explains why (and the rule) on the
+        # zoomed chart with voiceover captions; clip 5 plays the breakout, SAHI JAWAB, then the rule card
+        # as a summary, comment and follow. No why card.
+        R.TL.update(brk0=V5 + anc('brk', -0.25), liq_cap_out=(V5 - 0.45, V5 - 0.1))
+        R.CAM_SEGS[-1] = (V5 - 0.45, V5 + 0.25, 'liq', 'end')
+        T_ANSWER = V5 + anc('answer', s5[0][0] + 0.1)                            # "Isliye sahi jawab hai SELL"
+        T_WHY = BIG
+        T_RULE = T_ANSWER + anc('rule', 0.6)                                     # rule card under the answer
     T_COMMENT = V5 + anc('comment', s5[-2][0] if len(s5) > 2 else s5[-1][0] - 1.0)   # "Tumne kya socha tha? ..."
     T_FOLLOW = V5 + anc('follow', s5[-1][0])                                     # "... follow kar lo"
 T_DISC = T_ANSWER

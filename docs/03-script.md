@@ -2,7 +2,7 @@
 
 The reel runs **25–30 s**. It follows the short structure below, which the creator chose on 2026-12-16 as a reference. Use it for the timing and the order of beats; write fresh lines for each reel instead of reusing the example wording. Template: `templates/script-template.md`.
 
-The big rule: **don't spend 20+ s explaining before the answer.** Explain the one signal that matters, reveal the answer, then say why.
+**Updated 2026-12-16 (creator):** explain everything on the chart first, then give the answer as the conclusion: clip2 setup, clip3 what happened + pattern name, clip4 why it matters + one rule, clip5 "Isliye sahi jawab hai …" + comment + follow (`ANSWER_CLIP: clip5`). The timing table below is the original reference and no longer decides the order. Never put the answer before its reason (LESSONS L37).
 
 | Target time | Beat | Recorded as | On screen | Speech length |
 |---|---|---|---|---|

@@ -277,3 +277,11 @@ Each entry has the same parts:
   - write every line as a **complete, natural sentence** (subject, verb, "hai/hua", connectors like "aur", "kyunki", "lekin"). Never drop words to save time
   - clarity beats the length target: the creator accepted about 38 s. Keep the answer by about 21 s by keeping clips 2-3 to one idea each, not by clipping words
   - if a script can't fit, say so with the real length before generating, and let the creator choose
+
+### L37. v2 feedback: the answer came before the explanation
+- **What happened:** following the short structure ("answer + why" in one clip), v2 revealed SAHI JAWAB right after naming the pattern and explained why only afterwards. The creator said the answer came too quickly: everything should be explained on the chart first, and the answer given last.
+- **Cost:** a third version (v3) and two more ElevenLabs generations.
+- **Rule:**
+  - order is **setup → what happened → why it matters (+ rule) → "Isliye sahi jawab hai …" → CTA**. The answer is the conclusion, never followed by its reason
+  - build with `"STRUCTURE": "short"` plus `"ANSWER_CLIP": "clip5"`; voiceover captions run through clip 4
+  - the answer lands at about 33-35 s with a full explanation; that is fine (it overrides the "answer by 21 s" guide)

@@ -72,7 +72,7 @@ Edit the **per-project knobs** at the top of `compose.py`:
 - Rule card → clip5's 1st segment; `T_COMMENT` and `T_FOLLOW` → clip5's 2nd and 3rd segments.
 - Step-3 markings (circles, lines, boxes) happen inside clip2 and clip3 only; clip4 has no step of its own.
 - Print the segments first and check the counts (LESSONS L15). Check `END` is 30 s or less before rendering.
-- All of the above is built in: set `"STRUCTURE": "short"` in `project.json` (example: `projects/2026-12-16-liquidity-grab/project.json`). It skips step 2, moves 'hs' → 'liq' at clip 3 and 'liq' → 'end' at clip 4, and adds `why_text` / `rule_text` cards (`*green*`, `~red~`), `comment_text`, `STACK` (y of answer, why/rule, comment, follow, disclaimer), `LEAD_IN` and `END_TAIL`. Anchors: `liq_box`, `pattern` (clip 3), `brk`, `answer`, `why` (clip 4), `rule`, `comment`, `follow` (clip 5).
+- All of the above is built in: set `"STRUCTURE": "short"` in `project.json` (example: `projects/2026-12-16-liquidity-grab/project.json`). It skips step 2, moves 'hs' → 'liq' at clip 3 and 'liq' → 'end' at clip 4, and adds `why_text` / `rule_text` cards (`*green*`, `~red~`), `comment_text`, `STACK` (y of answer, why/rule, comment, follow, disclaimer), `LEAD_IN` and `END_TAIL`. Anchors: `liq_box`, `pattern` (clip 3), `brk`, `answer`, `why` (clip 4), `rule`, `comment`, `follow` (clip 5). **Default since 2026-12-16:** add `"ANSWER_CLIP": "clip5"` so clip 4 explains (with captions) and clip 5 carries the breakout, the answer, the rule card (`rule` = offset after the answer), comment and follow.
 
 Camera segments:
 - base → quiz at 2.75–3.25

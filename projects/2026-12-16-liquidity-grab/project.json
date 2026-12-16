@@ -53,12 +53,11 @@
    1.85
   ],
   "liq_box": 0.7,
-  "answer": 1.05,
-  "why": 1.8,
   "brk": 0.0,
-  "rule": 0.04,
-  "comment": 5.88,
-  "follow": 9.9
+  "answer": 1.5,
+  "rule": 0.6,
+  "comment": 2.42,
+  "follow": 6.0
  },
  "captions": {
   "y": 1290,
@@ -76,8 +75,17 @@
     "stop losses *hit* hue,",
     "aur candle wapas ~neeche~ close hui.",
     "Isko kehte hain *Liquidity Grab.*"
+   ],
+   "clip4": [
+    "Matlab ye breakout *fake* tha.",
+    "Bade players ne upar ki *liquidity* li,",
+    "aur breakout pe buy karne wale traders ~trap~ ho gaye.",
+    "Rule yaad rakho:",
+    "wick high ke *upar* jaye,",
+    "lekin candle ~neeche~ close ho, to wo ~trap~ hai."
    ]
   }
  },
- "END_TAIL": 0.8
+ "END_TAIL": 0.8,
+ "ANSWER_CLIP": "clip5"
 }

@@ -15,6 +15,7 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
   - The explanation voice can be generated with the creator's **ElevenLabs clone "Pradum 1"** (LESSONS L30) instead of recording; ask per reel which they want.
   - After the countdown, the explanation is **voice only**, with **sound effects** under it and **no background music** (`MUSIC=0 src/audio_voice.py`).
   - The follow CTA is spoken as "…aur trading patterns aur concepts ke liye follow kar lo", not "aise chart quizzes ke liye follow karo".
+  - **Reel length 25–30 s**, using the short structure in docs/03-script.md: hook → chart + countdown → one key signal → answer + why → one rule + comment prompt. Reveal the answer by about 15–21 s; never spend 20+ s explaining before the answer. Treat the creator's reference structure as a guide for timing, not as wording to copy.
   - Keep the **explanation pace brisk**: voice at 1.10× tempo, pauses 0.4 s or shorter.
   - **Everything must sit inside the Instagram safe zone** (docs/06-instagram-safe-zone.md).
   - A small "Educational purpose only. Not financial advice." line goes at the end.

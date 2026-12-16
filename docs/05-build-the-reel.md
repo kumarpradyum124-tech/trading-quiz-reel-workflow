@@ -66,6 +66,13 @@ Edit the **per-project knobs** at the top of `compose.py`:
 | `T_PATTERN` | 1.45 s before the end of clip4's last segment | "Isko kehte hain Ascending Triangle" |
 | `T_ANSWER`, `T_COMMENT`, `T_FOLLOW` | starts of clip5's 3rd, 4th and 5th segments | each sentence of the answer clip |
 
+**Short structure (from 2026-12-16, see docs/03):** the table above is the old long layout. With the 25–30 s structure, re-anchor these knobs before the first still:
+- `T_PATTERN` → the end of **clip3** ("Isko kehte hain…").
+- Breakout (`brk0`) and `T_ANSWER` → the start of **clip4** (the answer is its first sentence); the "why" caption → clip4's 2nd segment.
+- Rule card → clip5's 1st segment; `T_COMMENT` and `T_FOLLOW` → clip5's 2nd and 3rd segments.
+- Step-3 markings (circles, lines, boxes) happen inside clip2 and clip3 only; clip4 has no step of its own.
+- Print the segments first and check the counts (LESSONS L15). Check `END` is 30 s or less before rendering.
+
 Camera segments:
 - base → quiz at 2.75–3.25
 - quiz → base at the end of the countdown

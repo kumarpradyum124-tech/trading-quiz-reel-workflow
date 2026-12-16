@@ -1,34 +1,41 @@
 # 03: Script
 
-The script has five parts. Each part maps to one recording and one animation step. Template: `templates/script-template.md`.
+The reel runs **25–30 s**. It follows the short structure below, which the creator chose on 2026-12-16 as a reference. Use it for the timing and the order of beats; write fresh lines for each reel instead of reusing the example wording. Template: `templates/script-template.md`.
 
-| Part | Recorded as | On screen | Typical length |
-|---|---|---|---|
-| Hook | **video** `hook.mp4`, on camera | Full-screen face → a bubble when the chart appears | 3–6 s of speech + 4 s of silent hold |
-| Countdown | nothing (silence) | 00:03 → 00:01, BUY/SELL arrows, the question text | 3 s |
-| Step 1 | audio `clip2` | Level and circles, or the first structure | 6–8 s at 1.1× |
-| Step 2 | audio `clip3` | Second structure (trendline or zone) | 6–8 s |
-| Step 3 | audio `clip4` | Trigger or squeeze, then the **pattern name** label | 6–8 s |
-| Answer + CTA | audio `clip5` | Breakout → "SAHI JAWAB: BUY/SELL" → "Comment karo!" → "FOLLOW @handle" | 7–9 s |
+The big rule: **don't spend 20+ s explaining before the answer.** Explain the one signal that matters, reveal the answer, then say why.
+
+| Target time | Beat | Recorded as | On screen | Speech length |
+|---|---|---|---|---|
+| 0–3 s | **Hook** | **video** `hook.mp4`, on camera | Full-screen face → a bubble when the chart appears | about 2.5 s of speech + 3 s of silent hold |
+| ~3–6 s | **Challenge** | nothing (silence) | Chart + 00:03 → 00:01 countdown, BUY/SELL arrows, the question text. No extra pauses before or after. | 3 s |
+| ~6–15 s | **Explanation**: the one key signal | audio `clip2` + `clip3` | Animated markings on that signal (circles, line, zone box), then the **pattern name** label | 4–5 s each at 1.1× |
+| ~15–21 s | **Answer + why** | audio `clip4` | Breakout → "SAHI JAWAB: BUY/SELL" → a short "why" caption | 5–6 s |
+| ~21–30 s | **Takeaway + CTA** | audio `clip5` | One rule card → "Comment karo!" → "FOLLOW @handle" → disclaimer | 6–8 s |
+
+Notes on the timing:
+- The reference puts the challenge at 3–5 s, but the countdown stays at **3 s** (a settled preference), so everything after it lands about 1 s later. That's fine as long as the answer appears by about 21 s and the reel ends by 30 s.
+- The file names stay `hook`, `clip2`…`clip5`, so the pipeline in `src/` keeps working. What changes is which clip holds the answer (see docs/05).
+- The 2026-12-13 to 2026-12-15 reels (about 41–45 s, three explanation steps before the answer) used the older long structure. Use them for the code and layout, not for the pacing.
 
 ## Writing rules
-- **Hook:**
-  - Address the viewer as a trader: "Tum ek trader ho…".
-  - Include a reveal phrase that triggers the chart: "…aur tumhare saamne ye chart open hua hai".
-  - End on the question: "Tum kya karoge?"
-- **Steps:** one idea per clip, in plain words. Start each with a pointer word ("Dekho…", "Lekin…", "Ab…"), so the animation has a clear start.
-- **Pattern name:** say it near the end of step 3 ("Isko kehte hain Ascending Triangle"). The label pops there.
-- **Answer clip, in this order:**
-  1. breakout description
-  2. "Sahi jawab tha BUY"
-  3. "Tumne kya choose kiya? Comment mein batao"
-  4. "follow karo @tradewith_pradyum"
+- **Hook (about 2.5 s):**
+  - One or two short lines: speak to the viewer as a trader, show the chart, ask BUY or SELL.
+  - Keep a reveal phrase that triggers the chart ("…ye chart dekho", "…ye chart khula hai").
+  - End on the question. Write a new hook for each reel; don't reuse one word for word.
+- **Explanation (clip2, clip3):** one signal only, the one that decides the answer. clip2 points at it ("Dekho…"), clip3 says what it means and names the pattern ("Isko kehte hain…"). One sentence each, two at most.
+- **Answer + why (clip4):** reveal first, then the reason in the same breath: "Sahi jawab hai SELL, kyunki…". No build-up before the reveal.
+- **Takeaway + CTA (clip5), in this order:**
+  1. one rule viewers can remember, in a single short sentence ("Rule yaad rakho: …")
+  2. a short comment prompt ("Tumne kya socha tha? Comment karo")
+  3. "follow karo @tradewith_pradyum"
 
   Each sentence triggers an overlay.
-- **Length:** keep each clip to about 2–3 sentences. Long clips drag even at 1.1× (LESSONS L11).
+- **Length:** count the words before recording. About 2.5 words per second at 1.1×, so the four voice clips together should total about 55–65 words. Long clips drag even at 1.1× (LESSONS L11).
 - **Spelling on screen:** clean Hinglish ("tumhare", "saamne", "kya"). The creator may speak looser; that's fine.
 
-## The script used on 2026-12-13 (ascending triangle)
+## Older example: the long structure used on 2026-12-13 (ascending triangle)
+Kept for reference on wording and overlays. Its pacing (about 41 s, answer after 30 s) is what the short structure replaces.
+
 **Hook (on camera)**
 1. "Tum ek trader ho…"
 2. "…aur tumhare saamne ye chart open hua hai."

@@ -31,6 +31,11 @@ for c in range(3):                                   # fill misses
     col = arr[:, c]; idx = np.arange(len(col)); good = ~np.isnan(col)
     arr[:, c] = np.interp(idx, idx[good], col[good])
 k = 15                                               # 0.5 s moving average
-sm = np.stack([np.convolve(np.pad(arr[:, c], k // 2, mode='edge'), np.ones(k) / k, 'valid') for c in range(3)], 1) * 3.0
+# CUTS="4.13,..." = jump cuts in the SOURCE video (s); smooth each shot on its own so the track snaps at a cut
+cuts = [int(round((float(c) - start) * 30)) for c in os.environ.get('CUTS', '').split(',') if c.strip()]
+bounds = [0] + [c for c in cuts if 0 < c < len(arr)] + [len(arr)]
+def smooth(a):
+    return np.convolve(np.pad(a, k // 2, mode='edge'), np.ones(k) / k, 'valid')
+sm = np.concatenate([np.stack([smooth(arr[a:b, c]) for c in range(3)], 1) for a, b in zip(bounds, bounds[1:]) if b > a]) * 3.0
 json.dump(sm.round(2).tolist(), open('face_track.json', 'w'))
 print('face_track.json written')

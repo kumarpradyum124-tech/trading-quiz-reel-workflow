@@ -34,20 +34,25 @@ GREEN8 = R.GREEN8
 HANDLE = R.CFG['brand']
 
 SEG = json.load(open('voice/segments.json'))
+# per-project knobs: project.json in the work folder (optional; defaults = the 2026-12-13 reel)
+PJ = json.load(open('project.json')) if os.path.exists('project.json') else {}
 FACE = np.array(json.load(open('face_track.json')))   # per frame from hook 0.45 s, 1080x1920 coords
 
 # ---------------------------------------------------------------- timeline (seconds of output video)
-HOOK_T0 = 0.45                      # hook video/audio trimmed from here
-V_AUR = 1.15                        # "aur tumhare saamne ye chart ..."  -> bubble + chart
-V_Q = 2.78                          # "tum kya karoge?"
+HOOK_T0 = PJ.get('HOOK_T0', 0.45)   # hook video/audio trimmed from here
+V_AUR = PJ.get('V_AUR', 1.15)       # "aur tumhare saamne ye chart ..."  -> bubble + chart
+V_Q = PJ.get('V_Q', 2.78)           # "tum kya karoge?"
+T_HOOKTXT = PJ.get('T_HOOKTXT', 0.38)                # "Tum ek TRADER ho..." pops
+HOOK_CUTS = [int(round((c - HOOK_T0) * FPS)) for c in PJ.get('HOOK_CUTS', [])]   # jump cuts in hook.mp4 (source s)
+POPOUT = PJ.get('POPOUT')           # "break the frame" during the countdown, needs person_masks.npy
 CD0 = SEG['hook']['segments'][-1][1] + 0.05          # countdown starts when the hook ends
 CD_END = CD0 + 3.0
 GAP = 0.15
-V2 = CD_END + 0.45
+V2 = CD_END + PJ.get('LEAD_IN', 0.45)        # countdown end -> first explanation line
 V3 = V2 + SEG['clip2']['dur'] + GAP
 V4 = V3 + SEG['clip3']['dur'] + GAP
 V5 = V4 + SEG['clip4']['dur'] + GAP
-END = V5 + SEG['clip5']['dur'] + 0.9
+END = V5 + SEG['clip5']['dur'] + PJ.get('END_TAIL', 0.9)
 NFRAMES = int(math.ceil(END * FPS))
 s2, s3, s4, s5 = (SEG[k]['segments'] for k in ('clip2', 'clip3', 'clip4', 'clip5'))
 
@@ -56,40 +61,89 @@ BIG = 1e9
 SAFE = dict(top=220, bottom=1920 - 420, left=35, right=1080 - 35, icons=(950, 1150))  # icons: x>950 for y>1150
 # closing view: frame the triangle + breakout (prices ~45..120) between the header and the answer stack
 R.CAMS['end'] = (610.0, R.wy(82.5) + 97.0, 1.0)
-R.CAMS['hs'] = R._cam_putting(R._circ_mid, (571, 690), 1.6)
+if PJ.get('END_VIEW'):              # [candle index, price, screen x, screen y, scale]
+    _ev = PJ['END_VIEW']
+    R.CAMS['end'] = R._cam_putting((R.wx(_ev[0]), R.wy(_ev[1])), (_ev[2], _ev[3]), _ev[4])
+if 'hs' not in (R.CFG.get('cams') or {}):
+    R.CAMS['hs'] = R._cam_putting(R._circ_mid, (571, 690), 1.6)
+ZQ = PJ.get('ZOOM_Q', V_Q - 0.03)   # zoom to the question; the question text pops at V_Q + 0.17 (LESSONS L16)
+A = PJ.get('anchors', {})            # offsets (s) inside each clip; None -> the default rule below
+def anc(key, default):
+    return A[key] if A.get(key) is not None else default
+_c0 = s2[2][0] if len(s2) > 2 else s2[0][0]   # default circle anchor; guarded, it is evaluated even when overridden (L35)
 R.TL.update(
-    build0=1.35, build_span=1.45, build_dur=0.22,
-    brk0=V5 + 1.15, brk_span=0.9, brk_dur=0.22,
+    build0=V_AUR + 0.2, build_span=PJ.get('BUILD_SPAN', 1.45), build_dur=0.22,
+    brk0=V5 + anc('brk', 1.15), brk_span=0.9, brk_dur=0.22,
     rewind0=BIG,
-    ui_win=(2.9, CD_END + 0.5),
-    bs_in=(3.0, 3.35), arr_in=(3.05, 3.4),
+    ui_win=(ZQ + 0.15, CD_END + 0.5),
+    bs_in=(ZQ + 0.25, ZQ + 0.6), arr_in=(ZQ + 0.3, ZQ + 0.65),
     timer_in=(CD0 - 0.35, CD0 + 0.05), timer_txt_in=(CD0, CD0 + 0.12),
     digits=[(CD0, 3), (CD0 + 1, 2), (CD0 + 2, 1)],
     timer_out=(CD_END, CD_END + 0.25), timer_txt_out=(CD_END, CD_END + 0.15),
     bs_out=(CD_END, CD_END + 0.3), arr_out=(CD_END, CD_END + 0.3),
     ann_out=(BIG, BIG + 1),
     # step 1 (clip 2): resistance line, then the three rejections while you say "teen baar"
-    lines={1: V2 + 0.35, 2: V3 + 0.55, 3: BIG}, line_dur=0.7,
-    circles=[V2 + s2[2][0] + 0.25, V2 + s2[2][0] + 0.85, V2 + s2[2][0] + 1.45], circ_dur=0.4,
+    lines={1: V2 + anc('line1', 0.35), 2: V3 + anc('line2', 0.55), 3: BIG}, line_dur=0.7,
+    circles=[V2 + c for c in anc('circles', [_c0 + 0.25, _c0 + 0.85, _c0 + 1.45])[:len(R.CIRCLES)]], circ_dur=0.4,
     hs_win=(V2 + 0.4, V3), hs_cap=(V2 + 0.5, V2 + 1.5), hs_out=(V3 - 0.4, V3 - 0.15),
-    # step 2 (clip 3): rising trendline + caption
-    sup_cap=(V3 + s3[1][0], V3 + s3[1][0] + 0.9),
+    # step 2 (clip 3): zone-1 box + brace (when the chart has one), step-2 lines, caption
+    sup_box=(V3 + anc('sup_box', 0.35), V3 + anc('sup_box', 0.35) + 0.35),
+    brace=(V3 + anc('sup_box', 0.35) + 0.15, V3 + anc('sup_box', 0.35) + 0.5),
+    sup_cap=(V3 + anc('sup_cap', s3[min(1, len(s3) - 1)][0]), V3 + anc('sup_cap', s3[min(1, len(s3) - 1)][0]) + 0.9),
     # step 3 (clip 4): squeeze box, arrow, caption
     liq_box=(V4 + 0.35, V4 + 0.65), liq_arrow=(V4 + 0.5, V4 + 0.85), liq_cap=(V4 + 0.7, V4 + 1.8),
 )
-R.CAM_SEGS = [(2.75, 3.25, 'base', 'quiz'), (CD_END, CD_END + 0.3, 'quiz', 'base'),
+R.CAM_SEGS = [(ZQ, ZQ + 0.5, 'base', 'quiz'), (CD_END, CD_END + 0.3, 'quiz', 'base'),
               (CD_END + 0.4, CD_END + 0.75, 'base', 'hs'), (V3 - 0.3, V3 + 0.25, 'hs', 'sup'),
               (V4 - 0.3, V4 + 0.25, 'sup', 'liq'), (V5 - 0.1, V5 + 0.6, 'liq', 'end')]
 
-T_PATTERN = V4 + (s4[2][0] if len(s4) > 2 else s4[-1][1] - 1.45)   # "Isko kehte hain Ascending Triangle"
-T_ANSWER = V5 + s5[2][0]            # "Sahi jawab tha BUY"
-T_COMMENT = V5 + s5[3][0]           # "Tumne kya choose kiya? Comment ..."
-T_FOLLOW = V5 + s5[4][0]            # "follow karo @tradewith_pradyum"
+T_PATTERN = V4 + anc('pattern', s4[2][0] if len(s4) > 2 else s4[-1][1] - 1.45)   # "Isko kehte hain <pattern>"
+T_ANSWER = V5 + anc('answer', s5[2][0] if len(s5) > 2 else s5[-1][0])            # "Sahi jawab tha BUY/SELL"
+T_COMMENT = V5 + anc('comment', s5[3][0] if len(s5) > 3 else T_ANSWER - V5 + 1.3)   # "Tumne kya choose kiya? ..."
+T_FOLLOW = V5 + anc('follow', s5[4][0] if len(s5) > 4 else s5[-1][0])            # "follow karo @handle"
+T_WHY = T_RULE = BIG
+
+# ---- short structure (25-30 s, docs/03 from 2026-12-16): "STRUCTURE": "short" in project.json
+#   clip2 = the key signal (step 1: line + circles, 'hs' view)
+#   clip3 = what it means (step 3: zone-2 box + arrow + caption, 'liq' view), ends on the pattern name
+#   clip4 = answer + why (breakout, SAHI JAWAB, why card)
+#   clip5 = rule card, comment prompt, follow
+# Step 2 (zone 1 / step-2 lines) is skipped. Anchors are offsets inside the clip; the defaults go by
+# meaning, with fallbacks when a clip has fewer segments than expected (LESSONS L15).
+SHORT = PJ.get('STRUCTURE') == 'short'
+if SHORT:
+    _lb = anc('liq_box', 0.35)
+    R.TL.update(
+        brk0=V4 + anc('brk', -0.25), brk_span=0.9,
+        lines={1: V2 + anc('line1', 0.25), 2: BIG, 3: BIG},
+        sup_box=(BIG, BIG + 1), brace=(BIG, BIG + 1), sup_cap=(BIG, BIG + 1),
+        liq_box=(V3 + _lb, V3 + _lb + 0.3), liq_arrow=(V3 + _lb + 0.15, V3 + _lb + 0.5),
+        liq_cap=(V3 + _lb + 0.35, V3 + _lb + 1.45),
+        liq_cap_out=(V4 - 0.45, V4 - 0.1),          # the zone-2 caption would sit on the breakout in the end view
+    )
+    R.CAM_SEGS = [(ZQ, ZQ + 0.5, 'base', 'quiz'), (CD_END, CD_END + 0.3, 'quiz', 'base'),
+                  (CD_END + 0.4, CD_END + 0.75, 'base', 'hs'), (V3 - 0.3, V3 + 0.25, 'hs', 'liq'),
+                  (V4 - 0.45, V4 + 0.25, 'liq', 'end')]
+    T_PATTERN = V3 + anc('pattern', s3[-1][0])                                   # "Isko kehte hain <pattern>"
+    T_ANSWER = V4 + anc('answer', s4[0][0] + 0.1)                                # "Sahi jawab hai SELL, ..."
+    T_WHY = V4 + anc('why', s4[1][0] if len(s4) > 1 else s4[0][1] - 1.0)          # the reason
+    T_RULE = V5 + anc('rule', s5[0][0])                                          # "Rule yaad rakho: ..."
+    if PJ.get('ANSWER_CLIP') == 'clip5':
+        # "explain first, answer last" (creator, 2026-12-16): clip 4 explains why (and the rule) on the
+        # zoomed chart with voiceover captions; clip 5 plays the breakout, SAHI JAWAB, then the rule card
+        # as a summary, comment and follow. No why card.
+        R.TL.update(brk0=V5 + anc('brk', -0.25), liq_cap_out=(V5 - 0.45, V5 - 0.1))
+        R.CAM_SEGS[-1] = (V5 - 0.45, V5 + 0.25, 'liq', 'end')
+        T_ANSWER = V5 + anc('answer', s5[0][0] + 0.1)                            # "Isliye sahi jawab hai SELL"
+        T_WHY = BIG
+        T_RULE = T_ANSWER + anc('rule', 0.6)                                     # rule card under the answer
+    T_COMMENT = V5 + anc('comment', s5[-2][0] if len(s5) > 2 else s5[-1][0] - 1.0)   # "Tumne kya socha tha? ..."
+    T_FOLLOW = V5 + anc('follow', s5[-1][0])                                     # "... follow kar lo"
 T_DISC = T_ANSWER
 
-TIMELINE = dict(CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
-                T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW,
-                circles=R.TL['circles'], brk0=R.TL['brk0'], cams=R.CAM_SEGS)
+TIMELINE = dict(V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
+                T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW, T_WHY=T_WHY, T_RULE=T_RULE,
+                circles=R.TL['circles'], brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
 
 # ---------------------------------------------------------------- sprites
 def _cairo(img):
@@ -168,14 +222,36 @@ def pop(t, t0, dur=0.28):
     return 0.82 + 0.18 * s, min(1.0, p * 2.2)
 
 WHITE = (255, 255, 255)
+RED8 = (255, 77, 77)
+def _parts(chunk):
+    out, col, buf = [], WHITE, ''
+    for ch in chunk:
+        if ch in '*~':
+            if buf:
+                out.append((buf, col))
+            buf = ''
+            tgt = GREEN8 if ch == '*' else RED8
+            col = WHITE if col == tgt else tgt
+        else:
+            buf += ch
+    if buf:
+        out.append((buf, col))
+    return out
 SP_HOOK = sprite([('Tum ek ', WHITE), ('TRADER', GREEN8), (' ho…', WHITE)], 76, 800, stroke=8)
 SP_QUESTION = sprite([('Tum kya ', WHITE), ('karoge?', GREEN8)], 70, 800, glow=((255, 255, 255), 14, 0.35))
-SP_PATTERN = sprite([('ASCENDING TRIANGLE', WHITE)], 44, 800,
+SP_PATTERN = sprite([(R.CFG.get('pattern_name', 'ASCENDING TRIANGLE'), WHITE)], 44, 800,
                     pill=dict(fill=(0, 0, 0, 170), outline=(255, 255, 255, 235), width=4, padx=34, pady=22),
                     glow=((255, 255, 255), 12, 0.35))
-SP_ANSWER = sprite([('SAHI JAWAB: BUY', (8, 20, 8))], 52, 800, check=True,
+SP_ANSWER = sprite([('SAHI JAWAB: ' + R.CFG.get('answer', 'BUY'), (8, 20, 8))], 52, 800, check=True,
                    pill=dict(fill=GREEN8 + (255,), padx=44, pady=28), glow=(GREEN8, 22, 0.9))
-SP_COMMENT = sprite([('Tumne kya choose kiya? ', WHITE), ('Comment karo!', GREEN8)], 35, 600)
+SP_COMMENT = sprite([(PJ.get('comment_text', 'Tumne kya choose kiya? '), WHITE), ('Comment karo!', GREEN8)], 35, 600)
+# answer stack positions (y); short structure adds a "why" card under SAHI JAWAB, replaced by the rule card on clip 5
+STACK = dict(answer=1244, why=1336, comment=1336, follow=1410, disc=1474)
+STACK.update(PJ.get('STACK', {}))
+def _card(lines, size=40):
+    return [sprite(_parts(l), size, 800, stroke=6) for l in lines]
+SP_WHY = _card(PJ.get('why_text', []))
+SP_RULE = _card(PJ.get('rule_text', []))
 SP_FOLLOW = sprite([('FOLLOW  ', GREEN8), (HANDLE, WHITE)], 40, 700,
                    pill=dict(fill=(0, 0, 0, 160), outline=(255, 255, 255, 230), width=3, padx=36, pady=22))
 SP_DISC = sprite([('Educational purpose only. Not financial advice.', (150, 150, 150))], 27, 400, font=INTER)
@@ -183,10 +259,17 @@ CHART_LINES = ['Aur tumhare saamne', 'ye chart hai…']
 CHART_T = [R.Txt(s, INTER, 45, res=1.0) for s in CHART_LINES]
 
 # ---------------------------------------------------------------- face video
-BUB_C, BUB_R = (540.0, 1290.0), 160.0
+BUB_C, BUB_R = tuple(PJ.get('BUBBLE', [540.0, 1290.0]))[:2], float(PJ.get('BUBBLE', [0, 0, 160.0])[2])
 _w = FACE[:, 2]
 _k = 45
-FACE_S = np.convolve(np.pad(_w, _k // 2, mode='edge'), np.ones(_k) / _k, 'valid') * 2.15   # crop side
+def _smooth_shots(a, k):              # smooth each shot separately so the crop snaps at a jump cut
+    b = [0] + [c for c in HOOK_CUTS if 0 < c < len(a)] + [len(a)]
+    return np.concatenate([np.convolve(np.pad(a[x:y], k // 2, mode='edge'), np.ones(k) / k, 'valid')
+                           for x, y in zip(b, b[1:]) if y > x])
+BUB_CORNER = float(PJ.get('BUBBLE_CORNER', 1.0))
+FACE_S = _smooth_shots(_w, _k) * 2.15   # crop side
+MASKS = np.load(POPOUT.get('masks', 'popout_masks.npy'), mmap_mode='r') if POPOUT else None
+MASK_LUT = (np.clip((np.arange(256) - 90) / (200 - 90), 0, 1) * 255).astype(np.uint8)
 
 class HookVideo:
     def __init__(self):
@@ -221,7 +304,10 @@ def draw_face(ctx, frame, fi, v):
     if q <= 0.001:
         return
     i = min(fi, len(FACE) - 1)
-    fcx, fcy = FACE[i, 0], FACE[i, 1] + 0.10 * FACE_S[i]
+    po = 0.0
+    if POPOUT:                       # 0..1: how far we are into the break-the-frame look
+        po = e_io(seg(v, CD0 - POPOUT.get('lead', 0.35), CD0))
+    fcx, fcy = FACE[i, 0], FACE[i, 1] + (0.10 + (POPOUT.get('face_up', 0.30) - 0.10) * po if POPOUT else 0.10) * FACE_S[i]
     S = FACE_S[i]
     k1 = 2 * BUB_R / S
     k = math.exp(math.log(k1) * p) * q
@@ -231,7 +317,7 @@ def draw_face(ctx, frame, fi, v):
     rad = BUB_R * q
     hw = hw0 + (rad - hw0) * p
     hh = hh0 + (rad - hh0) * p
-    rr = rad * p
+    rr = rad * p * BUB_CORNER          # 1 = circle, ~0.15 = square with rounded corners
     surf = cairo.ImageSurface.create_for_data(memoryview(frame).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)
     if p > 0.02:     # soft shadow/glow behind the bubble
         for wdt, al in ((26, 0.10), (14, 0.16)):
@@ -254,6 +340,88 @@ def draw_face(ctx, frame, fi, v):
         ctx.set_source_rgba(1, 1, 1, 0.95 * p * min(1, q * 1.5))
         ctx.set_line_width(5)
         ctx.stroke()
+    if po > 0.001 and MASKS is not None and p > 0.98:
+        # break the frame: head, arms and hands (popout mask = hair + skin, no clothes) are drawn
+        # again on top of the ring, so they come out of the circle while the shirt and shoulders stay
+        # inside. Nothing pops out below the cut line (cy + cut * R), so hands at the waist don't float.
+        mk = cv2.resize(np.asarray(MASKS[min(fi, len(MASKS) - 1)]), (W, H), interpolation=cv2.INTER_LINEAR)
+        mk = MASK_LUT[mk]                   # drop the faint background haze, keep a soft edge
+        # full opacity almost at once: the head then rises out from behind the ring as the face slides
+        # up, instead of a half-transparent ghost fading in over it
+        mk = (mk.astype(np.uint16) * int(255 * clamp(po * 5)) // 255).astype(np.uint16)
+        person = (frame.astype(np.uint16) * mk[..., None] // 255).astype(np.uint8)
+        person[..., 3] = mk.astype(np.uint8)
+        ps = cairo.ImageSurface.create_for_data(memoryview(person).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)
+        cut = cy + POPOUT.get('cut', 0.0) * rad
+        fe = POPOUT.get('feather', 30.0)
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.scale(k, k)
+        ctx.translate(-fcx, -fcy)
+        ctx.set_source_surface(ps, 0, 0)
+        ctx.get_source().set_filter(cairo.FILTER_GOOD)
+        y0 = fcy + (cut - fe - cy) / k
+        y1 = fcy + (cut + fe - cy) / k
+        g = cairo.LinearGradient(0, y0, 0, y1)
+        a_ = min(1.0, q * 1.5)
+        g.add_color_stop_rgba(0, 0, 0, 0, a_)
+        g.add_color_stop_rgba(1, 0, 0, 0, 0)
+        ctx.mask(g)
+        ctx.restore()
+
+# ---------------------------------------------------------------- voiceover captions
+# project.json "captions": {"texts": {"clip2": ["text of segment 0", ...], ...}, "y": 1300, "size": 54,
+#   "max_chars": 20, "until": "T_ANSWER"}. One text per speech segment of the clip (print the segments
+#   first, LESSONS L15). *word* = green, ~word~ = red. Each segment is cut into chunks of <= max_chars,
+#   timed in proportion to their length. No speech recognition: the words come from the script.
+CAPS = []                                   # (t0, t1, sprite)
+_CP = PJ.get('captions')
+if _CP:
+    _starts = dict(clip2=V2, clip3=V3, clip4=V4, clip5=V5)
+    _until = {'T_ANSWER': T_ANSWER, 'END': END}.get(_CP.get('until', 'T_ANSWER'), T_ANSWER)
+    _mc = _CP.get('max_chars', 20)
+    for clip, texts in _CP['texts'].items():
+        segs = SEG[clip]['segments']
+        if len(texts) != len(segs):
+            print('WARNING captions: %s has %d texts for %d segments' % (clip, len(texts), len(segs)))
+        for (a, b), txt in zip(segs, texts):
+            words = txt.split()
+            plain_len = lambda ws: len(' '.join(ws).replace('*', '').replace('~', ''))
+            n = max(1, math.ceil(plain_len(words) / _mc))     # balanced chunks: no one-word leftovers
+            while True:
+                target, chunks, cur = plain_len(words) / n, [], []
+                for w_ in words:
+                    if cur and plain_len(cur + [w_]) > target + 3:
+                        chunks.append(' '.join(cur)); cur = [w_]
+                    else:
+                        cur.append(w_)
+                if cur:
+                    chunks.append(' '.join(cur))
+                if all(plain_len(c.split()) <= _mc + 3 for c in chunks) or n > 8:
+                    break
+                n += 1
+            # keep colour markers balanced inside each chunk
+            fixed, open_ = [], ''
+            for c in chunks:
+                c = open_ + c
+                open_ = ''
+                for m in '*~':
+                    if c.count(m) % 2:
+                        c += m; open_ = m
+                fixed.append(c)
+            lens = [max(4, len(c.replace('*', '').replace('~', ''))) for c in fixed]
+            t = _starts[clip] + a
+            for c, L in zip(fixed, lens):
+                d = (b - a) * L / sum(lens)
+                t0, t1 = t, min(t + d + 0.12, _until)
+                if t0 < _until:
+                    CAPS.append((t0, t1, sprite(_parts(c), _CP.get('size', 54), 800, stroke=7,
+                                                 pill=dict(fill=(0, 0, 0, 150), padx=26, pady=18))))
+                t += d
+    for i in range(len(CAPS) - 1):                # hold each chunk until the next one starts
+        if CAPS[i + 1][0] - CAPS[i][1] < 0.45:
+            CAPS[i] = (CAPS[i][0], CAPS[i + 1][0], CAPS[i][2])
+CAP_Y = _CP.get('y', 1300) if _CP else 1300
 
 # ---------------------------------------------------------------- frame
 def frame_at(f, hook=None):
@@ -272,30 +440,44 @@ def frame_at(f, hook=None):
         for k, T in enumerate(CHART_T):
             T.draw(ctx, W / 2, 474 + k * 53, 'c', reveal=rv[k], alpha=a)
     if V_Q < v < CD_END + 0.3:
-        s, a = pop(v, V_Q + 0.17)
-        put(ctx, SP_QUESTION, W / 2, 1062, s, a * (1 - seg(v, CD_END, CD_END + 0.25)))
+        s, a = pop(v, PJ.get('T_QTEXT', V_Q + 0.17))
+        q_args = (SP_QUESTION, W / 2, PJ.get('QUESTION_Y', 1062), s, a * (1 - seg(v, CD_END, CD_END + 0.12)))
+        if not POPOUT:
+            put(ctx, *q_args)
     if v > T_PATTERN:
         s, a = pop(v, T_PATTERN)
         put(ctx, SP_PATTERN, W / 2, 492, s, a)
     if v > T_ANSWER:
         s, a = pop(v, T_ANSWER, 0.32)
-        put(ctx, SP_ANSWER, W / 2, 1244, s, a)
+        put(ctx, SP_ANSWER, W / 2, STACK['answer'], s, a)
+    for cards, t0, t1 in ((SP_WHY, T_WHY, T_RULE), (SP_RULE, T_RULE, BIG)):
+        if cards and t0 < v < t1 + 0.2:
+            s, a = pop(v, t0)
+            a *= 1 - seg(v, t1, t1 + 0.2)
+            for k, sp in enumerate(cards):
+                put(ctx, sp, W / 2, STACK['why'] + (k - (len(cards) - 1) / 2) * 52, s, a)
     if v > T_COMMENT:
         s, a = pop(v, T_COMMENT)
-        put(ctx, SP_COMMENT, W / 2, 1336, s, a)
+        put(ctx, SP_COMMENT, W / 2, STACK['comment'], s, a)
     if v > T_FOLLOW:
         s, a = pop(v, T_FOLLOW)
-        put(ctx, SP_FOLLOW, W / 2, 1410, s, a)
+        put(ctx, SP_FOLLOW, W / 2, STACK['follow'], s, a)
+    for t0, t1, sp in CAPS:
+        if t0 <= v < t1:
+            s, a = pop(v, t0, 0.18)
+            put(ctx, sp, W / 2, CAP_Y, s, a)
     if v > T_DISC:
-        put(ctx, SP_DISC, W / 2, 1474, 1.0, 0.9 * seg(v, T_DISC, T_DISC + 0.4))
+        put(ctx, SP_DISC, W / 2, STACK['disc'], 1.0, 0.9 * seg(v, T_DISC, T_DISC + 0.4))
 
     # face video + hook text
     if v < CD_END + 0.3 and hook is not None:
         fr = hook.get(f)
         if fr is not None:
             draw_face(ctx, fr, f, v)
+    if POPOUT and V_Q < v < CD_END + 0.3:           # question stays readable over the pop-out
+        put(ctx, *q_args)
     if v < V_AUR + 0.2:
-        s, a = pop(v, 0.38)
+        s, a = pop(v, T_HOOKTXT)
         put(ctx, SP_HOOK, W / 2, 1140, s, a * (1 - seg(v, V_AUR, V_AUR + 0.18)))
     surf.flush()
     out[..., 3] = 255

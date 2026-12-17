@@ -150,6 +150,10 @@ CAMS = {
     'sup':  _cam_putting(_sup_mid, (481, 1001) if SUP_BOX else (540, 900), 1.5),   # zone 1 / step-2 lines mid-frame
     'liq':  _cam_putting(_liq_mid, (601 if CFG['zone2_side'] == 'right' else W - 601, 836), 1.6),
 }
+# optional per-chart framing: "cams": {"hs"|"sup"|"liq": [screen_x, screen_y, scale]} for that step's focus point
+_FOCUS = {'hs': _circ_mid, 'sup': _sup_mid, 'liq': _liq_mid}
+for _k, _v in (CFG.get('cams') or {}).items():
+    CAMS[_k] = _cam_putting(_FOCUS[_k], (_v[0], _v[1]), _v[2])
 CAM_SEGS = [(4.50, 5.00, 'base', 'quiz'), (11.00, 11.35, 'quiz', 'base'),
             (11.45, 11.80, 'base', 'hs'), (14.10, 14.60, 'hs', 'sup'),
             (17.20, 17.70, 'sup', 'liq'), (19.55, 20.15, 'liq', 'base')]
@@ -569,8 +573,9 @@ def draw_world(ctx, t, glow=False):
             arrow_head(ctx, b, ang, 12, 11)
     if t > TL['liq_cap'][0]:
         rv = typed(LIQ_LINES, seg(t, *TL['liq_cap']))
+        ca = A * ta * (1 - seg(t, *TL.get('liq_cap_out', (1e9, 1e9 + 1))))   # optional fade (short structure)
         for k, T in enumerate(LIQ_T):
-            T.draw(ctx, LIQ_TXT_X, LIQ_TXT_Y0 + k * LIQ_LH, LIQ_ANCHOR, reveal=rv[k], alpha=A * ta)
+            T.draw(ctx, LIQ_TXT_X, LIQ_TXT_Y0 + k * LIQ_LH, LIQ_ANCHOR, reveal=rv[k], alpha=ca)
 
 def draw_screen(ctx, t, glow=False):
     if TL['hs_win'][0] < t < TL['hs_win'][1]:

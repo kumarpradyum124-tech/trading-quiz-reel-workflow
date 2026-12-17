@@ -15,7 +15,7 @@ os.makedirs(OUT, exist_ok=True)
 
 PIECES = {
     # name: (source, start, end or None)
-    'hook': ('hook.mp4', 0.45, 4.85),
+    'hook': ('hook.mp4', float(os.environ.get('HOOK_SS', 0.45)), float(os.environ.get('HOOK_TO', 4.85))),
     'clip2': ('clip2.m4a', 0.0, None),
     'clip3': ('clip3.m4a', 0.0, None),
     'clip4': ('clip4.m4a', 0.0, None),

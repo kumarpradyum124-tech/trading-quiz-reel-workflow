@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Soundtrack for the voice-driven reel: voiceover + soft ducked music + SFX on the picture's cues."""
-import json, subprocess
+import json, os, subprocess
 import numpy as np
 from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
@@ -70,7 +70,7 @@ def midi(m): return 440 * 2 ** ((m - 69) / 12)
 
 # ---------------- voice
 voice = np.zeros(N, np.float32)
-place(voice, load('voice/hook.wav', 2.7), 0.0)
+place(voice, load('voice/hook.wav', float(os.environ.get('HOOK_GAIN_DB', 2.7))), 0.0)   # quieter outdoor hook (L9)
 for k, key in (('clip2', 'V2'), ('clip3', 'V3'), ('clip4', 'V4'), ('clip5', 'V5')):
     place(voice, load(f'voice/{k}.wav'), TLN[key])
 
@@ -110,10 +110,10 @@ music *= fade
 
 # ---------------- SFX on picture cues
 sfx = np.zeros(N)
-place(sfx, whoosh(0.6, lo=250, hi=4000), 1.10, 0.10)                 # face -> bubble
+place(sfx, whoosh(0.6, lo=250, hi=4000), TLN.get('V_AUR', 1.15) - 0.05, 0.10)                 # face -> bubble
 for i in range(53):                                                  # candles building
-    place(sfx, tick(1.6 + (i % 5) * 0.06, 0.035), 1.35 + i * 1.45 / 53, 0.016)
-place(sfx, riser(0.7), 2.1, 0.07)
+    place(sfx, tick(1.6 + (i % 5) * 0.06, 0.035), TLN.get('build0', 1.35) + i * TLN.get('build_span', 1.45) / 53, 0.016)
+place(sfx, riser(0.7), TLN['cams'][0][0] - 0.65, 0.07)
 for (t0, t1, a, b) in TLN['cams']:
     place(sfx, whoosh(0.5), t0 - 0.05, 0.08)
 place(sfx, impact(), TLN['cams'][0][1], 0.16)
@@ -133,7 +133,8 @@ place(sfx, blip(880, 1320, 0.15), TLN['T_COMMENT'], 0.05)
 place(sfx, blip(990, 1480, 0.15), TLN['T_FOLLOW'], 0.05)
 sfx *= duck * 0.6 + 0.4                                               # SFX dip a little under speech
 
-mix = voice + music.astype(np.float32) + sfx.astype(np.float32)
+MUSIC = float(os.environ.get('MUSIC', '1'))   # MUSIC=0: no background music (voice + SFX only)
+mix = voice + MUSIC * music.astype(np.float32) + sfx.astype(np.float32)
 mix = mix[:int(END * SR)]
 pk = np.max(np.abs(mix))
 if pk > 0.97:

@@ -1,0 +1,74 @@
+{
+ "HOOK_T0": 0.0,
+ "V_AUR": 0.85,
+ "V_Q": 2.5,
+ "T_HOOKTXT": 0.2,
+ "HOOK_CUTS": [
+  4.133
+ ],
+ "QUESTION_Y": 975,
+ "T_QTEXT": 2.85,
+ "END_VIEW": [
+  31,
+  54,
+  540,
+  863,
+  1.0
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.4,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "anchors": {
+  "circles": [
+   2.93,
+   3.53
+  ],
+  "line1": 0.35,
+  "line2": 1.74,
+  "sup_cap": 3.52,
+  "pattern": 6.83,
+  "brk": 1.65,
+  "answer": 2.8,
+  "comment": 4.16,
+  "follow": 6.5
+ },
+ "BUBBLE": [
+  540,
+  1320,
+  160
+ ],
+ "BUBBLE_CORNER": 0.16,
+ "captions": {
+  "y": 1290,
+  "size": 64,
+  "max_chars": 17,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Dekho, price upar ek hi level tak *do baar* gaya,",
+    "aur dono baar wahan se ~reject~ hua.",
+    "*Buyers* us level ke upar nahi le ja paaye."
+   ],
+   "clip3": [
+    "Lekin beech ka jo low tha,",
+    "wahi *neckline support* tha.",
+    "Aur price ne us neckline ko ~tod diya,~ matlab ab ~sellers~ control mein hain."
+   ],
+   "clip4": [
+    "Ab price wapas *neckline* tak aaya, lekin upar nahi ja paaya.",
+    "Jo support tha, wahi ab ~resistance~ ban gaya.",
+    "Isko kehte hain *Double Top.*"
+   ],
+   "clip5": [
+    "Aur jaise hi retest reject hua,",
+    "~Breakdown neeche!~",
+    "Tumne kya choose kiya?",
+    "Comment mein batao, aur aise chart quizzes ke liye follow karo @tradewith_pradyum."
+   ]
+  }
+ }
+}

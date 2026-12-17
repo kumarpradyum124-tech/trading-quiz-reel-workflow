@@ -54,5 +54,5 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
 ## Repo map
 - `src/`: all code. Its README explains each script.
 - `configs/`: chart configs (examples and real projects).
-- `templates/`: questionnaire, script template, recording-brief message, reel breakdown sheet, lessons entry.
+- `templates/`: hook library (10 reusable recorded hooks), questionnaire, script template, recording-brief message, reel breakdown sheet, lessons entry.
 - `projects/`: one folder per finished reel (brief, decisions, timeline, feedback).

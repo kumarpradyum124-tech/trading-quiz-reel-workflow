@@ -18,6 +18,7 @@ Notes on the timing:
 - The 2026-12-13 to 2026-12-15 reels (about 41–45 s, three explanation steps before the answer) used the older long structure. Use them for the code and layout, not for the pacing.
 
 ## Writing rules
+- **Hook source (from 2026-12-17):** use a recorded hook from `templates/hook-library.md`, rotating them, instead of writing a new one per reel.
 - **Hook (about 2.5 s):**
   - One or two short lines: speak to the viewer as a trader, show the chart, ask BUY or SELL.
   - Keep a reveal phrase that triggers the chart ("…ye chart dekho", "…ye chart khula hai").

@@ -285,3 +285,18 @@ Each entry has the same parts:
   - order is **setup → what happened → why it matters (+ rule) → "Isliye sahi jawab hai …" → CTA**. The answer is the conclusion, never followed by its reason
   - build with `"STRUCTURE": "short"` plus `"ANSWER_CLIP": "clip5"`; voiceover captions run through clip 4
   - the answer lands at about 33-35 s with a full explanation; that is fine (it overrides the "answer by 21 s" guide)
+
+## 2026-12-17 (Liquidity sweep)
+
+### L38. The hook file held three takes of the same line
+- **What happened:** the uploaded hook ran 7.1 s of speech with cuts at 2.30 and 4.83 s. Without words it looked like one long hook, so the first plan ran 48 s with the countdown starting at 7.3 s. Transcription showed the same line ("Trader ho, is chart par buy karoge ya sell?") said three times.
+- **Cost:** one round trip with the creator and a re-prep of the hook, face track and masks.
+- **Rule:**
+  - when a hook has jump cuts and repeated energy patterns, suspect multiple takes; get the words before planning the timeline
+  - transcribe with ElevenLabs Scribe: extract the audio as MP3, `creative_create_asset_upload`, PUT to the upload_url, `creative_finalize_asset_upload` with a flow_id, `creative_transcribe_audio`. This needs `elevenlabsusercontent.com` in the environment allowlist (added 2026-12-17), which also makes the generation download links work. This replaces L7's "no ASR" for the hook
+  - keep one take (the last one if they look equal, since it runs straight into the hold) and log which in the project README
+
+### L39. A separate B-roll for the countdown bubble
+- **What happened:** the creator sent a silent B-roll (hands together, a calm look) next to the hook.
+- **Cost:** none.
+- **Rule:** join it after the chosen hook take into `in/hook.mp4` (both scaled to 1080x1920 at 30 fps, silent audio on the B-roll), add the join to `HOOK_CUTS` and `CUTS=`, then track and segment the joined file. Hook texts are now knobs: `hook_text`, `chart_lines`, `question_text` in project.json.

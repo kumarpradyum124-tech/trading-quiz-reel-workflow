@@ -18,6 +18,7 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
   - **Reel length 25–30 s**, using the short structure in docs/03-script.md: hook → chart + countdown → one key signal → answer + why → one rule + comment prompt. Reveal the answer by about 15–21 s; never spend 20+ s explaining before the answer. Treat the creator's reference structure as a guide for timing, not as wording to copy.
   - **Clear, complete sentences come first** (2026-12-16): never cut words to hit 30 s. A reel of about 35–42 s is fine (LESSONS L36).
   - **Explain everything on the chart first, then give the answer** (2026-12-16): setup → what happened → why + rule → "Isliye sahi jawab hai …" → CTA. This overrides "reveal the answer by 15–21 s" (`ANSWER_CLIP: clip5`, LESSONS L37).
+  - The creator may send **several takes in one hook file plus a silent B-roll** (2026-12-17): pick the useful take yourself (transcribe it, LESSONS L38) and play the B-roll in the countdown bubble (L39); don't ask for the hook words.
   - Keep the **explanation pace brisk**: voice at 1.10× tempo, pauses 0.4 s or shorter.
   - **Everything must sit inside the Instagram safe zone** (docs/06-instagram-safe-zone.md).
   - A small "Educational purpose only. Not financial advice." line goes at the end.

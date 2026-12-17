@@ -237,8 +237,9 @@ def _parts(chunk):
     if buf:
         out.append((buf, col))
     return out
-SP_HOOK = sprite([('Tum ek ', WHITE), ('TRADER', GREEN8), (' ho…', WHITE)], 76, 800, stroke=8)
-SP_QUESTION = sprite([('Tum kya ', WHITE), ('karoge?', GREEN8)], 70, 800, glow=((255, 255, 255), 14, 0.35))
+# hook texts: project.json "hook_text" / "question_text" ('*green*', '~red~'), "chart_lines" (plain, typed in)
+SP_HOOK = sprite(_parts(PJ.get('hook_text', 'Tum ek *TRADER* ho…')), 76, 800, stroke=8)
+SP_QUESTION = sprite(_parts(PJ.get('question_text', 'Tum kya *karoge?*')), 70, 800, glow=((255, 255, 255), 14, 0.35))
 SP_PATTERN = sprite([(R.CFG.get('pattern_name', 'ASCENDING TRIANGLE'), WHITE)], 44, 800,
                     pill=dict(fill=(0, 0, 0, 170), outline=(255, 255, 255, 235), width=4, padx=34, pady=22),
                     glow=((255, 255, 255), 12, 0.35))
@@ -255,7 +256,7 @@ SP_RULE = _card(PJ.get('rule_text', []))
 SP_FOLLOW = sprite([('FOLLOW  ', GREEN8), (HANDLE, WHITE)], 40, 700,
                    pill=dict(fill=(0, 0, 0, 160), outline=(255, 255, 255, 230), width=3, padx=36, pady=22))
 SP_DISC = sprite([('Educational purpose only. Not financial advice.', (150, 150, 150))], 27, 400, font=INTER)
-CHART_LINES = ['Aur tumhare saamne', 'ye chart hai…']
+CHART_LINES = PJ.get('chart_lines', ['Aur tumhare saamne', 'ye chart hai…'])
 CHART_T = [R.Txt(s, INTER, 45, res=1.0) for s in CHART_LINES]
 
 # ---------------------------------------------------------------- face video

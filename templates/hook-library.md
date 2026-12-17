@@ -40,3 +40,6 @@ Sources: [Metricool on retention and skip rate](https://metricool.com/instagram-
 - Copy the hook to `in/hook.mp4`. Run the energy profile: `HOOK_T0` about 0.1 s before the first word, `V_AUR` on the first word (chart appears almost at once), `V_Q` on the last phrase. Check for jump cuts (L26).
 - Set the two on-screen phrases from the table (`SP_HOOK` text and `CHART_LINES` in `compose.py`, or project.json once it has hook-text knobs).
 - Log in the project README which hook was used, so its retention can be compared later.
+
+## Recorded hooks on file
+`templates/recorded-hooks.md` lists every hook and B-roll the creator has already recorded (video files in the project's `hooks/clips/` folder), with the best take, cut points, `project.json` timings and rotation advice. Check it before asking for a new recording.

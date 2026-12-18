@@ -225,7 +225,14 @@ def pick(answer=None, pattern=None):
     if best is None:
         sys.exit('no available hook in the library')
     _, h, t = best
-    br = [b for b in c['broll'] if b['look'] == h['look']] or c['broll']
+    # B-roll: same look (shirt/place) first, then a mood that suits the hook style, then least used
+    b_used = {}
+    for u in c['uses']:
+        b_used[u.get('broll')] = b_used.get(u.get('broll'), 0) + 1
+    def b_score(b):
+        return ((3.0 if b['look'] == h['look'] else 0.0) + (1.0 if h.get('type') in b.get('suits', []) else 0.0)
+                - 0.8 * b_used.get(b['id'], 0) - (2.0 if b['id'] == last.get('broll') else 0.0))
+    br = sorted(c['broll'], key=b_score, reverse=True)
     b = br[0] if br else None
     dur = t.get('dur', t['src'][1] - t['src'][0] + 0.1)        # the take file is src + 0.1 s
     knobs = dict(HOOK_T0=0.0, T_HOOKTXT=0.2, V_AUR=t.get('V_AUR', 0.85), V_Q=max(t.get('V_Q', dur - 1.0), t.get('V_AUR', 0.85) + 0.3),
@@ -251,6 +258,8 @@ def used(hid, take, bid, reel):
     c['uses'].append(dict(hook=hid, take=int(take), broll=bid, reel=reel, date=reel[:10] if reel[:4].isdigit() else str(datetime.date.today())))
     for b in c['broll']:
         if b['id'] == bid:                                # next reel starts the B-roll later (fresh frames)
+            if b['duration'] < 7.4:
+                continue                                  # too short for two different 3.4 s windows
             b['next_start'] = 0.0 if b.get('next_start', 0.0) + 4.0 + 3.4 > b['duration'] else b.get('next_start', 0.0) + 4.0
     _save(c)
     print('logged', c['uses'][-1])

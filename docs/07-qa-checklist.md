@@ -14,7 +14,8 @@
 - [ ] The question pops while it's being said.
 - [ ] The countdown is 3 s and starts right after the hook.
 - [ ] Each step's animation starts as its clip starts. The circles land on "teen baar". The pattern label lands on the pattern name.
-- [ ] The answer badge lands on "Sahi jawab", the comment prompt on "Comment…", and the follow pill on "follow karo…".
+- [ ] The answer badge lands on "Sahi jawab", the why caption on "kyunki…", the rule card on "Rule…", the comment prompt on "Comment…", and the follow pill on "follow karo…".
+- [ ] The reel is **25–30 s** long and the answer appears by about 21 s (docs/03).
 - [ ] The pace is brisk: tempo 1.10, pauses 0.4 s or shorter, 0.15 s between clips.
 
 ## Layout

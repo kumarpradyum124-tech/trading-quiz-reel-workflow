@@ -40,7 +40,17 @@ Run every command from `work/`. Set `export QUIZ_CONFIG=<repo>/configs/<chart>.j
 - `face_track.json` holds `[cx, cy, w]` per output frame in 1080×1920 coordinates.
 - The bubble crop side is 2.15 × the face width, smoothed over 45 frames, so the bubble doesn't pump.
 
+## 3b. Person mask for the break-the-frame bubble: `src/segment_person.py`
+```bash
+apt-get install -y libegl1 libgles2 && pip install --break-system-packages mediapipe
+curl -sSLfo models/selfie_multiclass.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
+python3 <repo>/src/segment_person.py in/hook.mp4 <HOOK_T0> 9.0 models/selfie_multiclass.tflite   # -> person_masks.npy
+```
+During the countdown the face moves up in the bubble (`face_up`) and the person is drawn again on top of the ring above the bubble's centre line (soft `feather`), so the head and hands come out of the circle.
+
 ## 4. Timeline: `compose.py timeline`
+Put the per-project knobs in **`project.json`** in the work folder (example: `projects/2026-12-14-double-top/project.json`): `HOOK_T0`, `V_AUR`, `V_Q`, `T_HOOKTXT`, `T_QTEXT`, `ZOOM_Q`, `QUESTION_Y`, `HOOK_CUTS`, `END_VIEW`, `POPOUT` and `anchors` (offsets inside each clip for circles, lines, captions, pattern label, breakout, answer, comment, follow). Missing keys fall back to the 2026-12-13 rules below. The pattern label and answer come from `pattern_name` and `answer` in the chart config.
+
 Edit the **per-project knobs** at the top of `compose.py`:
 
 | Knob | 2026-12-13 value | How to find it |
@@ -55,6 +65,14 @@ Edit the **per-project knobs** at the top of `compose.py`:
 | step-2 caption | start of clip3's 2nd segment | "price pichhle low se upar…" |
 | `T_PATTERN` | 1.45 s before the end of clip4's last segment | "Isko kehte hain Ascending Triangle" |
 | `T_ANSWER`, `T_COMMENT`, `T_FOLLOW` | starts of clip5's 3rd, 4th and 5th segments | each sentence of the answer clip |
+
+**Short structure (from 2026-12-16, see docs/03):** the table above is the old long layout. With the 25–30 s structure, re-anchor these knobs before the first still:
+- `T_PATTERN` → the end of **clip3** ("Isko kehte hain…").
+- Breakout (`brk0`) and `T_ANSWER` → the start of **clip4** (the answer is its first sentence); the "why" caption → clip4's 2nd segment.
+- Rule card → clip5's 1st segment; `T_COMMENT` and `T_FOLLOW` → clip5's 2nd and 3rd segments.
+- Step-3 markings (circles, lines, boxes) happen inside clip2 and clip3 only; clip4 has no step of its own.
+- Print the segments first and check the counts (LESSONS L15). Check `END` is 30 s or less before rendering.
+- All of the above is built in: set `"STRUCTURE": "short"` in `project.json` (example: `projects/2026-12-16-liquidity-grab/project.json`). It skips step 2, moves 'hs' → 'liq' at clip 3 and 'liq' → 'end' at clip 4, and adds `why_text` / `rule_text` cards (`*green*`, `~red~`), `comment_text`, `STACK` (y of answer, why/rule, comment, follow, disclaimer), `LEAD_IN` and `END_TAIL`. Anchors: `liq_box`, `pattern` (clip 3), `brk`, `answer`, `why` (clip 4), `rule`, `comment`, `follow` (clip 5). **Default since 2026-12-16:** add `"ANSWER_CLIP": "clip5"` so clip 4 explains (with captions) and clip 5 carries the breakout, the answer, the rule card (`rule` = offset after the answer), comment and follow.
 
 Camera segments:
 - base → quiz at 2.75–3.25

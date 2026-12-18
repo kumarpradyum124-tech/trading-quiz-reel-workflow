@@ -179,3 +179,139 @@ Each entry has the same parts:
   5. `git push -u origin main`.
 
   Ask for the repo link in the **same message** as delivering the zip. Don't do it as a separate step.
+
+## 2026-12-14 (double top reel)
+
+### L24. Montserrat isn't installed in a fresh container
+- **What happened:** `render.py` stopped with "font not found: Montserrat[wght].ttf". raw.githubusercontent.com returned 403.
+- **Cost:** a few minutes.
+- **Rule:** get it from npm: `npm pack @fontsource-variable/montserrat@5`, then convert `montserrat-latin-wght-normal.woff2` to TTF with fontTools (`pip install fonttools brotli`, `f.flavor=None; f.save(...)`) into the path the config expects.
+
+### L25. "Break the frame" needs a person mask, and MediaPipe needs libEGL
+- **What happened:** the creator asked to pop out of the bubble during the countdown. The MediaPipe wheel (PyPI) has no models and failed with `libEGL.so.1` missing. The first masks came out grey because `2 * uint8_array` overflowed.
+- **Cost:** two re-runs of the segmentation.
+- **Rule:**
+  - `apt-get install -y libegl1 libgles2`, `pip install mediapipe`
+  - download `selfie_multiclass_256x256.tflite` from storage.googleapis.com/mediapipe-models (reachable)
+  - run `src/segment_person.py`; cast to float **before** any arithmetic on uint8 masks
+  - threshold the soft mask (90..200 to 0..255) or a faint haze shows as a dark box around the bubble
+
+### L26. The hook video had a jump cut
+- **What happened:** the hook had a cut at 4.13 s (the creator steps back). Smoothing the face track across it would drift the bubble crop for about 1.5 s.
+- **Cost:** none, because the frame-difference check caught it.
+- **Rule:** before tracking, find cuts with a frame-difference scan (mean abs diff of 90x160 grey frames, spikes about 3x the rest). Pass them as `CUTS=` to `track_face.py` and `HOOK_CUTS` in `project.json`, so each shot is smoothed on its own.
+
+### L27. An early question line pushes the zoom earlier
+- **What happened:** "tum kya karoge" landed at 2.5 s, but the zoom was hard-coded at 2.75 s. The question text then popped over the candles in the wide view (L16 again).
+- **Cost:** a re-check of stills.
+- **Rule:** the zoom now follows `V_Q` (`ZOOM_Q`), and the question pops at `T_QTEXT`. Set `T_QTEXT` so the text appears after the zoom is about 70% done.
+
+### L28. The first break-the-frame popped the shirt out too
+- **What happened:** v1 drew the whole person mask outside the circle above its centre line. The shoulders stuck out as faded red wings, forearms faded out at the cut line, the head faded in as a half-transparent ghost, and the head nearly touched the question text. The creator rejected it.
+- **Cost:** a full revision (v2).
+- **Rule:**
+  - pop out **hair + skin + accessories only** (`popout_masks.npy`), never clothes, so the shirt stays inside the circle
+  - set the cut line near the bubble's bottom (`cut` 0.9), so arms don't fade out mid-forearm
+  - switch the pop-out to full opacity at once, and let the head rise out as the face slides up
+  - keep at least 50 px between the hair and the question text (bubble y 1320, `face_up` 0.40, question y 975)
+  - check a strip of bubble crops every 0.3 s through the countdown, not one still
+
+### L29. The explanation felt boring without captions, and the circle frame didn't land
+- **What happened:** after v2 the creator asked for a square face frame instead of the circle, and for on-screen captions because the reel "is looking boring".
+- **Cost:** a third version (v3).
+- **Rule:**
+  - voiceover captions are now standard: `captions` in `project.json`, one text per speech segment, `*green*` / `~red~` key words, y 1290, 64 px, until "SAHI JAWAB"
+  - the words come from the script (no ASR), so say so at delivery and ask the creator to flag any line they said differently
+  - chunk captions in balanced pieces; greedy chunking left one-word chunks like "hua." and cost a second render
+  - the face frame is a rounded square (`BUBBLE_CORNER` 0.16), not a circle
+
+## 2026-12-15 (FVG reel)
+
+### L30. The ElevenLabs connector can't clone a voice
+- **What happened:** the creator asked for an ElevenLabs clone of their voice. The connector only designs voices from a text description and generates speech; there is no instant-voice-clone tool, and api.elevenlabs.io isn't reachable from the shell.
+- **Cost:** one round trip.
+- **Rule:**
+  - make the clone sample yourself: concatenate the creator's earlier clean recordings (hook audio + clips), `highpass, afftdn, silenceremove, loudnorm -16`, mono MP3, 30-60 s
+  - in the same message, ask the creator to create it at elevenlabs.io (Voices, Add a new voice, Instant Voice Clone) and send its name
+  - find it with `creative_list_voices(search=<name>)`; the clone now exists: **"Pradum 1"** (voice_id 929P6enWKTKFlBSKutsv)
+  - generate one clip per script section on one flow (`creative_create_flow` first); download from `fallback_download_url` (storage.googleapis.com is allowed, elevenlabsusercontent.com may not be)
+  - write the handle as words ("trade with Pradyum"), so the TTS doesn't read "@" or underscores
+  - the result carries **word timings**: save them; they make anchors exact (divide by 1.10 for the tempo, then shift to the tightened segment start)
+
+### L31. OpenCV 5 has no CascadeClassifier
+- **What happened:** `pip install mediapipe` pulled opencv-contrib-python 5.x, and `track_face.py` failed with "module 'cv2' has no attribute 'CascadeClassifier'".
+- **Cost:** a re-install.
+- **Rule:** `pip install "opencv-python-headless<5" "opencv-contrib-python<5"` after installing mediapipe. scipy is also missing in a fresh container (`prep_voice.py`).
+
+### L32. A chart with a zone-1 box got the template's box timing
+- **What happened:** `compose.py` never set `sup_box`/`brace`, so the step-2 box would have appeared at the 22.8 s template's 14.5 s. The double top had no zone-1 box, so it went unnoticed.
+- **Cost:** none, caught while reading the code.
+- **Rule:** `compose.py` now times the box from clip 3 (`anchors.sup_box`, default 0.35 s). When a chart uses a feature the last reel didn't, check its timing in `compose.py` before the stills.
+
+### L33. The default step-1 framing put the rally under the caption
+- **What happened:** for the FVG, the circles sit low and the rally climbs up and to the right, straight through "Badi candle ne / gap chhod diya".
+- **Cost:** one re-render of the preview.
+- **Rule:** set `cams` in the chart config (`{"hs": [x, y, scale], "sup": [...], "liq": [...]}`) to place each step's focus point where the chart has room, and check the step-1 panel of the preview first.
+
+### L34. v1 feedback: no music, circle frame, head-only pop-out, new follow line
+- **What happened:** after FVG v1 the creator asked to (1) remove the background music, (2) replace "aise chart quizzes ke liye follow karo" with "trading patterns aur concepts ke liye follow kar lo", (3) go back to a circle during the countdown and let only the head come out, not the hands.
+- **Cost:** a second version (v2) and one more ElevenLabs generation for clip 5.
+- **Rule:**
+  - these are now the defaults in CLAUDE.md: `MUSIC=0` for `audio_voice.py`, `BUBBLE_CORNER` 1.0, `HEAD_ONLY=1` for `segment_person.py` (hair + face skin only)
+  - a changed CTA sentence changes clip 5's segment count (6 became 7 here): re-anchor `answer`, `comment`, `follow` and the clip-5 captions by meaning (L15)
+
+## 2026-12-16 (Liquidity grab, first short-structure reel)
+
+### L35. The ElevenLabs clone speaks slower than the word-count estimate
+- **What happened:** the first script (66 words, ~2.5 words/s planned) came back from "Pradum 1" at 31 s of raw speech; with the hook and countdown the reel would have run about 36 s, over the 30 s limit. The clips were regenerated with a shorter script (about 50 words). Separately, `compose.py` crashed with an IndexError because the default circle anchor (`s2[2]`) was evaluated even though `anchors.circles` was set (L15 again).
+- **Cost:** a second round of ElevenLabs generations (about 300 credits) and one crash.
+- **Rule:**
+  - for the clone, budget about **2 words per second of raw speech** and add up `duration_secs` before building, so the length is known early (but see L36: never cut words to hit a length)
+  - add up the `duration_secs` of the generations *before* downloading; END = CD_END + 0.45 + sum(raw)/1.1 + gaps + tail must be 30 s or less
+  - every default anchor in `compose.py` is now guarded against short segment lists; keep new ones guarded
+
+### L36. v1 feedback: "not explaining clearly, skipping words"
+- **What happened:** to fit the 30 s cap, the script was cut to telegraphic Hinglish ("Sahi jawab SELL", "stops hit hue, close neeche", "Rule: wick upar, close neeche"). The creator said the explanation wasn't clear and words were skipped. An energy check showed the edit had cut no audio; the missing words were in the script.
+- **Cost:** a second version (v2) and another round of ElevenLabs generations.
+- **Rule:**
+  - write every line as a **complete, natural sentence** (subject, verb, "hai/hua", connectors like "aur", "kyunki", "lekin"). Never drop words to save time
+  - clarity beats the length target: the creator accepted about 38 s. Keep the answer by about 21 s by keeping clips 2-3 to one idea each, not by clipping words
+  - if a script can't fit, say so with the real length before generating, and let the creator choose
+
+### L37. v2 feedback: the answer came before the explanation
+- **What happened:** following the short structure ("answer + why" in one clip), v2 revealed SAHI JAWAB right after naming the pattern and explained why only afterwards. The creator said the answer came too quickly: everything should be explained on the chart first, and the answer given last.
+- **Cost:** a third version (v3) and two more ElevenLabs generations.
+- **Rule:**
+  - order is **setup → what happened → why it matters (+ rule) → "Isliye sahi jawab hai …" → CTA**. The answer is the conclusion, never followed by its reason
+  - build with `"STRUCTURE": "short"` plus `"ANSWER_CLIP": "clip5"`; voiceover captions run through clip 4
+  - the answer lands at about 33-35 s with a full explanation; that is fine (it overrides the "answer by 21 s" guide)
+
+## 2026-12-17 (Liquidity sweep)
+
+### L38. The hook file held three takes of the same line
+- **What happened:** the uploaded hook ran 7.1 s of speech with cuts at 2.30 and 4.83 s. Without words it looked like one long hook, so the first plan ran 48 s with the countdown starting at 7.3 s. Transcription showed the same line ("Trader ho, is chart par buy karoge ya sell?") said three times.
+- **Cost:** one round trip with the creator and a re-prep of the hook, face track and masks.
+- **Rule:**
+  - when a hook has jump cuts and repeated energy patterns, suspect multiple takes; get the words before planning the timeline
+  - transcribe with ElevenLabs Scribe: extract the audio as MP3, `creative_create_asset_upload`, PUT to the upload_url, `creative_finalize_asset_upload` with a flow_id, `creative_transcribe_audio`. This needs `elevenlabsusercontent.com` in the environment allowlist (added 2026-12-17), which also makes the generation download links work. This replaces L7's "no ASR" for the hook
+  - keep one take (the last one if they look equal, since it runs straight into the hold) and log which in the project README
+
+### L39. A separate B-roll for the countdown bubble
+- **What happened:** the creator sent a silent B-roll (hands together, a calm look) next to the hook.
+- **Cost:** none.
+- **Rule:** join it after the chosen hook take into `in/hook.mp4` (both scaled to 1080x1920 at 30 fps, silent audio on the B-roll), add the join to `HOOK_CUTS` and `CUTS=`, then track and segment the joined file. Hook texts are now knobs: `hook_text`, `chart_lines`, `question_text` in project.json.
+
+## 2026-12-18 (library)
+
+### L40. Hooks were only in one chat's uploads
+- **What happened:** the creator asked for a library of the hooks sent so far. The 2026-12-13 red-shirt hook (`hook.mov`), used in four reels, was never copied to the project's shared folder, so no later chat could reach the file.
+- **Cost:** the creator has to upload it again.
+- **Rule:** every hook or B-roll the creator sends goes into `/mnt/project-files/library/` with `library.py add-hook` / `add-broll` on the day it arrives, before the reel is built.
+
+### L41. Library hooks broke two compose assumptions
+- **What happened:** testing library hooks on stills: (1) long hook texts at 76 px ("Ek candle ne game palat diya", 960 px) ran into the like/comment column at y 1140; (2) with the chart reveal set from the spoken question word, `V_Q` came before the chart lines finished typing, so "Kaunsi candle?" showed for only 0.2 s.
+- **Cost:** a re-check of stills; no render.
+- **Rule:**
+  - keep `hook_text` at 850 px or less at 76 px Montserrat 800 (about 18 characters); measure it with PIL before using a new line
+  - `library.py pick` now sets `V_Q` = `ZOOM_Q` (the zoom at the end of the hook), and `compose.py` finishes typing `chart_lines` 0.35 s before `V_Q`
+  - the chart reveal goes on the hook's second phrase and never later than about 1.2 s

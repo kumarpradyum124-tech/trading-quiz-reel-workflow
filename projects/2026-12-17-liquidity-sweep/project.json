@@ -1,0 +1,94 @@
+{
+ "STRUCTURE": "short",
+ "ANSWER_CLIP": "clip5",
+ "HOOK_T0": 0.0,
+ "V_AUR": 0.85,
+ "V_Q": 1.88,
+ "T_HOOKTXT": 0.2,
+ "HOOK_CUTS": [
+  2.4
+ ],
+ "QUESTION_Y": 975,
+ "T_QTEXT": 2.15,
+ "END_VIEW": [
+  34,
+  62,
+  460,
+  800,
+  0.9
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.4,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "BUBBLE": [
+  540,
+  1320,
+  160
+ ],
+ "BUBBLE_CORNER": 1.0,
+ "STACK": {
+  "answer": 1150,
+  "why": 1262,
+  "comment": 1352,
+  "follow": 1418,
+  "disc": 1478
+ },
+ "comment_text": "Tumne kya socha tha? ",
+ "rule_text": [
+  "RULE: wick low ke neeche,",
+  "close upar = *TRAP*"
+ ],
+ "anchors": {
+  "line1": 0.3,
+  "circles": [
+   1.2,
+   1.55,
+   1.9
+  ],
+  "liq_box": 0.9,
+  "brk": 0.0,
+  "answer": 1.5,
+  "rule": 0.6,
+  "comment": 2.46,
+  "follow": 6.5
+ },
+ "captions": {
+  "y": 1290,
+  "size": 64,
+  "max_chars": 22,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Dekho,",
+    "price *teen baar* isi low pe aakar ruka aur wapas upar gaya.",
+    "Is low ke neeche *stop losses* jama hain."
+   ],
+   "clip3": [
+    "Phir candle ka wick ~neeche~ gaya,",
+    "saare stop losses *hit* hue,",
+    "aur candle wapas *upar* close hui.",
+    "Isko kehte hain *Liquidity Sweep.*"
+   ],
+   "clip4": [
+    "Matlab ye breakdown *fake* tha.",
+    "Bade players ne neeche ki *liquidity* li,",
+    "aur breakdown pe sell karne wale traders ~trap~ ho gaye.",
+    "Rule yaad rakho:",
+    "wick low ke ~neeche~ jaye, lekin candle *upar* close ho,",
+    "to wo ~trap~ hai."
+   ]
+  }
+ },
+ "END_TAIL": 0.8,
+ "ZOOM_Q": 1.85,
+ "BUILD_SPAN": 1.0,
+ "hook_text": "*TRADER* ho?",
+ "chart_lines": [
+  "Is chart pe\u2026"
+ ],
+ "question_text": "*BUY* karoge ya ~SELL?~"
+}

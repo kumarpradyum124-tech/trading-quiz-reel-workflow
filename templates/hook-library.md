@@ -14,6 +14,7 @@ Every hook below is **pattern-neutral**: it works for BUY or SELL and for any pa
 Sources: [Metricool on retention and skip rate](https://metricool.com/instagram-reel-analytics/), [Hook engineering, first 3 seconds](https://dev.to/bulkdl/hook-engineering-the-science-of-the-first-3-seconds-in-short-form-video-2026-2jp9), [OpusClip hook formulas](https://www.opus.pro/blog/instagram-reels-hook-formulas), [async on why people drop off](https://async.com/blog/reel-retention-tips/).
 
 ## The 10 hooks
+All 10 are now recorded (2026-12-18) and live in the library as H001 and H003–H011 (docs/09-hook-library.md). The table below is the original brief.
 | # | File | Say (Hinglish) | On-screen text (2 phrases) | Type |
 |---|---|---|---|---|
 | 1 | hook01 | "90% traders is chart pe galat side lete hain. Tum?" | "90% traders *galat* hain…" → "Tum?" | loss + ego |

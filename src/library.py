@@ -167,6 +167,7 @@ def add_hook(v, hid, look, line, words=None):
                         '-c:v', 'libx264', '-crf', '16', '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '192k', out],
                        check=True)
         tk['file'] = os.path.relpath(out, LIB)
+        tk['dur'] = round(t1 - t0 + 0.1, 2)
         takes.append(tk)
     c['hooks'] = [h for h in c['hooks'] if h['id'] != hid] + [dict(
         id=hid, look=look, line=line, added=str(datetime.date.today()), available=True,
@@ -195,8 +196,10 @@ def pick(answer=None, pattern=None):
     c = _load()
     last = c['uses'][-1] if c['uses'] else {}
     last_look = next((h['look'] for h in c['hooks'] if h['id'] == last.get('hook')), None)
-    n_used = {}
+    last_type = next((h.get('type') for h in c['hooks'] if h['id'] == last.get('hook')), None)
+    n_used, hook_used = {}, {}
     for u in c['uses']:
+        hook_used[u['hook']] = hook_used.get(u['hook'], 0) + 1
         n_used[(u['hook'], u['take'])] = n_used.get((u['hook'], u['take']), 0) + 1
     best = None
     for h in c['hooks']:
@@ -209,6 +212,14 @@ def pick(answer=None, pattern=None):
             if last_look and h['look'] != last_look:
                 s += 1.5                                  # a different shirt/place than the last reel
             s -= 1.0 * n_used.get((h['id'], t['take']), 0)
+            s -= 2.0 * hook_used.get(h['id'], 0)          # rotate through all hooks before repeating one
+            if last_type and h.get('type') == last_type:
+                s -= 1.5                                  # vary the hook style (loss, urgency, curiosity, ...)
+            fits = [f.lower() for f in h.get('fits', [])]
+            if pattern and any(f in pattern.lower() or pattern.lower() in f for f in fits):
+                s += 4.0                                  # the hook's promise matches the chart (retention: payoff)
+            elif pattern and fits and 'any' not in fits:
+                s -= 2.0                                  # e.g. "ek candle ne game palat diya" on a chart with no key candle
             if best is None or s > best[0]:
                 best = (s, h, t)
     if best is None:
@@ -216,12 +227,16 @@ def pick(answer=None, pattern=None):
     _, h, t = best
     br = [b for b in c['broll'] if b['look'] == h['look']] or c['broll']
     b = br[0] if br else None
-    dur = t['src'][1] - t['src'][0]
-    knobs = dict(HOOK_T0=0.0, T_HOOKTXT=0.2, V_AUR=t.get('V_AUR', 0.85), V_Q=t.get('V_Q', max(0.9, dur - 1.0)),
+    dur = t.get('dur', t['src'][1] - t['src'][0] + 0.1)        # the take file is src + 0.1 s
+    knobs = dict(HOOK_T0=0.0, T_HOOKTXT=0.2, V_AUR=t.get('V_AUR', 0.85), V_Q=max(t.get('V_Q', dur - 1.0), t.get('V_AUR', 0.85) + 0.3),
                  HOOK_CUTS=[round(dur, 2)] if b else [])
     # the zoom to the question ends as the hook ends (countdown starts right after); the build may
     # overlap the zoom by ~0.2 s (2026-12-17 reel: build 1.05-2.05, zoom 1.85, countdown 2.39)
+    for k in ('hook_text', 'chart_lines', 'question_text'):
+        if k in h:
+            knobs[k] = h[k]
     knobs['ZOOM_Q'] = round(max(knobs['V_Q'], dur - 0.55), 2)
+    knobs['V_Q'] = knobs['ZOOM_Q']                    # chart_lines stay up until the zoom to the question
     knobs['T_QTEXT'] = round(knobs['ZOOM_Q'] + 0.3, 2)
     knobs['BUILD_SPAN'] = round(max(0.9, min(1.45, knobs['ZOOM_Q'] + 0.2 - (knobs['V_AUR'] + 0.2))), 2)
     res = dict(hook=h['id'], take=t['take'], file=os.path.join(LIB, t['file']), line=h['line'], look=h['look'],

@@ -307,3 +307,11 @@ Each entry has the same parts:
 - **What happened:** the creator asked for a library of the hooks sent so far. The 2026-12-13 red-shirt hook (`hook.mov`), used in four reels, was never copied to the project's shared folder, so no later chat could reach the file.
 - **Cost:** the creator has to upload it again.
 - **Rule:** every hook or B-roll the creator sends goes into `/mnt/project-files/library/` with `library.py add-hook` / `add-broll` on the day it arrives, before the reel is built.
+
+### L41. Library hooks broke two compose assumptions
+- **What happened:** testing library hooks on stills: (1) long hook texts at 76 px ("Ek candle ne game palat diya", 960 px) ran into the like/comment column at y 1140; (2) with the chart reveal set from the spoken question word, `V_Q` came before the chart lines finished typing, so "Kaunsi candle?" showed for only 0.2 s.
+- **Cost:** a re-check of stills; no render.
+- **Rule:**
+  - keep `hook_text` at 850 px or less at 76 px Montserrat 800 (about 18 characters); measure it with PIL before using a new line
+  - `library.py pick` now sets `V_Q` = `ZOOM_Q` (the zoom at the end of the hook), and `compose.py` finishes typing `chart_lines` 0.35 s before `V_Q`
+  - the chart reveal goes on the hook's second phrase and never later than about 1.2 s

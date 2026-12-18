@@ -1,33 +1,41 @@
 # Hook and B-roll library (@tradewith_pradyum)
 
-Every hook and B-roll you've recorded lives here, so any reel can reuse them. `catalog.json` is the index. `src/library.py` in the repo analyses new clips and picks the best hook for the next reel.
+Every hook and B-roll you've recorded lives here, so any reel can reuse them. `catalog.json` is the index. `src/library.py` in the repo scores the clips and picks the best hook for each reel.
 
-## What's in it now
-| ID | Look | Line | Takes | Status | Used in |
-|---|---|---|---|---|---|
-| **H001** beach-brown_trader-ho | Beach, brown t-shirt | "Trader ho, is chart par buy karoge ya sell?" (2.1 s) | 3 (take 3 best, score 7.7; take 2 5.2; take 1 5.1) | ready | 2026-12-17 Liquidity Sweep (take 3) |
-| **H002** beach-red_tum-ek-trader | Beach, red t-shirt | "Tum ek trader ho, aur tumhare saamne ye chart open hua hai. Tum kya karoge?" (3.8 s) | 1 | **file missing**: please re-upload `hook.mov` | Ascending triangle, Double top, FVG, Liquidity grab |
+## Hooks (all transcribed with ElevenLabs Scribe; all beach, brown t-shirt unless noted)
+| ID | Spoken line | Style | On-screen text over your face | Best for | Score | Length |
+|---|---|---|---|---|---|---|
+| H001 | Trader ho, is chart par buy karoge ya sell? (3 takes) | question | **TRADER** ho? | any pattern | 7.7 (take 3) | 2.4 s |
+| H002 | Tum ek trader ho, aur tumhare saamne ye chart open hua hai. Tum kya karoge? (red t-shirt) | role-play | Tum ek **TRADER** ho… | any | **file missing, please re-upload** | 4.1 s |
+| H003 | 90% traders is chart par galat side lete hain. Tum? | loss + ego | 90% **galat** hain… | reversals, traps, fakeouts | 5.0 | 3.1 s |
+| H004 | Sirf teen second hai, buy ya sell. | urgency | Sirf **3 second!** | breakouts, continuation, simple patterns | **7.6** | 2.2 s |
+| H005 | Pehle instinct mat suno, ye chart dhyan se dekho. | pattern interrupt | Instinct **mat suno!** | traps, fakeouts, liquidity (the obvious answer is wrong) | 7.0 | 2.5 s |
+| H006 | Ye setup bahut traders ka account khaali kar deta hai. | loss / fear | Account **khaali**! | traps, reversals, liquidity | 5.5 | 2.3 s |
+| H007 | Sahi jawab diya to tum top 10% trader ho. | ego challenge | **Top 10%** trader? | harder or subtle charts | 5.5 | 2.5 s |
+| H008 | Ruko! Trade lene se pehle ye chart dekho. | stop the scroll | **Ruko!** | breakouts, continuation | 6.9 | 2.2 s |
+| H009 | Comment mein buy ya sell likho, phir ye answer dekho. | commitment | Comment **likho!** | any (drives comments) | 6.9 | 2.6 s |
+| H010 | Is chart mein ek clue chhupa hai, dhundh paoge? | curiosity | Ek **clue** chhupa hai | FVG, liquidity, divergence, anything with a hidden cue | 4.5 | 2.0 s |
+| H011 | Ek candle ne poora game palat diya, tumhe pata hai kaunsi? | curiosity | **Game palat** candle | one key candle: engulfing, pin bar, sweep wick, traps | 4.4 | 2.7 s |
 
-| ID | Look | What | Length |
+The score measures delivery only (voice emphasis, a short line, calm gestures, a clean ending). Pattern fit matters more for retention, so the picker weighs it higher (see below).
+
+## B-roll
+| ID | What | Length | Used for |
 |---|---|---|---|
-| **B001** beach-brown_hands-together | Beach, brown t-shirt | Silent hold, hands together, calm look, slight smile | 9.7 s (about 2 countdowns' worth; the next reel starts it at 4.0 s) |
+| B001 | Beach, brown t-shirt: silent hold, hands together, calm look, slight smile | 9.7 s | The 3 s countdown circle (head pops out). It matches every hook above, since they all end with hands together. |
 
-## Folder layout
-```text
-library/
-  catalog.json                     index: hooks, takes (cut points, score, V_AUR, V_Q), B-roll, every use
-  hooks/H###_<look>_<line>/        original.mp4, take1.mp4 …, contact_sheet.png, notes.md
-  broll/B###_<look>_<action>.mp4
-```
+## How each hook is placed for retention
+1. **Frame 1 is your face plus the hook text.** No intro, and the text pops at 0.2 s.
+2. **The chart appears on the hook's second phrase**, the moment the line points at it ("…*is chart*", "*ye chart* dhyan se dekho", "*tum* top 10%", "*trade* lene se pehle"…), never later than about 1.2 s. You shrink into the circle there, and the second phrase types in above the chart.
+3. **The question pops as the camera zooms onto the last candle**, at the end of the hook, so the countdown starts at about 2.2–3.1 s, in the window where most people decide to stay.
+4. **The B-roll plays in the countdown circle**, starting where the last reel stopped (B001 now starts at 4.0 s), so the footage looks fresh.
+5. **The hook's promise must pay off in the reel.** "Ek candle ne game palat diya" only goes on a chart where one candle decides it, "clue chhupa hai" on a chart with a hidden cue (an FVG or a sweep), and "instinct mat suno" on a trap where the obvious answer is wrong. A hook that promises something the chart doesn't deliver loses viewers before the answer.
 
-## How a hook is chosen (automatic, `library.py pick`)
-1. Each take gets a score: voice emphasis + a short line (2.6 s or less) + a calm ending pose − busy gestures.
-2. The take used in the last reel is skipped, and a different look (shirt or place) from the last reel gets a bonus, so back-to-back reels don't look the same.
-3. Takes used less often are preferred.
-4. The B-roll with the same look goes in the countdown circle, starting where the last reel stopped.
-5. It prints the `project.json` timings (chart reveal on "chart", question on "buy"/"kya").
+## How the picker chooses (`library.py pick --pattern "<pattern>"`)
+- +4 when the hook's "best for" tags match the reel's pattern; −2 when the hook is specific and doesn't match
+- skips the take used in the last reel; −1.5 for the same style as the last reel; −2 for each time a hook has already been used, so all of them rotate before any repeats
+- plus the delivery score above
+- It prints the take file, the B-roll and its start point, plus every `project.json` timing and text.
 
-## Adding more (send them any time)
-- **Hooks:** one file per hook line; several takes in one file are fine. Keep saying the line, and hold still and quiet for about 3 s at the end.
-- **B-roll:** 8–10 s silent holds in the same outfit and place as a hook (hands together, a nod, a "hmm" face). Keep your hands low, because only your head breaks the frame.
-- Each new file is transcribed with ElevenLabs Scribe, split into takes, scored and added here with the next ID (H003…, B002…).
+## Adding more
+Send any hook or B-roll and it gets transcribed, split into takes, scored, tagged and added here with the next ID (H012…, B002…). A **second outfit or location** would help most: right now every hook is the same beach and shirt, so back-to-back reels look alike.

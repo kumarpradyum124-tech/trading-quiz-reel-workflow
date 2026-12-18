@@ -436,7 +436,7 @@ def frame_at(f, hook=None):
 
     # chart-scene captions (screen space)
     if V_AUR + 0.15 < v < V_Q + 0.1:
-        rv = R.typed(CHART_LINES, seg(v, V_AUR + 0.2, V_AUR + 1.1))
+        rv = R.typed(CHART_LINES, seg(v, V_AUR + 0.2, max(V_AUR + 0.5, min(V_AUR + 1.1, V_Q - 0.35))))   # fully typed before the zoom
         a = 1 - seg(v, V_Q - 0.15, V_Q)
         for k, T in enumerate(CHART_T):
             T.draw(ctx, W / 2, 474 + k * 53, 'c', reveal=rv[k], alpha=a)

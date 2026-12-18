@@ -325,3 +325,15 @@ Each entry has the same parts:
   - `library.py pick` now keeps `V_Q` ≥ `V_AUR` + 0.75, `ZOOM_Q` ≥ `V_AUR` + 0.6 and `T_QTEXT` ≥ `V_Q` + 0.1
   - for any hook under about 2.5 s, check stills every 0.2 s from `V_AUR` to the countdown: the chart line must be readable and the zoom must land on built candles
   - library hooks are already loudness-matched by `prep_voice.py`: run `audio_voice.py` with `HOOK_GAIN_DB=0`
+
+## 2026-12-18 (Inducement)
+
+### L43. A wide zone box pushed its caption off screen
+- **What happened:** the demand zone runs from the rally's origin (candle 6) to the tap (candle 52). The default `liq` camera centres the box at 1.6×, so the zone-2 caption (drawn past the box's right end) landed off the frame; at a manual 1.0× in compose it crossed the 35 px side margin.
+- **Cost:** two rounds of stills; no render.
+- **Rule:** when `zone2` spans more than about 20 candles, set `cams.liq` by hand (about [420, 930, 1.05] for a box from candle 5 to 52) and keep `zone2_caption` lines to 11 characters or fewer; check the caption against the yellow line at full size.
+
+### L44. Two-sentence explanation clips plus a long rule ran the reel to 45 s
+- **What happened:** clip 4 had the trap explanation and a two-part rule (40 words, 15.4 s raw). The reel came out at 45.5 s, above the 35-42 s the creator has accepted.
+- **Cost:** none yet; flagged at delivery.
+- **Rule:** before generating, count words: clips 2-4 together at about 75 words or fewer (Pradum 1 speaks about 2.6 words/s before the 1.1× tempo) keeps the reel near 42 s. Keep the rule to one clause; put a longer rule on the rule card instead of in the voice.

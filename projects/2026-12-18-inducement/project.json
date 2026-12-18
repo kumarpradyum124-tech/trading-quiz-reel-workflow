@@ -1,0 +1,93 @@
+{
+ "STRUCTURE": "short",
+ "ANSWER_CLIP": "clip5",
+ "HOOK_T0": 0.0,
+ "V_AUR": 1.18,
+ "V_Q": 2.35,
+ "T_HOOKTXT": 0.2,
+ "HOOK_CUTS": [
+  2.5
+ ],
+ "QUESTION_Y": 975,
+ "T_QTEXT": 2.6,
+ "END_VIEW": [
+  31,
+  62,
+  540,
+  820,
+  0.85
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.4,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "BUBBLE": [
+  540,
+  1320,
+  160
+ ],
+ "BUBBLE_CORNER": 1.0,
+ "STACK": {
+  "answer": 1150,
+  "why": 1262,
+  "comment": 1352,
+  "follow": 1418,
+  "disc": 1478
+ },
+ "comment_text": "Tumne kya socha tha? ",
+ "rule_text": [
+  "RULE: pehla pullback low",
+  "= ~TRAP~, entry *zone* se"
+ ],
+ "anchors": {
+  "line1": 7.2,
+  "circles": [
+   2.85
+  ],
+  "liq_box": 4.5,
+  "brk": -0.25,
+  "answer": 0.75,
+  "rule": 0.6,
+  "comment": 2.32,
+  "follow": 6.6
+ },
+ "captions": {
+  "y": 1290,
+  "size": 64,
+  "max_chars": 22,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Dekho,",
+    "uptrend mein price ne yahan ek chhota *pullback low* banaya.",
+    "Traders ko ye *support* laga, to unhone yahan *buy* kiya aur stop loss iske ~neeche~ rakha."
+   ],
+   "clip3": [
+    "Phir price ne ye low ~tod~ diya,",
+    "saare ~stop losses hit~ hue,",
+    "aur price neeche *demand zone* tak aa gaya,",
+    "jahan se *rally* shuru hui thi.",
+    "Isko kehte hain *Inducement.*"
+   ],
+   "clip4": [
+    "Matlab wo pullback low ek ~trap~ tha.",
+    "Bade players ne wahan ki *liquidity* li,",
+    "aur asli *demand zone* se buy kiya.",
+    "Rule yaad rakho:",
+    "pehla pullback low aksar *inducement* hota hai,",
+    "asli entry uske neeche wale *zone* se milti hai."
+   ]
+  }
+ },
+ "END_TAIL": 0.8,
+ "ZOOM_Q": 2.3,
+ "BUILD_SPAN": 0.9,
+ "hook_text": "Instinct *mat suno!*",
+ "chart_lines": [
+  "Ye chart dhyan se dekho\u2026"
+ ],
+ "question_text": "*BUY* ya ~SELL?~"
+}

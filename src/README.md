@@ -10,6 +10,7 @@
 | `get_haar_cascade.sh` | Fetches the face-detector XML from PyPI (LESSONS L20). | `bash get_haar_cascade.sh` |
 | `segment_person.py` | Person mask per hook frame for the break-the-frame bubble → `person_masks.npy`. | `python3 segment_person.py in/hook.mp4 0.0 9.0 models/selfie_multiclass.tflite` |
 | `compose.py` | The voice-driven reel: timeline from the voice, face bubble, overlays, safe-zone check. `"STRUCTURE": "short"` in project.json gives the 25-30 s layout (docs/05). | `… compose.py timeline` / `stills …` / `video silent.mp4` |
+| `library.py` | Hook and B-roll library: analyse a clip (cuts, takes, speech, emphasis, motion, score), add hooks/B-roll to `catalog.json`, pick the best hook + B-roll + timings for the next reel, log uses. | `python3 library.py pick` / `add-hook …` / `add-broll …` / `used …` |
 | `audio_voice.py` | Voice + ducked music + SFX on the timeline's cues, mastered to −14 LUFS → `mix.wav`. | `python3 <repo>/src/audio_voice.py` |
 
 ## Full voice-driven run (from a work folder)

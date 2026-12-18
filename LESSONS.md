@@ -300,3 +300,10 @@ Each entry has the same parts:
 - **What happened:** the creator sent a silent B-roll (hands together, a calm look) next to the hook.
 - **Cost:** none.
 - **Rule:** join it after the chosen hook take into `in/hook.mp4` (both scaled to 1080x1920 at 30 fps, silent audio on the B-roll), add the join to `HOOK_CUTS` and `CUTS=`, then track and segment the joined file. Hook texts are now knobs: `hook_text`, `chart_lines`, `question_text` in project.json.
+
+## 2026-12-18 (library)
+
+### L40. Hooks were only in one chat's uploads
+- **What happened:** the creator asked for a library of the hooks sent so far. The 2026-12-13 red-shirt hook (`hook.mov`), used in four reels, was never copied to the project's shared folder, so no later chat could reach the file.
+- **Cost:** the creator has to upload it again.
+- **Rule:** every hook or B-roll the creator sends goes into `/mnt/project-files/library/` with `library.py add-hook` / `add-broll` on the day it arrives, before the reel is built.

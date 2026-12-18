@@ -1,6 +1,6 @@
 # Inputs questionnaire (ask in one round)
 
-Send as **two AskUserQuestion cards, back-to-back**, each with 4 questions or fewer and 2–4 options per question. **Drop every question whose answer is already listed in CLAUDE.md → "Preferences already given".** For a repeat reel, usually only card 1 is needed.
+Send as **two AskUserQuestion cards, back-to-back**, each with 4 questions or fewer and 2–4 options per question. **Drop every question whose answer is already listed in CLAUDE.md → "Preferences already given".** Never ask about the voice (always ElevenLabs "Pradum 1") or the hook (picked from the library). For a repeat reel, usually only card 1 is needed.
 
 ## Card 1: this reel
 1. **Pattern** (with the answer in each label): Bull flag (BUY) · Double bottom (BUY) · Double top (SELL) · Ascending triangle (BUY). Other answers can be typed in.

@@ -244,7 +244,10 @@ def pick(answer=None, pattern=None):
             knobs[k] = h[k]
     knobs['ZOOM_Q'] = round(max(knobs['V_Q'], dur - 0.55), 2)
     knobs['V_Q'] = knobs['ZOOM_Q']                    # chart_lines stay up until the zoom to the question
-    knobs['T_QTEXT'] = round(knobs['ZOOM_Q'] + 0.3, 2)
+    # short hooks (L42): give chart_lines at least ~0.3 s of typing and the build ~0.4 s in the wide view
+    knobs['V_Q'] = round(max(knobs['V_Q'], knobs['V_AUR'] + 0.75), 2)
+    knobs['ZOOM_Q'] = round(max(knobs['ZOOM_Q'], knobs['V_AUR'] + 0.6), 2)
+    knobs['T_QTEXT'] = round(max(knobs['ZOOM_Q'] + 0.3, knobs['V_Q'] + 0.1), 2)
     knobs['BUILD_SPAN'] = round(max(0.9, min(1.45, knobs['ZOOM_Q'] + 0.2 - (knobs['V_AUR'] + 0.2))), 2)
     res = dict(hook=h['id'], take=t['take'], file=os.path.join(LIB, t['file']), line=h['line'], look=h['look'],
                broll=b['id'] if b else None, broll_file=os.path.join(LIB, b['file']) if b else None,

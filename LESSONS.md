@@ -315,3 +315,13 @@ Each entry has the same parts:
   - keep `hook_text` at 850 px or less at 76 px Montserrat 800 (about 18 characters); measure it with PIL before using a new line
   - `library.py pick` now sets `V_Q` = `ZOOM_Q` (the zoom at the end of the hook), and `compose.py` finishes typing `chart_lines` 0.35 s before `V_Q`
   - the chart reveal goes on the hook's second phrase and never later than about 1.2 s
+
+## 2026-12-18 (IFVG)
+
+### L42. The picker's timings flashed the chart line on a short hook
+- **What happened:** for H010 (1.9 s of speech), `library.py pick` set `V_Q` = `ZOOM_Q` = 1.5 with `V_AUR` 1.2. `compose.py` types `chart_lines` between `V_AUR`+0.2 and `V_Q`−0.35, so "Dhundh paoge?" would have shown for about 0.1 s, and the camera zoomed onto the last candle before it was built (an empty frame at 1.9 s).
+- **Cost:** two extra rounds of stills; no render.
+- **Rule:**
+  - `library.py pick` now keeps `V_Q` ≥ `V_AUR` + 0.75, `ZOOM_Q` ≥ `V_AUR` + 0.6 and `T_QTEXT` ≥ `V_Q` + 0.1
+  - for any hook under about 2.5 s, check stills every 0.2 s from `V_AUR` to the countdown: the chart line must be readable and the zoom must land on built candles
+  - library hooks are already loudness-matched by `prep_voice.py`: run `audio_voice.py` with `HOOK_GAIN_DB=0`

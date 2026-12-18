@@ -1,0 +1,91 @@
+{
+ "STRUCTURE": "short",
+ "ANSWER_CLIP": "clip5",
+ "HOOK_T0": 0.0,
+ "V_AUR": 1.2,
+ "V_Q": 1.95,
+ "T_HOOKTXT": 0.2,
+ "HOOK_CUTS": [
+  1.9
+ ],
+ "QUESTION_Y": 975,
+ "T_QTEXT": 2.05,
+ "END_VIEW": [
+  31,
+  60,
+  540,
+  800,
+  0.85
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.4,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "BUBBLE": [
+  540,
+  1320,
+  160
+ ],
+ "BUBBLE_CORNER": 1.0,
+ "STACK": {
+  "answer": 1150,
+  "why": 1262,
+  "comment": 1352,
+  "follow": 1418,
+  "disc": 1478
+ },
+ "comment_text": "Tumne kya socha tha? ",
+ "rule_text": [
+  "RULE: FVG ke neeche close",
+  "= gap ab ~RESISTANCE~"
+ ],
+ "anchors": {
+  "line1": 3.45,
+  "circles": [
+   2.95,
+   3.3
+  ],
+  "liq_box": 2.2,
+  "brk": -0.25,
+  "answer": 1.6,
+  "rule": 0.6,
+  "comment": 2.42,
+  "follow": 6.7
+ },
+ "captions": {
+  "y": 1290,
+  "size": 64,
+  "max_chars": 22,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Dekho,",
+    "yahan ek badi *green candle* aayi aur ek *gap* chhod gayi.",
+    "Ye bullish *Fair Value Gap* hai, jo support deta hai."
+   ],
+   "clip3": [
+    "Lekin phir ek badi ~red candle~ gap ke ~neeche~ close hui.",
+    "Ab price wapas usi gap tak aaya aur ~reject~ ho gaya.",
+    "Isko kehte hain *Inverse Fair Value Gap.*"
+   ],
+   "clip4": [
+    "Matlab jo gap pehle *support* tha,",
+    "wo ab ~resistance~ ban gaya.",
+    "Rule yaad rakho:",
+    "candle FVG ke ~neeche~ close ho jaye,",
+    "to wo gap *ulta* kaam karta hai."
+   ]
+  }
+ },
+ "END_TAIL": 0.8,
+ "ZOOM_Q": 1.8,
+ "BUILD_SPAN": 0.8,
+ "hook_text": "Ek *clue* chhupa hai",
+ "chart_lines": [
+  "Dhundh paoge?"
+ ],
+ "question_text": "*BUY* ya ~SELL?~"
+}

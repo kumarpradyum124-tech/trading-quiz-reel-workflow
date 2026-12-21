@@ -85,7 +85,9 @@ R.TL.update(
     # step 1 (clip 2): resistance line, then the three rejections while you say "teen baar"
     lines={1: V2 + anc('line1', 0.35), 2: V3 + anc('line2', 0.55), 3: BIG}, line_dur=0.7,
     circles=[V2 + c for c in anc('circles', [_c0 + 0.25, _c0 + 0.85, _c0 + 1.45])[:len(R.CIRCLES)]], circ_dur=0.4,
-    hs_win=(V2 + 0.4, V3), hs_cap=(V2 + 0.5, V2 + 1.5), hs_out=(V3 - 0.4, V3 - 0.15),
+    hs_win=(V2 + 0.4, V3), hs_cap=(V2 + anc('hs_cap', 0.5), V2 + anc('hs_cap', 0.5) + 1.0), hs_out=(V3 - 0.4, V3 - 0.15),
+    # coloured FVG bands (chart "fvg_bands"), one start per band inside clip 2; default: with the circles
+    fvg=[V2 + c for c in anc('fvg', [_c0 + 0.25, _c0 + 0.85])],
     # step 2 (clip 3): zone-1 box + brace (when the chart has one), step-2 lines, caption
     sup_box=(V3 + anc('sup_box', 0.35), V3 + anc('sup_box', 0.35) + 0.35),
     brace=(V3 + anc('sup_box', 0.35) + 0.15, V3 + anc('sup_box', 0.35) + 0.5),

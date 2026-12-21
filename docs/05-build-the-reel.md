@@ -42,7 +42,7 @@ Run every command from `work/`. Set `export QUIZ_CONFIG=<repo>/configs/<chart>.j
 
 ## 3b. Person mask for the break-the-frame bubble: `src/segment_person.py`
 ```bash
-apt-get install -y libegl1 libgles2 && pip install --break-system-packages mediapipe
+apt-get update -qq && apt-get install -y libegl1 libgles2 && pip install --break-system-packages mediapipe
 curl -sSLfo models/selfie_multiclass.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
 python3 <repo>/src/segment_person.py in/hook.mp4 <HOOK_T0> 9.0 models/selfie_multiclass.tflite   # -> person_masks.npy
 ```

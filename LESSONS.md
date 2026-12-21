@@ -337,3 +337,15 @@ Each entry has the same parts:
 - **What happened:** clip 4 had the trap explanation and a two-part rule (40 words, 15.4 s raw). The reel came out at 45.5 s, above the 35-42 s the creator has accepted.
 - **Cost:** none yet; flagged at delivery.
 - **Rule:** before generating, count words: clips 2-4 together at about 75 words or fewer (Pradum 1 speaks about 2.6 words/s before the 1.1× tempo) keeps the reel near 42 s. Keep the rule to one clause; put a longer rule on the rule card instead of in the voice.
+
+## 2026-12-21 (BPR)
+
+### L45. libegl1 wasn't found until apt-get update ran
+- **What happened:** in a fresh container `apt-get install -y libegl1 libgles2` failed with "Unable to locate package", so `segment_person.py` stopped with `libEGL.so.1` missing.
+- **Cost:** one failed segmentation run.
+- **Rule:** run `apt-get update -qq` before the install in L25, and check `ldconfig -p | grep libEGL` before segmenting.
+
+### L46. A two-gap pattern needed coloured bands, not grey boxes
+- **What happened:** BPR is defined by a bullish and a bearish FVG overlapping. The engine only had dashed lines and grey zone boxes, so the two gaps and their overlap couldn't be told apart.
+- **Cost:** none; added before the stills.
+- **Rule:** use `fvg_bands` in the chart config (green/red, behind the candles) for any FVG-based chart, time each band on its "gap" word with `anchors.fvg`, and keep the grey zone-2 box for the single zone the answer depends on (here the overlap).

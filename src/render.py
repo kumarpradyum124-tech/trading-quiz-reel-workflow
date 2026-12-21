@@ -53,6 +53,8 @@ DEFAULTS = {
     "zone2_caption": ["Climbed back", "to liquidity zone", "and held"],
     "zone2_side": "right",          # caption/arrow at the zone's lower "right" or lower "left"
     "lines": [],                    # [{"from": [i, p], "to": [i, p], "step": 1|2|3, "dash": false}]
+    "fvg_bands": [],                # coloured gap bands drawn behind the candles (step 1), wiped in left to right:
+                                    # [{"from": i0, "to": i1, "lo": p, "hi": p, "color": "green"|"red"}]
     "zone1_caption_at": None,       # [i, p] caption centre when zone1 is null (step 2 without a box)
     "clamp_ranges": [],             # extra [i0, i1, lo, hi] wick clamps
     "timer_backing": 0.0,           # 0..1 dark fill inside the countdown box (use if candles sit behind it)
@@ -134,6 +136,8 @@ SUP_BOX = (wx(_z1[0]), wy(_z1[2]), wx(_z1[1]), wy(_z1[3])) if _z1 else None   # 
 LINES = [dict(a=(wx(l['from'][0]), wy(l['from'][1])), b=(wx(l['to'][0]), wy(l['to'][1])),
               step=int(l.get('step', 1)), dash=bool(l.get('dash', False))) for l in CFG['lines']]
 LIQ_BOX = (wx(_z2[0]), wy(_z2[2]), wx(_z2[1]), wy(_z2[3]))
+FVG_BANDS = [dict(x0=wx(b['from']), x1=wx(b['to']), y0=wy(b['hi']), y1=wy(b['lo']), col=b.get('color', 'green'))
+             for b in (CFG.get('fvg_bands') or [])]
 
 _last = (wx(NQ - 1), wy(OHLC[NQ - 1][3]))
 _circ_mid = (sum(c[0] for c in CIRCLES) / len(CIRCLES), sum(c[1] for c in CIRCLES) / len(CIRCLES))
@@ -388,6 +392,7 @@ TL = dict(
     ann_out=(20.90, 21.15),
     circles=[11.75, 12.05, 12.35], circ_dur=0.4,
     lines={1: 11.70, 2: 14.55, 3: 17.60}, line_dur=0.6,
+    fvg=[11.75, 12.35], fvg_dur=0.5,                   # one start time per fvg_bands entry
     sup_box=(14.5, 14.85), brace=(14.65, 15.0), sup_cap=(14.75, 15.75),
     liq_box=(17.55, 17.85), liq_arrow=(17.65, 18.0), liq_cap=(17.8, 18.9),
     hs_win=(11.8, 14.25), hs_cap=(11.85, 12.9), hs_out=(14.0, 14.2),
@@ -425,7 +430,27 @@ def draw_candles(ctx, t):
         ctx.rectangle(x - 5.2, top, 10.4, bot - top)
         ctx.fill()
 
+def draw_fvg_bands(ctx, t, glow=False):
+    """Coloured FVG bands behind the candles; where two overlap the colours mix (BPR)."""
+    A = 1 - seg(t, *TL['ann_out'])
+    for k, b in enumerate(FVG_BANDS):
+        t0 = TL['fvg'][min(k, len(TL['fvg']) - 1)]
+        p = e_out(seg(t, t0, t0 + TL['fvg_dur']))
+        if p <= 0 or A <= 0:
+            continue
+        r, g, bl = (GREEN if b['col'] == 'green' else RED)
+        x1 = b['x0'] + (b['x1'] - b['x0']) * p
+        ctx.set_source_rgba(r, g, bl, (0.04 if glow else 0.24) * A)
+        ctx.rectangle(b['x0'], b['y0'], x1 - b['x0'], b['y1'] - b['y0'])
+        ctx.fill()
+        ctx.set_source_rgba(r, g, bl, (0.10 if glow else 0.75) * A)
+        ctx.set_line_width(1.6)
+        for y in (b['y0'], b['y1']):
+            ctx.move_to(b['x0'], y); ctx.line_to(x1, y)
+        ctx.stroke()
+
 def draw_world(ctx, t, glow=False):
+    draw_fvg_bands(ctx, t, glow)
     draw_candles(ctx, t)
     A = 1 - seg(t, *TL['ann_out'])          # global annotation fade at the end
     ta = 0.55 if glow else 1.0              # text strength in glow pass

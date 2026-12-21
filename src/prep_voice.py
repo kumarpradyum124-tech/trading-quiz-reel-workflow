@@ -15,14 +15,14 @@ os.makedirs(OUT, exist_ok=True)
 
 PIECES = {
     # name: (source, start, end or None)
-    'hook': ('hook.mp4', 0.45, 4.85),
+    'hook': ('hook.mp4', float(os.environ.get('HOOK_SS', 0.45)), float(os.environ.get('HOOK_TO', 4.85))),
     'clip2': ('clip2.m4a', 0.0, None),
     'clip3': ('clip3.m4a', 0.0, None),
     'clip4': ('clip4.m4a', 0.0, None),
     'clip5': ('clip5.m4a', 0.0, None),
 }
 CLEAN = 'highpass=f=85,afftdn=nf=-28,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2'
-MAX_GAP = 0.40     # longest pause kept inside a clip (s)
+MAX_GAP = float(os.environ.get('MAX_GAP', 0.40))   # longest pause kept inside a clip (s); 0.30 for ElevenLabs clips (L35)
 TEMPO = 1.10       # explanation clips play 10% faster (pitch kept)
 
 def run(cmd):

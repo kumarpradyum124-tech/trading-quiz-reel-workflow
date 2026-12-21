@@ -1,5 +1,12 @@
 # 04: Asking for inputs and the recording brief
 
+## 0. Hook, B-roll and voice: no questions needed
+- **Voice:** generate clips 2-5 with the ElevenLabs clone "Pradum 1" straight away (voice_id from `creative_list_voices(search="Pradum 1")`, eleven_v4, one flow per reel, LESSONS L30/L35). Never ask which voice.
+- **Hook + B-roll:** run `python3 src/library.py pick --pattern "<pattern name>"` (set `LIB` if the library is elsewhere). The pattern decides which hook's promise pays off (docs/09, "How each hook is placed for retention"). It returns the best available take, the matching B-roll, where to start it, and the `project.json` hook timings. Copy the take and the B-roll (from `broll_start`) into `in/hook.mp4` as in LESSONS L39, set `HOOK_CUTS` to the take file's real duration (ffprobe), and paste the printed knobs (`V_AUR`, `V_Q`, `ZOOM_Q`, `BUILD_SPAN`, `T_QTEXT`, `hook_text`, `chart_lines`, `question_text`) into `project.json`. Check stills at 0.3, V_AUR+0.5, ZOOM_Q and the countdown.
+- **New clips from the creator:** transcribe with ElevenLabs Scribe (LESSONS L38), save the words as `[{"text", "start"}]`, then `library.py add-hook <file> H###_<look>_<line> <look> "<line>" --words words.json` or `add-broll <file> B###_<look>_<action> <look> "<description>"`. Use the next free ID.
+- **When the reel ships:** `library.py used <hook_id> <take> <broll_id> <reel-folder>`, so the next pick rotates.
+- Ask for a new hook recording only when every available hook was used in the last reel or none fits; then send the hook-library brief (`templates/hook-library.md`).
+
 ## 1. Ask once (LESSONS L5)
 Use `templates/inputs-questionnaire.md`: two AskUserQuestion cards of up to 4 questions each, sent back-to-back. Skip anything already settled in CLAUDE.md → "Preferences already given". For a repeat reel, that usually leaves only:
 - **pattern** and answer (or "you pick")
@@ -14,10 +21,10 @@ Attach the 5-panel chart preview (docs/02), then paste the script (docs/03) and 
 - **Framing:** head and shoulders, face slightly above centre. Keep your head roughly in place, because it gets cropped into a circle.
 - **Light:** face the light (a window or lamp) and avoid a bright window behind you. A plain background works best. A dark or solid t-shirt suits the black theme.
 - **Delivery:** look into the lens, with high energy and a half-second pause between lines.
-- **The hold:** after the last line, **stay quiet on camera for about 4 s**. That footage plays inside the bubble during the countdown.
+- **The hold:** after the last line, **stay quiet on camera for about 3 s**. That footage plays inside the bubble during the countdown.
 - **Takes:** record 2–3 and send the best.
 
-### Recording the voice clips (audio)
+### Recording the voice clips (audio): only if the creator asks to record instead of ElevenLabs
 - **Same mic for everything**, hook included, so the voice matches (LESSONS L9). Earphones with a mic work, or the phone held 20–30 cm from the mouth.
 - **Room:** quiet, with the fan and AC off. Soft furnishings help.
 - **Files:** **one file per clip** (clip2 … clip5), with about 1 s of silence at the start and end. Re-record any clip with a stumble.

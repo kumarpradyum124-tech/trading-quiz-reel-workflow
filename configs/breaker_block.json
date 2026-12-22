@@ -173,9 +173,9 @@
  ],
  "zone2_side": "right",
  "zone2_caption": [
-  "Breaker par",
-  "retest hua,",
-  "zone hold hua"
+  "Price wapas",
+  "aaya aur",
+  "hold hua"
  ],
  "timer_backing": 0.8,
  "header_y": [
@@ -197,5 +197,6 @@
    1.15
   ]
  },
- "zone2_fill": false
+ "zone2_fill": false,
+ "zone2_caption_size": 28
 }

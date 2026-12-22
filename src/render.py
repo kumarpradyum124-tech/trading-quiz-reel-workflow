@@ -51,6 +51,7 @@ DEFAULTS = {
     # step 3 — zone with an arrow + caption to its lower right
     "zone2": [47.4, 52.6, 82.4, 72.4],
     "zone2_caption": ["Climbed back", "to liquidity zone", "and held"],
+    "zone2_caption_size": 21,       # world units; raise it when the 'liq' view is zoomed out (screen px = size x scale)
     "zone2_fill": True,             # False = no grey box, only the arrow + caption (when a coloured band already marks the zone)
     "zone2_side": "right",          # caption/arrow at the zone's lower "right" or lower "left"
     "lines": [],                    # [{"from": [i, p], "to": [i, p], "step": 1|2|3, "dash": false}]
@@ -259,7 +260,7 @@ SELL = Txt('SELL', MONT, 27, res=2.4, weight=700)
 SUP_LINES = list(CFG['zone1_caption'])
 SUP_T = [Txt(s, INTER, 21, res=3) for s in SUP_LINES]
 LIQ_LINES = list(CFG['zone2_caption'])
-LIQ_T = [Txt(s, INTER, 21, res=3) for s in LIQ_LINES]
+LIQ_T = [Txt(s, INTER, CFG['zone2_caption_size'], res=3) for s in LIQ_LINES]
 # screen-space sprite
 HS_LINES = list(CFG['circle_caption'])
 HS_T = [Txt(s, INTER, 45, res=1.0) for s in HS_LINES]
@@ -366,7 +367,7 @@ else:
 _sg = 1 if CFG['zone2_side'] == 'right' else -1
 _bx, _by = (LIQ_BOX[2] if _sg > 0 else LIQ_BOX[0]), LIQ_BOX[3]   # zone-2 bottom corner on that side
 LIQ_ARROW = [(_bx + _sg * 41.8, _by + 73.7), (_bx + _sg * 32.8, _by + 25.7), (_bx - _sg * 11.2, _by + 7.7)]  # quad bezier S, C, E
-LIQ_TXT_X, LIQ_TXT_Y0, LIQ_LH = _bx + _sg * 39.8, _by + 93.7, 27.0
+LIQ_TXT_X, LIQ_TXT_Y0, LIQ_LH = _bx + _sg * 39.8, _by + 93.7, 27.0 * CFG['zone2_caption_size'] / 21
 LIQ_ANCHOR = 'l' if _sg > 0 else 'r'
 
 def _quiz_w(x, y):

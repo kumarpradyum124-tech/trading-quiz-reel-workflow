@@ -16,7 +16,7 @@ A bearish Order Block (the last green candle before the drop) fails: a big green
 **On-screen text**
 - Hook: "Account *khaali*!" → "Dhyan se dekho…" → "Tum kya *karoge?*"
 - Step 1: circle on the last green candle, red Order Block band to the right; caption "Girne se pehle ki / last green candle"
-- Step 3: circle on the big green candle; arrow and caption at the retest "Breaker par / retest hua, / zone hold hua"
+- Step 3: circle on the big green candle; arrow and caption at the retest "Price wapas / aaya aur / hold hua"
 - Pattern label: "BREAKER BLOCK"
 - Clip 4: the band turns from red to green on "ab support ban gaya"
 - Voiceover captions under the chart for clips 2-4

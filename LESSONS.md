@@ -349,3 +349,23 @@ Each entry has the same parts:
 - **What happened:** BPR is defined by a bullish and a bearish FVG overlapping. The engine only had dashed lines and grey zone boxes, so the two gaps and their overlap couldn't be told apart.
 - **Cost:** none; added before the stills.
 - **Rule:** use `fvg_bands` in the chart config (green/red, behind the candles) for any FVG-based chart, time each band on its "gap" word with `anchors.fvg`, and keep the grey zone-2 box for the single zone the answer depends on (here the overlap).
+
+## 2026-12-22 (Breaker block)
+
+### L47. ElevenLabs generations stuck at "pending" through the connector
+- **What happened:** four v4 clips stayed pending for two hours. A second run on v4 and one on v3 also hung, and later calls failed with "Query rejected by admin query settings". The website still worked, and the creator generated all four lines there as one MP3.
+- **Cost:** about two hours and several messages.
+- **Rule:**
+  - a clip normally takes seconds. After about 5 minutes pending, send the creator **all four lines as one block to paste** on elevenlabs.io (Pradum 1, v4, one file) straight away, instead of waiting and retrying
+  - check `account_get_usage` before and after: pending clips had not been charged
+  - split the single file at the longest pauses that match the script's sentences (`prep_voice.py` reads any format named clipN.m4a). It has no word timings, so anchor by the pauses and by position in the sentence
+
+### L48. The question text sat on the rising candles
+- **What happened:** with a steep rally into the last candle, "Tum kya karoge?" (centred, y 975) covered the candles on the left.
+- **Cost:** one round of stills; no render.
+- **Rule:** set `QUESTION_X` in project.json (680 here) to move the question into the empty side, keeping its right end inside x 1045.
+
+### L49. A zone that changes role should change colour
+- **What happened:** the engine could only draw a zone in one colour, but a breaker is about resistance becoming support.
+- **Cost:** none; added before the stills.
+- **Rule:** use `"flip": true` on the `fvg_bands` entry, time it on the word with `anchors.fvg_flip`, and set `zone2_fill: false` so the grey box doesn't cover the colour.

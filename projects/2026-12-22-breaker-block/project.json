@@ -42,13 +42,49 @@
   "RULE: Order Block fail",
   "= *ULTI SIDE* kaam karega"
  ],
- "anchors": {},
+ "anchors": {
+  "circles": [
+   1.75,
+   8.8
+  ],
+  "fvg": [
+   2.6
+  ],
+  "hs_cap": 0.9,
+  "line1": 99,
+  "liq_box": 5.9,
+  "pattern": 8.95,
+  "fvg_flip": 3.0,
+  "brk": -0.25,
+  "answer": 0.75,
+  "rule": 0.6,
+  "comment": 2.14,
+  "follow": 5.6
+ },
  "captions": {
   "y": 1290,
-  "size": 64,
+  "size": 60,
   "max_chars": 22,
   "until": "T_ANSWER",
-  "texts": {}
+  "texts": {
+   "clip2": [
+    "Dekho,",
+    "girne se pehle ki ye last *green candle* ~bearish Order Block~ hai.",
+    "Traders sochte hain ki price yahan wapas aayega to phir ~girega.~"
+   ],
+   "clip3": [
+    "Lekin is baar ek badi *green candle* iske *upar close* hui,",
+    "yaani Order Block ~fail~ ho gaya.",
+    "Phir price wapas isi zone par aaya aur *hold* kar gaya.",
+    "Isko kehte hain *Breaker Block.*"
+   ],
+   "clip4": [
+    "Matlab",
+    "jo zone pehle ~resistance~ tha, wo ab *support* ban gaya.",
+    "Rule yaad rakho:",
+    "Order Block ~fail~ ho jaye, to wo *ulti side* kaam karta hai."
+   ]
+  }
  },
  "END_TAIL": 0.8,
  "ZOOM_Q": 1.75,

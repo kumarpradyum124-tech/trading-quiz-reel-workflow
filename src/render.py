@@ -51,10 +51,13 @@ DEFAULTS = {
     # step 3 — zone with an arrow + caption to its lower right
     "zone2": [47.4, 52.6, 82.4, 72.4],
     "zone2_caption": ["Climbed back", "to liquidity zone", "and held"],
+    "zone2_caption_size": 21,       # world units; raise it when the 'liq' view is zoomed out (screen px = size x scale)
+    "zone2_fill": True,             # False = no grey box, only the arrow + caption (when a coloured band already marks the zone)
     "zone2_side": "right",          # caption/arrow at the zone's lower "right" or lower "left"
     "lines": [],                    # [{"from": [i, p], "to": [i, p], "step": 1|2|3, "dash": false}]
     "fvg_bands": [],                # coloured gap bands drawn behind the candles (step 1), wiped in left to right:
-                                    # [{"from": i0, "to": i1, "lo": p, "hi": p, "color": "green"|"red"}]
+                                    # [{"from": i0, "to": i1, "lo": p, "hi": p, "color": "green"|"red", "flip": false}]
+                                    # "flip": true = the band changes to the other colour at TL['fvg_flip'] (breaker block)
     "zone1_caption_at": None,       # [i, p] caption centre when zone1 is null (step 2 without a box)
     "clamp_ranges": [],             # extra [i0, i1, lo, hi] wick clamps
     "timer_backing": 0.0,           # 0..1 dark fill inside the countdown box (use if candles sit behind it)
@@ -136,7 +139,8 @@ SUP_BOX = (wx(_z1[0]), wy(_z1[2]), wx(_z1[1]), wy(_z1[3])) if _z1 else None   # 
 LINES = [dict(a=(wx(l['from'][0]), wy(l['from'][1])), b=(wx(l['to'][0]), wy(l['to'][1])),
               step=int(l.get('step', 1)), dash=bool(l.get('dash', False))) for l in CFG['lines']]
 LIQ_BOX = (wx(_z2[0]), wy(_z2[2]), wx(_z2[1]), wy(_z2[3]))
-FVG_BANDS = [dict(x0=wx(b['from']), x1=wx(b['to']), y0=wy(b['hi']), y1=wy(b['lo']), col=b.get('color', 'green'))
+FVG_BANDS = [dict(x0=wx(b['from']), x1=wx(b['to']), y0=wy(b['hi']), y1=wy(b['lo']), col=b.get('color', 'green'),
+                  flip=bool(b.get('flip', False)))
              for b in (CFG.get('fvg_bands') or [])]
 
 _last = (wx(NQ - 1), wy(OHLC[NQ - 1][3]))
@@ -256,7 +260,7 @@ SELL = Txt('SELL', MONT, 27, res=2.4, weight=700)
 SUP_LINES = list(CFG['zone1_caption'])
 SUP_T = [Txt(s, INTER, 21, res=3) for s in SUP_LINES]
 LIQ_LINES = list(CFG['zone2_caption'])
-LIQ_T = [Txt(s, INTER, 21, res=3) for s in LIQ_LINES]
+LIQ_T = [Txt(s, INTER, CFG['zone2_caption_size'], res=3) for s in LIQ_LINES]
 # screen-space sprite
 HS_LINES = list(CFG['circle_caption'])
 HS_T = [Txt(s, INTER, 45, res=1.0) for s in HS_LINES]
@@ -363,7 +367,7 @@ else:
 _sg = 1 if CFG['zone2_side'] == 'right' else -1
 _bx, _by = (LIQ_BOX[2] if _sg > 0 else LIQ_BOX[0]), LIQ_BOX[3]   # zone-2 bottom corner on that side
 LIQ_ARROW = [(_bx + _sg * 41.8, _by + 73.7), (_bx + _sg * 32.8, _by + 25.7), (_bx - _sg * 11.2, _by + 7.7)]  # quad bezier S, C, E
-LIQ_TXT_X, LIQ_TXT_Y0, LIQ_LH = _bx + _sg * 39.8, _by + 93.7, 27.0
+LIQ_TXT_X, LIQ_TXT_Y0, LIQ_LH = _bx + _sg * 39.8, _by + 93.7, 27.0 * CFG['zone2_caption_size'] / 21
 LIQ_ANCHOR = 'l' if _sg > 0 else 'r'
 
 def _quiz_w(x, y):
@@ -393,6 +397,7 @@ TL = dict(
     circles=[11.75, 12.05, 12.35], circ_dur=0.4,
     lines={1: 11.70, 2: 14.55, 3: 17.60}, line_dur=0.6,
     fvg=[11.75, 12.35], fvg_dur=0.5,                   # one start time per fvg_bands entry
+    fvg_flip=(1e9, 1e9 + 0.5),                         # bands with "flip" change colour over this window
     sup_box=(14.5, 14.85), brace=(14.65, 15.0), sup_cap=(14.75, 15.75),
     liq_box=(17.55, 17.85), liq_arrow=(17.65, 18.0), liq_cap=(17.8, 18.9),
     hs_win=(11.8, 14.25), hs_cap=(11.85, 12.9), hs_out=(14.0, 14.2),
@@ -438,7 +443,9 @@ def draw_fvg_bands(ctx, t, glow=False):
         p = e_out(seg(t, t0, t0 + TL['fvg_dur']))
         if p <= 0 or A <= 0:
             continue
-        r, g, bl = (GREEN if b['col'] == 'green' else RED)
+        c0, c1 = (GREEN, RED) if b['col'] == 'green' else (RED, GREEN)
+        f = e_io(seg(t, *TL['fvg_flip'])) if b['flip'] else 0.0
+        r, g, bl = (u + (w - u) * f for u, w in zip(c0, c1))
         x1 = b['x0'] + (b['x1'] - b['x0']) * p
         ctx.set_source_rgba(r, g, bl, (0.04 if glow else 0.24) * A)
         ctx.rectangle(b['x0'], b['y0'], x1 - b['x0'], b['y1'] - b['y0'])
@@ -571,7 +578,7 @@ def draw_world(ctx, t, glow=False):
 
     # --- liquidity zone box + arrow + caption
     pl = e_out(seg(t, *TL['liq_box']))
-    if pl > 0:
+    if pl > 0 and CFG['zone2_fill']:
         x0, y0, x1, y1 = LIQ_BOX
         cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         sw, sh = (x1 - x0) * (0.6 + 0.4 * pl), (y1 - y0) * (0.6 + 0.4 * pl)
@@ -587,7 +594,9 @@ def draw_world(ctx, t, glow=False):
             pts.append(((1 - u) ** 2 * S[0] + 2 * (1 - u) * u * C[0] + u * u * E[0],
                         (1 - u) ** 2 * S[1] + 2 * (1 - u) * u * C[1] + u * u * E[1]))
         tp = polyline_trim(pts, pa)
-        ctx.set_source_rgba(1, 1, 1, 0.95 * A)
+        # without the grey box the arrow leaves together with its caption
+        aa = 1.0 if CFG['zone2_fill'] else 1 - seg(t, *TL.get('liq_cap_out', (1e9, 1e9 + 1)))
+        ctx.set_source_rgba(1, 1, 1, 0.95 * A * aa)
         ctx.set_line_width(2.4)
         ctx.set_line_cap(cairo.LINE_CAP_ROUND)
         if len(tp) >= 2:

@@ -88,6 +88,8 @@ R.TL.update(
     hs_win=(V2 + 0.4, V3), hs_cap=(V2 + anc('hs_cap', 0.5), V2 + anc('hs_cap', 0.5) + 1.0), hs_out=(V3 - 0.4, V3 - 0.15),
     # coloured FVG bands (chart "fvg_bands"), one start per band inside clip 2; default: with the circles
     fvg=[V2 + c for c in anc('fvg', [_c0 + 0.25, _c0 + 0.85])],
+    # bands with "flip" change colour in clip 4 ("... ab support ban gaya"); offset inside clip 4
+    fvg_flip=(V4 + anc('fvg_flip', 0.35), V4 + anc('fvg_flip', 0.35) + 0.5),
     # step 2 (clip 3): zone-1 box + brace (when the chart has one), step-2 lines, caption
     sup_box=(V3 + anc('sup_box', 0.35), V3 + anc('sup_box', 0.35) + 0.35),
     brace=(V3 + anc('sup_box', 0.35) + 0.15, V3 + anc('sup_box', 0.35) + 0.5),
@@ -145,7 +147,7 @@ T_DISC = T_ANSWER
 
 TIMELINE = dict(V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
                 T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW, T_WHY=T_WHY, T_RULE=T_RULE,
-                circles=R.TL['circles'], brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
+                circles=R.TL['circles'], fvg_flip=R.TL['fvg_flip'][0] if any(b['flip'] for b in R.FVG_BANDS) else BIG, brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
 
 # ---------------------------------------------------------------- sprites
 def _cairo(img):
@@ -444,7 +446,7 @@ def frame_at(f, hook=None):
             T.draw(ctx, W / 2, 474 + k * 53, 'c', reveal=rv[k], alpha=a)
     if V_Q < v < CD_END + 0.3:
         s, a = pop(v, PJ.get('T_QTEXT', V_Q + 0.17))
-        q_args = (SP_QUESTION, W / 2, PJ.get('QUESTION_Y', 1062), s, a * (1 - seg(v, CD_END, CD_END + 0.12)))
+        q_args = (SP_QUESTION, PJ.get('QUESTION_X', W / 2), PJ.get('QUESTION_Y', 1062), s, a * (1 - seg(v, CD_END, CD_END + 0.12)))
         if not POPOUT:
             put(ctx, *q_args)
     if v > T_PATTERN:

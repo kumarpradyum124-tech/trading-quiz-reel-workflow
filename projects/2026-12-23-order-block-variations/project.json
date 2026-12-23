@@ -1,0 +1,168 @@
+{
+ "STRUCTURE": "short",
+ "ANSWER_CLIP": "clip5",
+ "HOOK_T0": 0.0,
+ "V_AUR": 1.1,
+ "V_Q": 2.55,
+ "ZOOM_Q": 2.4,
+ "BUILD_SPAN": 1.1,
+ "T_HOOKTXT": 0.2,
+ "HOOK_CUTS": [
+  3.05
+ ],
+ "hook_text": "90% *galat* hain…",
+ "chart_lines": [
+  "Is chart pe…"
+ ],
+ "question_text": "Aur *tum?* BUY ya SELL?",
+ "QUESTION_Y": 985,
+ "T_QTEXT": 2.72,
+ "views": {
+  "clip2": [
+   20,
+   80,
+   540,
+   830,
+   1.35
+  ],
+  "clip3": [
+   29,
+   72,
+   540,
+   860,
+   1.35
+  ],
+  "clip4": [
+   38,
+   66,
+   540,
+   900,
+   1.35
+  ]
+ },
+ "END_VIEW": [
+  32,
+  60,
+  540,
+  810,
+  0.85
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.4,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "BUBBLE": [
+  540,
+  1320,
+  160
+ ],
+ "BUBBLE_CORNER": 1.0,
+ "STACK": {
+  "answer": 1150,
+  "why": 1262,
+  "comment": 1352,
+  "follow": 1418,
+  "disc": 1478
+ },
+ "comment_text": "Tumne kya socha tha? ",
+ "rule_text": [
+  "RULE: teeno *Order Block* ke",
+  "variations = ~RESISTANCE~"
+ ],
+ "pattern_labels": [
+  {
+   "text": "REJECTION BLOCK",
+   "at": [
+    "clip2",
+    5.73
+   ]
+  },
+  {
+   "text": "MITIGATION BLOCK",
+   "at": [
+    "clip3",
+    5.92
+   ]
+  },
+  {
+   "text": "PROPULSION BLOCK",
+   "at": [
+    "clip4",
+    4.75
+   ]
+  },
+  {
+   "text": "ORDER BLOCK VARIATIONS",
+   "at": [
+    "clip4",
+    8.9
+   ]
+  }
+ ],
+ "anchors": {
+  "circles": [
+   1.75,
+   [
+    "clip3",
+    4.86
+   ],
+   [
+    "clip4",
+    0.55
+   ],
+   [
+    "clip4",
+    6.6
+   ]
+  ],
+  "fvg": [
+   5.2,
+   [
+    "clip3",
+    5.6
+   ],
+   [
+    "clip4",
+    4.25
+   ]
+  ],
+  "line1": 99,
+  "line2": 2.7,
+  "hs_cap": 99,
+  "brk": -0.25,
+  "answer": 0.7,
+  "rule": 0.6,
+  "comment": 2.24,
+  "follow": 5.3
+ },
+ "captions": {
+  "y": 1290,
+  "size": 60,
+  "max_chars": 22,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Dekho,",
+    "yahan ek lambi *upper wick* bani,",
+    "yaani buyers ~reject~ ho gaye.",
+    "Is wick ka zone ~Rejection Block~ hai."
+   ],
+   "clip3": [
+    "Phir price purana high nahi tod paaya,",
+    "aur neeche ka ~low tod diya.~",
+    "Girne se pehle ki last *green candle* ~Mitigation Block~ hai."
+   ],
+   "clip4": [
+    "Phir ek *green candle* ne is block ko touch kiya aur price wapas gir gaya,",
+    "ye candle ~Propulsion Block~ hai.",
+    "Ab price isi par wapas aaya hai.",
+    "Rule yaad rakho:",
+    "teeno *Order Block* ke hi variations hain,",
+    "aur yahan teeno ~resistance~ hain."
+   ]
+  }
+ }
+}

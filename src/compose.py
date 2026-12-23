@@ -70,6 +70,9 @@ ZQ = PJ.get('ZOOM_Q', V_Q - 0.03)   # zoom to the question; the question text po
 A = PJ.get('anchors', {})            # offsets (s) inside each clip; None -> the default rule below
 def anc(key, default):
     return A[key] if A.get(key) is not None else default
+def at_(x):
+    """Anchor time: a number is an offset inside clip 2, ["clip3", 1.2] an offset inside that clip."""
+    return dict(clip2=V2, clip3=V3, clip4=V4, clip5=V5)[x[0]] + x[1] if isinstance(x, (list, tuple)) else V2 + x
 _c0 = s2[2][0] if len(s2) > 2 else s2[0][0]   # default circle anchor; guarded, it is evaluated even when overridden (L35)
 R.TL.update(
     build0=V_AUR + 0.2, build_span=PJ.get('BUILD_SPAN', 1.45), build_dur=0.22,
@@ -84,10 +87,10 @@ R.TL.update(
     ann_out=(BIG, BIG + 1),
     # step 1 (clip 2): resistance line, then the three rejections while you say "teen baar"
     lines={1: V2 + anc('line1', 0.35), 2: V3 + anc('line2', 0.55), 3: BIG}, line_dur=0.7,
-    circles=[V2 + c for c in anc('circles', [_c0 + 0.25, _c0 + 0.85, _c0 + 1.45])[:len(R.CIRCLES)]], circ_dur=0.4,
+    circles=[at_(c) for c in anc('circles', [_c0 + 0.25, _c0 + 0.85, _c0 + 1.45])[:len(R.CIRCLES)]], circ_dur=0.4,
     hs_win=(V2 + 0.4, V3), hs_cap=(V2 + anc('hs_cap', 0.5), V2 + anc('hs_cap', 0.5) + 1.0), hs_out=(V3 - 0.4, V3 - 0.15),
     # coloured FVG bands (chart "fvg_bands"), one start per band inside clip 2; default: with the circles
-    fvg=[V2 + c for c in anc('fvg', [_c0 + 0.25, _c0 + 0.85])],
+    fvg=[at_(c) for c in anc('fvg', [_c0 + 0.25, _c0 + 0.85])],
     # bands with "flip" change colour in clip 4 ("... ab support ban gaya"); offset inside clip 4
     fvg_flip=(V4 + anc('fvg_flip', 0.35), V4 + anc('fvg_flip', 0.35) + 0.5),
     # step 2 (clip 3): zone-1 box + brace (when the chart has one), step-2 lines, caption
@@ -143,11 +146,27 @@ if SHORT:
         T_RULE = T_ANSWER + anc('rule', 0.6)                                     # rule card under the answer
     T_COMMENT = V5 + anc('comment', s5[-2][0] if len(s5) > 2 else s5[-1][0] - 1.0)   # "Tumne kya socha tha? ..."
     T_FOLLOW = V5 + anc('follow', s5[-1][0])                                     # "... follow kar lo"
+# "views": one framing per explanation clip, for reels that teach several zones on one chart (order block
+# variations, 2026-12-23): {"clip2": [candle, price, screen x, screen y, scale], "clip3": [...], "clip4": [...]}.
+# The camera pans clip by clip, and the zone-2 box/arrow/caption is not used (name the zones with fvg_bands "label").
+if SHORT and PJ.get('views'):
+    for _k, _v in PJ['views'].items():
+        R.CAMS[_k] = R._cam_putting((R.wx(_v[0]), R.wy(_v[1])), (_v[2], _v[3]), _v[4])
+    R.TL.update(liq_box=(BIG, BIG + 1), liq_arrow=(BIG, BIG + 1), liq_cap=(BIG, BIG + 1))
+    if A.get('line2') is not None:                         # step-2 lines (off in the short structure) come back in clip 3
+        R.TL['lines'][2] = V3 + A['line2']
+    R.CAM_SEGS = R.CAM_SEGS[:2] + [(CD_END + 0.4, CD_END + 0.75, 'base', 'clip2'),
+                                   (V3 - 0.3, V3 + 0.25, 'clip2', 'clip3'), (V4 - 0.3, V4 + 0.25, 'clip3', 'clip4'),
+                                   (V5 - 0.45, V5 + 0.25, 'clip4', 'end')]
+# "pattern_labels": [{"text": ..., "at": ["clip2", 4.1]}, ...]: several name pills, each replacing the one before
+PLABELS = [(at_(x['at']), x['text']) for x in PJ.get('pattern_labels', [])]
+if PLABELS:
+    T_PATTERN = PLABELS[0][0]
 T_DISC = T_ANSWER
 
 TIMELINE = dict(V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
                 T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW, T_WHY=T_WHY, T_RULE=T_RULE,
-                circles=R.TL['circles'], fvg_flip=R.TL['fvg_flip'][0] if any(b['flip'] for b in R.FVG_BANDS) else BIG, brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
+                circles=R.TL['circles'], fvg=R.TL['fvg'][:len(R.FVG_BANDS)], pattern_labels=[t for t, _ in PLABELS], fvg_flip=R.TL['fvg_flip'][0] if any(b['flip'] for b in R.FVG_BANDS) else BIG, brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
 
 # ---------------------------------------------------------------- sprites
 def _cairo(img):
@@ -244,9 +263,12 @@ def _parts(chunk):
 # hook texts: project.json "hook_text" / "question_text" ('*green*', '~red~'), "chart_lines" (plain, typed in)
 SP_HOOK = sprite(_parts(PJ.get('hook_text', 'Tum ek *TRADER* ho…')), 76, 800, stroke=8)
 SP_QUESTION = sprite(_parts(PJ.get('question_text', 'Tum kya *karoge?*')), 70, 800, glow=((255, 255, 255), 14, 0.35))
-SP_PATTERN = sprite([(R.CFG.get('pattern_name', 'ASCENDING TRIANGLE'), WHITE)], 44, 800,
-                    pill=dict(fill=(0, 0, 0, 170), outline=(255, 255, 255, 235), width=4, padx=34, pady=22),
-                    glow=((255, 255, 255), 12, 0.35))
+def _pattern_pill(text):
+    return sprite([(text, WHITE)], 44, 800,
+                  pill=dict(fill=(0, 0, 0, 170), outline=(255, 255, 255, 235), width=4, padx=34, pady=22),
+                  glow=((255, 255, 255), 12, 0.35))
+SP_PATTERNS = [(t, _pattern_pill(s)) for t, s in
+               (PLABELS or [(T_PATTERN, R.CFG.get('pattern_name', 'ASCENDING TRIANGLE'))])]
 SP_ANSWER = sprite([('SAHI JAWAB: ' + R.CFG.get('answer', 'BUY'), (8, 20, 8))], 52, 800, check=True,
                    pill=dict(fill=GREEN8 + (255,), padx=44, pady=28), glow=(GREEN8, 22, 0.9))
 SP_COMMENT = sprite([(PJ.get('comment_text', 'Tumne kya choose kiya? '), WHITE), ('Comment karo!', GREEN8)], 35, 600)
@@ -450,8 +472,11 @@ def frame_at(f, hook=None):
         if not POPOUT:
             put(ctx, *q_args)
     if v > T_PATTERN:
-        s, a = pop(v, T_PATTERN)
-        put(ctx, SP_PATTERN, W / 2, 492, s, a)
+        t_, sp_ = [x for x in SP_PATTERNS if x[0] < v][-1]
+        s, a = pop(v, t_)
+        # with several name pills, a pill leaves when the next clip starts talking about the next zone
+        off = min([x for x in (V3, V4) if x > t_] + [BIG]) if len(SP_PATTERNS) > 1 else BIG
+        put(ctx, sp_, W / 2, 492, s, a * (1 - seg(v, off, off + 0.25)))
     if v > T_ANSWER:
         s, a = pop(v, T_ANSWER, 0.32)
         put(ctx, SP_ANSWER, W / 2, STACK['answer'], s, a)

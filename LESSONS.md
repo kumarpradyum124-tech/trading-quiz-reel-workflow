@@ -369,3 +369,15 @@ Each entry has the same parts:
 - **What happened:** the engine could only draw a zone in one colour, but a breaker is about resistance becoming support.
 - **Cost:** none; added before the stills.
 - **Rule:** use `"flip": true` on the `fvg_bands` entry, time it on the word with `anchors.fvg_flip`, and set `zone2_fill: false` so the grey box doesn't cover the colour.
+
+## 2026-12-23 (Order block variations)
+
+### L50. Three concepts in one reel needed one camera and one name per clip
+- **What happened:** the short structure has one step-1 view, one zone view and one pattern name. A reel on three blocks needed a view, a zone and a name in each of clips 2-4, or every zone would have appeared at once.
+- **Cost:** none; added before the stills.
+- **Rule:** when a request lists several related concepts, build **one chart where they form one after another** and give each its own clip. Use `views`, `pattern_labels` and `["clip3", 1.2]` anchors in project.json, and `label` on each `fvg_bands` entry (example: `projects/2026-12-23-order-block-variations/`). Keep to three concepts: this one ran 41.6 s, the top of the accepted range.
+
+### L51. A long question line leaves no empty side to move into
+- **What happened:** "Aur tum? BUY ya SELL?" is about 860 px wide at 70 px, so `QUESTION_X` (L48) couldn't move it off the candle lows, and lowering it brought it too close to the hair.
+- **Cost:** one round of stills; no render.
+- **Rule:** with hook H003, keep the quiz-view lows above y 950: no candle low in the last 25 or so question candles more than about 16 price units below the last close.

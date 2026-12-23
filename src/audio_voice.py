@@ -123,6 +123,11 @@ for d in range(3):                                                   # 3-2-1 cou
 place(sfx, blip(660, 990), TLN['CD_END'], 0.14)
 for k, tc in enumerate(TLN['circles']):
     place(sfx, blip(990, 1480, 0.18), tc, 0.08)
+if len(TLN.get('pattern_labels', [])) > 1:                           # several named zones on one chart
+    for tc in TLN['fvg']:
+        place(sfx, blip(520, 780), tc, 0.08)
+    for tc in TLN['pattern_labels'][1:]:
+        place(sfx, blip(700, 1050), tc, 0.10)
 place(sfx, blip(520, 780), TLN.get('liq_box', TLN['V4'] + 0.35), 0.08)   # zone-2 box
 place(sfx, blip(700, 1050), TLN['T_PATTERN'], 0.10)
 if TLN.get('fvg_flip', 1e9) < TLN['END']:                                # zone changes colour (breaker block)

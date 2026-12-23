@@ -56,7 +56,8 @@ DEFAULTS = {
     "zone2_side": "right",          # caption/arrow at the zone's lower "right" or lower "left"
     "lines": [],                    # [{"from": [i, p], "to": [i, p], "step": 1|2|3, "dash": false}]
     "fvg_bands": [],                # coloured gap bands drawn behind the candles (step 1), wiped in left to right:
-                                    # [{"from": i0, "to": i1, "lo": p, "hi": p, "color": "green"|"red", "flip": false}]
+                                    # [{"from": i0, "to": i1, "lo": p, "hi": p, "color": "green"|"red", "flip": false,
+                                    #   "label": "TEXT", "label_at": [i, p], "label_size": 24}]  label: optional name tag of the zone
                                     # "flip": true = the band changes to the other colour at TL['fvg_flip'] (breaker block)
     "zone1_caption_at": None,       # [i, p] caption centre when zone1 is null (step 2 without a box)
     "clamp_ranges": [],             # extra [i0, i1, lo, hi] wick clamps
@@ -140,7 +141,8 @@ LINES = [dict(a=(wx(l['from'][0]), wy(l['from'][1])), b=(wx(l['to'][0]), wy(l['t
               step=int(l.get('step', 1)), dash=bool(l.get('dash', False))) for l in CFG['lines']]
 LIQ_BOX = (wx(_z2[0]), wy(_z2[2]), wx(_z2[1]), wy(_z2[3]))
 FVG_BANDS = [dict(x0=wx(b['from']), x1=wx(b['to']), y0=wy(b['hi']), y1=wy(b['lo']), col=b.get('color', 'green'),
-                  flip=bool(b.get('flip', False)))
+                  flip=bool(b.get('flip', False)), label=b.get('label'), label_size=b.get('label_size', 24),
+                  label_at=(wx(b['label_at'][0]), wy(b['label_at'][1])) if b.get('label_at') else None)
              for b in (CFG.get('fvg_bands') or [])]
 
 _last = (wx(NQ - 1), wy(OHLC[NQ - 1][3]))
@@ -261,6 +263,10 @@ SUP_LINES = list(CFG['zone1_caption'])
 SUP_T = [Txt(s, INTER, 21, res=3) for s in SUP_LINES]
 LIQ_LINES = list(CFG['zone2_caption'])
 LIQ_T = [Txt(s, INTER, CFG['zone2_caption_size'], res=3) for s in LIQ_LINES]
+for _b in FVG_BANDS:                    # zone name tags; default place: just past the band's right end
+    if _b['label']:
+        _b['txt'] = Txt(_b['label'], MONT, _b['label_size'], res=3, weight=800)
+        _b['label_at'] = _b['label_at'] or (_b['x1'] + 8, (_b['y0'] + _b['y1']) / 2)
 # screen-space sprite
 HS_LINES = list(CFG['circle_caption'])
 HS_T = [Txt(s, INTER, 45, res=1.0) for s in HS_LINES]
@@ -456,9 +462,18 @@ def draw_fvg_bands(ctx, t, glow=False):
             ctx.move_to(b['x0'], y); ctx.line_to(x1, y)
         ctx.stroke()
 
+def draw_band_labels(ctx, t, glow=False):
+    A = 1 - seg(t, *TL['ann_out'])
+    for k, b in enumerate(FVG_BANDS):
+        if b['label']:
+            t0 = TL['fvg'][min(k, len(TL['fvg']) - 1)] + 0.25
+            b['txt'].draw(ctx, b['label_at'][0], b['label_at'][1], 'l', reveal=e_out(seg(t, t0, t0 + 0.4)),
+                          alpha=A * (0.45 if glow else 1.0))
+
 def draw_world(ctx, t, glow=False):
     draw_fvg_bands(ctx, t, glow)
     draw_candles(ctx, t)
+    draw_band_labels(ctx, t, glow)
     A = 1 - seg(t, *TL['ann_out'])          # global annotation fade at the end
     ta = 0.55 if glow else 1.0              # text strength in glow pass
 

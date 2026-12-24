@@ -1,0 +1,222 @@
+{
+ "STRUCTURE": "short",
+ "ANSWER_CLIP": "clip5",
+ "HOOK_T0": 0.0,
+ "V_AUR": 0.88,
+ "V_Q": 1.9,
+ "ZOOM_Q": 1.9,
+ "BUILD_SPAN": 1.02,
+ "T_HOOKTXT": 0.2,
+ "HOOK_CUTS": [
+  2.45
+ ],
+ "hook_text": "*Top 10%* trader?",
+ "chart_lines": [
+  "Tum top 10% mein ho?"
+ ],
+ "question_text": "*BUY* ya ~SELL?~",
+ "QUESTION_Y": 985,
+ "T_QTEXT": 2.2,
+ "views": {
+  "clip2": [
+   14,
+   30,
+   540,
+   930,
+   1.4
+  ],
+  "clip3": [
+   31,
+   63,
+   540,
+   850,
+   1.3
+  ],
+  "clip4": [
+   47.5,
+   64,
+   540,
+   890,
+   1.35
+  ]
+ },
+ "END_VIEW": [
+  43,
+  76,
+  540,
+  800,
+  1.0
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.4,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "BUBBLE": [
+  540,
+  1320,
+  160
+ ],
+ "BUBBLE_CORNER": 1.0,
+ "STACK": {
+  "answer": 1150,
+  "why": 1262,
+  "comment": 1352,
+  "follow": 1418,
+  "disc": 1478
+ },
+ "comment_text": "Tumne kya socha tha? ",
+ "rule_text": [
+  "RULE: gap fill + *POC*",
+  "= *SUPPORT* ban sakta hai"
+ ],
+ "pattern_labels": [
+  {
+   "text": "VOLUME IMBALANCE",
+   "at": [
+    "clip2",
+    5.65
+   ]
+  },
+  {
+   "text": "NDOG = New Day Opening Gap",
+   "at": [
+    "clip3",
+    3.16
+   ],
+   "off": [
+    "clip3",
+    4.5
+   ]
+  },
+  {
+   "text": "NWOG = New Week Opening Gap",
+   "at": [
+    "clip3",
+    7.9
+   ]
+  },
+  {
+   "text": "VOLUME PROFILE",
+   "at": [
+    "clip4",
+    0.3
+   ]
+  },
+  {
+   "text": "GAP FILL + POC",
+   "at": [
+    "clip4",
+    9.5
+   ]
+  }
+ ],
+ "anchors": {
+  "circles": [
+   1.5,
+   [
+    "clip3",
+    2.15
+   ],
+   [
+    "clip3",
+    6.8
+   ],
+   [
+    "clip4",
+    8.5
+   ]
+  ],
+  "fvg": [
+   2.55,
+   [
+    "clip3",
+    2.65
+   ],
+   [
+    "clip3",
+    7.25
+   ]
+  ],
+  "sessions": [
+   [
+    "clip3",
+    0.5
+   ],
+   [
+    "clip3",
+    5.1
+   ]
+  ],
+  "fvg_out": {
+   "0": [
+    "clip3",
+    -0.3
+   ],
+   "1": [
+    "clip4",
+    -0.3
+   ]
+  },
+  "circ_out": {
+   "0": [
+    "clip3",
+    -0.3
+   ],
+   "1": [
+    "clip4",
+    -0.3
+   ]
+  },
+  "vp": [
+   "clip4",
+   0.35
+  ],
+  "vp_low": [
+   "clip4",
+   2.0
+  ],
+  "vp_poc": [
+   "clip4",
+   5.7
+  ],
+  "line1": 99,
+  "hs_cap": 99,
+  "brk": -0.25,
+  "answer": 0.68,
+  "rule": 0.6,
+  "comment": 2.2,
+  "follow": 5.3
+ },
+ "captions": {
+  "y": 1290,
+  "size": 52,
+  "max_chars": 22,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Dekho,",
+    "in do candles ki|*bodies* ke beech *gap* hai,",
+    "sirf wicks|overlap karti hain.",
+    "Isko *Volume Imbalance*|kehte hain."
+   ],
+   "clip3": [
+    "Ek din ke *close*|aur agle din ke|*open* ka gap",
+    "*New Day Opening Gap* hai.|",
+    "Aur Friday ke *close*|aur naye week ke|*open* ka gap",
+    "*New Week Opening Gap* hai.|"
+   ],
+   "clip4": [
+    "Ab *Volume Profile* dekho.|",
+    "Gap mein ~volume kam~ tha,|",
+    "isliye price ne|use jaldi fill kiya.",
+    "Neeche *POC* par|*sabse zyada* volume hai,",
+    "aur price wahin *hold* hua.|",
+    "Rule yaad rakho:",
+    "gap fill hone ke baad|*POC support*|ban sakta hai."
+   ]
+  }
+ }
+}

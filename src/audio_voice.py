@@ -132,6 +132,9 @@ place(sfx, blip(520, 780), TLN.get('liq_box', TLN['V4'] + 0.35), 0.08)   # zone-
 place(sfx, blip(700, 1050), TLN['T_PATTERN'], 0.10)
 if TLN.get('fvg_flip', 1e9) < TLN['END']:                                # zone changes colour (breaker block)
     place(sfx, blip(440, 1100, 0.3), TLN['fvg_flip'], 0.10)
+if TLN.get('vp', 1e9) < TLN['END']:                                      # volume profile: bars grow, then the POC
+    place(sfx, whoosh(0.7, lo=400, hi=3000), TLN['vp'] - 0.05, 0.08)
+    place(sfx, blip(620, 930, 0.25), TLN['vp_poc'], 0.10)
 place(sfx, impact(1.4), TLN['brk0'], 0.18)
 for i in range(10):
     place(sfx, blip(700 + 70 * i, 1000 + 90 * i, 0.12), TLN['brk0'] + i * 0.09, 0.035)

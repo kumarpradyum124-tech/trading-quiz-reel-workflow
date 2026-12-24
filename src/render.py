@@ -59,6 +59,12 @@ DEFAULTS = {
                                     # [{"from": i0, "to": i1, "lo": p, "hi": p, "color": "green"|"red", "flip": false,
                                     #   "label": "TEXT", "label_at": [i, p], "label_size": 24}]  label: optional name tag of the zone
                                     # "flip": true = the band changes to the other colour at TL['fvg_flip'] (breaker block)
+    "sessions": [],                 # day / week breaks (NDOG, NWOG): [{"at": 17.5, "lo": p, "hi": p, "left": "DAY 1", "right": "DAY 2"}]
+                                    # a dotted vertical line from lo to hi with the two names on top; one start time each in TL['sessions']
+    "volume_profile": None,         # {"from": i0, "to": i1, "lo": p, "hi": p, "bin": 1.5, "right": i, "width": candles,
+                                    #   "poc_from": i, "low": {"label": "LOW VOLUME", "at": [i, p]}}
+                                    # volume by price of candles i0..i1, computed from the candles themselves (each candle = 1 unit,
+                                    # 70% over its body, 30% over its range), bars right-aligned at candle position `right`
     "zone1_caption_at": None,       # [i, p] caption centre when zone1 is null (step 2 without a box)
     "clamp_ranges": [],             # extra [i0, i1, lo, hi] wick clamps
     "timer_backing": 0.0,           # 0..1 dark fill inside the countdown box (use if candles sit behind it)
@@ -126,6 +132,23 @@ for _cr in ([CFG['clamp_range']] if CFG.get('clamp_range') else []) + list(CFG.g
 X0, DX = 12.0, float(CFG['candle_spacing'])
 def wx(i): return X0 + i * DX
 def wy(p): return 1512.0 - 8.09 * p
+
+# ---------------------------------------------------------------- volume profile + session breaks
+VP = CFG.get('volume_profile')
+VP_BINS, VP_POC = [], None              # [(price lo, price hi, share of the biggest bin)], POC price (bin centre)
+if VP:
+    _n = int(round((VP['hi'] - VP['lo']) / VP['bin']))
+    _vol = [0.0] * _n
+    for o, h, l, c in OHLC[int(VP['from']):int(VP['to']) + 1]:
+        for a, b, w in ((min(o, c), max(o, c), 0.7), (l, h, 0.3)):
+            b = max(b, a + 0.2)
+            for k in range(_n):
+                b0 = VP['lo'] + k * VP['bin']
+                _vol[k] += w * max(0.0, min(b, b0 + VP['bin']) - max(a, b0)) / (b - a)
+    _k = max(range(_n), key=lambda k: _vol[k])
+    VP_BINS = [(VP['lo'] + k * VP['bin'], VP['lo'] + (k + 1) * VP['bin'], v / _vol[_k]) for k, v in enumerate(_vol)]
+    VP_POC = VP['lo'] + (_k + 0.5) * VP['bin']
+VP_BLUE, VP_GOLD = (0.38, 0.66, 1.0), (1.0, 0.78, 0.16)
 
 # ---------------------------------------------------------------- camera
 def _cam_putting(world, screen, s):
@@ -267,6 +290,10 @@ for _b in FVG_BANDS:                    # zone name tags; default place: just pa
     if _b['label']:
         _b['txt'] = Txt(_b['label'], MONT, _b['label_size'], res=3, weight=800)
         _b['label_at'] = _b['label_at'] or (_b['x1'] + 8, (_b['y0'] + _b['y1']) / 2)
+SESS_T = [(Txt(x['left'], MONT, 20, res=3, weight=700), Txt(x['right'], MONT, 20, res=3, weight=700)) for x in CFG['sessions']]
+if VP:
+    VP_POC_T = Txt('POC', MONT, 26, res=3, weight=800, color=tuple(int(255 * u) for u in VP_GOLD))
+    VP_LOW_T = Txt(VP['low']['label'], MONT, 20, res=3, weight=800, color=tuple(int(255 * u) for u in VP_BLUE)) if VP.get('low') else None
 # screen-space sprite
 HS_LINES = list(CFG['circle_caption'])
 HS_T = [Txt(s, INTER, 45, res=1.0) for s in HS_LINES]
@@ -402,8 +429,10 @@ TL = dict(
     ann_out=(20.90, 21.15),
     circles=[11.75, 12.05, 12.35], circ_dur=0.4,
     lines={1: 11.70, 2: 14.55, 3: 17.60}, line_dur=0.6,
+    fvg_out={}, circ_out={},                           # {index: time}: that band / circle fades out there (a concept that is done)
     fvg=[11.75, 12.35], fvg_dur=0.5,                   # one start time per fvg_bands entry
     fvg_flip=(1e9, 1e9 + 0.5),                         # bands with "flip" change colour over this window
+    sessions=[1e9], vp=1e9, vp_low=1e9, vp_poc=1e9, vp_out=(1e9, 1e9 + 1),   # session breaks, volume profile (compose.py times them)
     sup_box=(14.5, 14.85), brace=(14.65, 15.0), sup_cap=(14.75, 15.75),
     liq_box=(17.55, 17.85), liq_arrow=(17.65, 18.0), liq_cap=(17.8, 18.9),
     hs_win=(11.8, 14.25), hs_cap=(11.85, 12.9), hs_out=(14.0, 14.2),
@@ -441,10 +470,14 @@ def draw_candles(ctx, t):
         ctx.rectangle(x - 5.2, top, 10.4, bot - top)
         ctx.fill()
 
+def _left(table, k, t):
+    """1 until item k's fade-out time in `table`, then 0 over 0.4 s."""
+    return 1 - seg(t, table[k], table[k] + 0.4) if k in table else 1.0
+
 def draw_fvg_bands(ctx, t, glow=False):
     """Coloured FVG bands behind the candles; where two overlap the colours mix (BPR)."""
-    A = 1 - seg(t, *TL['ann_out'])
     for k, b in enumerate(FVG_BANDS):
+        A = (1 - seg(t, *TL['ann_out'])) * _left(TL['fvg_out'], k, t)
         t0 = TL['fvg'][min(k, len(TL['fvg']) - 1)]
         p = e_out(seg(t, t0, t0 + TL['fvg_dur']))
         if p <= 0 or A <= 0:
@@ -463,15 +496,63 @@ def draw_fvg_bands(ctx, t, glow=False):
         ctx.stroke()
 
 def draw_band_labels(ctx, t, glow=False):
-    A = 1 - seg(t, *TL['ann_out'])
     for k, b in enumerate(FVG_BANDS):
+        A = (1 - seg(t, *TL['ann_out'])) * _left(TL['fvg_out'], k, t)
         if b['label']:
             t0 = TL['fvg'][min(k, len(TL['fvg']) - 1)] + 0.25
             b['txt'].draw(ctx, b['label_at'][0], b['label_at'][1], 'l', reveal=e_out(seg(t, t0, t0 + 0.4)),
                           alpha=A * (0.45 if glow else 1.0))
 
+def draw_sessions(ctx, t, glow=False):
+    A = 1 - seg(t, *TL['ann_out'])
+    for k, x in enumerate(CFG['sessions']):
+        t0 = TL['sessions'][min(k, len(TL['sessions']) - 1)]
+        p = e_out(seg(t, t0, t0 + 0.45))
+        if p <= 0 or A <= 0:
+            continue
+        X, y0, y1 = wx(x['at']), wy(x['hi']), wy(x['lo'])
+        ctx.save()
+        ctx.set_source_rgba(1, 1, 1, (0.2 if glow else 0.7) * A)
+        ctx.set_line_width(1.8)
+        ctx.set_dash([5, 6])
+        ctx.move_to(X, y0); ctx.line_to(X, y0 + (y1 - y0) * p)
+        ctx.stroke()
+        ctx.restore()
+        for T, sg, an in ((SESS_T[k][0], -1, 'r'), (SESS_T[k][1], 1, 'l')):
+            T.draw(ctx, X + sg * 10, y0 + 10, an, alpha=A * p * (0.3 if glow else 0.95))
+
+def draw_volume_profile(ctx, t, glow=False):
+    """Volume-by-price bars behind the candles, right-aligned; the POC bar turns gold and sends out its level line."""
+    A = (1 - seg(t, *TL['ann_out']))
+    if not VP or A <= 0 or t <= TL['vp']:
+        return
+    xr, wd = wx(VP['right']), VP['width'] * DX
+    bars = A * (1 - seg(t, *TL['vp_out']))           # the bars leave before the answer candles; the POC line stays
+    q = e_out(seg(t, TL['vp_poc'], TL['vp_poc'] + 0.4))
+    n = len(VP_BINS)
+    for k, (lo, hi, v) in enumerate(VP_BINS):
+        p = e_out(seg(t, TL['vp'] + 0.35 * k / n, TL['vp'] + 0.35 * k / n + 0.45))
+        is_poc = v >= 1.0
+        col = [u + (g - u) * (q if is_poc else 0) for u, g in zip(VP_BLUE, VP_GOLD)]
+        ctx.set_source_rgba(*col, (0.10 if glow else 0.55 + (0.4 * q if is_poc else 0)) * bars)
+        L = wd * v * p
+        ctx.rectangle(xr - L, wy(hi) + 0.8, L, wy(lo) - wy(hi) - 1.6)
+        ctx.fill()
+    if q > 0:
+        x0 = wx(VP['poc_from'])
+        ctx.set_source_rgba(*VP_GOLD, (0.25 if glow else 0.95) * A)
+        ctx.set_line_width(2.4)
+        ctx.move_to(xr, wy(VP_POC)); ctx.line_to(xr - (xr - x0) * q, wy(VP_POC))
+        ctx.stroke()
+        VP_POC_T.draw(ctx, xr + 7, wy(VP_POC), 'l', alpha=A * q * (0.4 if glow else 1.0))
+    if VP_LOW_T:
+        VP_LOW_T.draw(ctx, wx(VP['low']['at'][0]), wy(VP['low']['at'][1]), 'l', reveal=e_out(seg(t, TL['vp_low'], TL['vp_low'] + 0.4)),
+                      alpha=bars * (0.4 if glow else 1.0))
+
 def draw_world(ctx, t, glow=False):
     draw_fvg_bands(ctx, t, glow)
+    draw_sessions(ctx, t, glow)
+    draw_volume_profile(ctx, t, glow)
     draw_candles(ctx, t)
     draw_band_labels(ctx, t, glow)
     A = 1 - seg(t, *TL['ann_out'])          # global annotation fade at the end
@@ -529,7 +610,7 @@ def draw_world(ctx, t, glow=False):
         if p <= 0:
             continue
         ctx.save()
-        ctx.set_source_rgba(1, 1, 1, 0.95 * A)
+        ctx.set_source_rgba(1, 1, 1, 0.95 * A * _left(TL['circ_out'], k, t))
         ctx.set_line_width(2.4)
         circ = 2 * math.pi * CIRC_R
         ctx.set_dash([circ / 9 * 0.74, circ / 9 * 0.26])

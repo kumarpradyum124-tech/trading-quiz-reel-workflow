@@ -158,15 +158,27 @@ if SHORT and PJ.get('views'):
     R.CAM_SEGS = R.CAM_SEGS[:2] + [(CD_END + 0.4, CD_END + 0.75, 'base', 'clip2'),
                                    (V3 - 0.3, V3 + 0.25, 'clip2', 'clip3'), (V4 - 0.3, V4 + 0.25, 'clip3', 'clip4'),
                                    (V5 - 0.45, V5 + 0.25, 'clip4', 'end')]
-# "pattern_labels": [{"text": ..., "at": ["clip2", 4.1]}, ...]: several name pills, each replacing the one before
+# "pattern_labels": [{"text": ..., "at": ["clip2", 4.1]}, ...]: several name pills, each replacing the one before;
+# an optional "off": ["clip3", 4.4] takes a pill away earlier, when the voice moves on to the next concept inside the clip
 PLABELS = [(at_(x['at']), x['text']) for x in PJ.get('pattern_labels', [])]
 if PLABELS:
     T_PATTERN = PLABELS[0][0]
 T_DISC = T_ANSWER
+# "fvg_out" / "circ_out" in anchors: {"0": ["clip4", 0]} fades band / circle 0 there, so finished concepts leave the chart
+for _k in ('fvg_out', 'circ_out'):
+    R.TL[_k] = {int(i): at_(x) for i, x in anc(_k, {}).items()}
+# session breaks and the volume profile (chart "sessions" / "volume_profile", 2026-12-24): anchors "sessions" (one per
+# break), "vp" (bars grow), "vp_low" (low-volume tag), "vp_poc" (POC bar + level line); the bars fade as the answer plays
+if R.CFG['sessions']:
+    R.TL['sessions'] = [at_(x) for x in anc('sessions', [["clip3", 0.3]])]
+if R.VP:
+    for _k, _d in (('vp', 0.3), ('vp_low', 1.5), ('vp_poc', 3.0)):
+        R.TL[_k] = at_(anc(_k, ["clip4", _d]))
+    R.TL['vp_out'] = (R.TL['brk0'] - 0.35, R.TL['brk0'])
 
 TIMELINE = dict(V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
                 T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW, T_WHY=T_WHY, T_RULE=T_RULE,
-                circles=R.TL['circles'], fvg=R.TL['fvg'][:len(R.FVG_BANDS)], pattern_labels=[t for t, _ in PLABELS], fvg_flip=R.TL['fvg_flip'][0] if any(b['flip'] for b in R.FVG_BANDS) else BIG, brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
+                circles=R.TL['circles'], vp=R.TL['vp'], vp_poc=R.TL['vp_poc'], fvg=R.TL['fvg'][:len(R.FVG_BANDS)], pattern_labels=[t for t, _ in PLABELS], fvg_flip=R.TL['fvg_flip'][0] if any(b['flip'] for b in R.FVG_BANDS) else BIG, brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
 
 # ---------------------------------------------------------------- sprites
 def _cairo(img):
@@ -427,6 +439,8 @@ if _CP:
                 if all(plain_len(c.split()) <= _mc + 3 for c in chunks) or n > 8:
                     break
                 n += 1
+            if '|' in txt:                            # hand-placed breaks win: "Isko *Volume Imbalance*|kehte hain."
+                chunks = [c.strip() for c in txt.split('|') if c.strip()]
             # keep colour markers balanced inside each chunk
             fixed, open_ = [], ''
             for c in chunks:
@@ -476,6 +490,7 @@ def frame_at(f, hook=None):
         s, a = pop(v, t_)
         # with several name pills, a pill leaves when the next clip starts talking about the next zone
         off = min([x for x in (V3, V4) if x > t_] + [BIG]) if len(SP_PATTERNS) > 1 else BIG
+        off = min([off] + [at_(x['off']) for x in PJ.get('pattern_labels', []) if x.get('off') and abs(at_(x['at']) - t_) < 1e-6])
         put(ctx, sp_, W / 2, 492, s, a * (1 - seg(v, off, off + 0.25)))
     if v > T_ANSWER:
         s, a = pop(v, T_ANSWER, 0.32)

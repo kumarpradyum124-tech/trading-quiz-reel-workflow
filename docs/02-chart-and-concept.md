@@ -24,6 +24,8 @@ Rotate patterns, and alternate BUY and SELL answers, so the audience can't guess
   - `zone1`: a box with a brace. Use `null` when step 2 is a line instead; then set `zone1_caption_at`.
   - `zone2`: a box with an arrow and a caption
   - `fvg_bands`: coloured FVG bands behind the candles, `[{"from": i0, "to": i1, "lo": p, "hi": p, "color": "green"|"red"}]`, wiped in on `anchors.fvg` (offsets in clip 2). Use for FVG, IFVG and BPR charts (LESSONS L46; example `configs/bpr.json`). Add `"label": "NAME"` (and `"label_at": [i, p]`) to name a zone on the chart (LESSONS L50).
+  - `sessions`: dotted day / week breaks with a name on each side, for opening gaps (NDOG, NWOG)
+  - `volume_profile`: volume-by-price bars computed from the candles, with a low-volume tag and a gold POC line (LESSONS L54; example `configs/volume_imbalance_gaps.json`)
 - **Captions:** 22 characters or fewer per line. A caption to the right of a zone gets 14 or fewer per line, in 3 lines (LESSONS L17).
 - **Instagram layout:**
   - `"header_y": [262, 352]` and `"caption_y": 474` keep the header out of the top 220 px

@@ -381,3 +381,20 @@ Each entry has the same parts:
 - **What happened:** "Aur tum? BUY ya SELL?" is about 860 px wide at 70 px, so `QUESTION_X` (L48) couldn't move it off the candle lows, and lowering it brought it too close to the hair.
 - **Cost:** one round of stills; no render.
 - **Rule:** with hook H003, keep the quiz-view lows above y 950: no candle low in the last 25 or so question candles more than about 16 price units below the last close.
+
+## 2026-12-24 (Volume imbalance and opening gaps)
+
+### L52. A 60 px caption line of 24+ characters runs into the like/comment column
+- **What happened:** "aur agle din ke open ka gap" and "New Week Opening Gap hai." reached x 1000 at y 1290, inside the icon column. The automatic chunking also left one-word captions ("hai.", "hain.") again (L29).
+- **Cost:** two rounds of stills; no render.
+- **Rule:** use caption size 52 when a term can't be split, and keep each line at 820 px or less (x 130-950). Break the captions by hand with `|` in the text ("Isko *Volume Imbalance*|kehte hain.").
+
+### L53. Finished zones crowded the later views
+- **What happened:** with three named zones plus a volume profile, the first zones stayed on screen, sat behind the caption, and were covered by SAHI JAWAB in the end view.
+- **Cost:** one round of stills; no render.
+- **Rule:** fade a finished zone and its circle with `anchors.fvg_out` / `anchors.circ_out`, and use `off` on a name pill when the voice moves to the next concept inside the same clip.
+
+### L54. A volume profile must come from the candles
+- **What happened:** the profile's low-volume area and POC carry the answer, so hand-drawn bars could contradict the chart.
+- **Cost:** none; built that way from the start.
+- **Rule:** use `volume_profile` (computed from the candles), print `render.VP_POC` and `VP_BINS`, and shape the closes until the POC sits where price holds. Four concepts ran 44.4 s: for the next one, stay at three (L50).

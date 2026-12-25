@@ -9,7 +9,7 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
 - **Preferences already given (don't ask again):**
   - The hook is on camera. The face then shrinks into a framed bubble when the chart appears.
   - The countdown is **3 seconds**.
-  - **Full chart before the countdown** (2026-12-25): after the hook, the whole question chart holds for about 3 s with its **timeframe** and a **volume profile** (bars + POC), so viewers know everything before deciding. Then zoom, then the countdown. Every reel, whatever the pattern: `"timeframe"` in the chart config is required, the rest is automatic (`FULL_VIEW` 3.0; docs/05 §4b, LESSONS L55). Never show the answer candles in this view.
+  - **Full chart before the countdown** (2026-12-25): after the hook, the whole question chart holds for about 3 s with its **timeframe** and a **volume profile** (bars + POC), so viewers know everything before deciding. Then zoom, then the countdown. **Everything stays visible after the zoom too**: the timeframe, the whole volume profile and the POC are on screen until the countdown ends (LESSONS L56). Every reel, whatever the pattern: `"timeframe"` in the chart config is required, the rest is automatic (`FULL_VIEW` 3.0; docs/05 §4b, LESSONS L55). Never show the answer candles in this view.
   - The face frame is a **circle** (`BUBBLE_CORNER` 1.0 in `project.json`). (The square of 2026-12-14 was replaced on 2026-12-15.)
   - During the countdown the creator **breaks the frame with the head only**: hands stay inside the circle (`HEAD_ONLY=1 src/segment_person.py`, `POPOUT` in `project.json`).
   - **Bold voiceover captions** run under the chart during the explanation (`captions` in `project.json`), with key words in green or red.

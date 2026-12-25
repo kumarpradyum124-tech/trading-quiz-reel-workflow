@@ -116,7 +116,10 @@ R.CAM_SEGS = [(ZQ, ZQ + 0.5, 'base', 'quiz'), (CD_END, CD_END + 0.3, 'quiz', 'ba
               (V4 - 0.3, V4 + 0.25, 'sup', 'liq'), (V5 - 0.1, V5 + 0.6, 'liq', 'end')]
 
 if FULL:
-    R.TL.update(full_in=T_FULL + 0.05, full_poc=T_FULL + 0.75, full_out=(ZQ, ZQ + 0.3), full_poc_out=(CD_END, CD_END + 0.25))
+    R.TL.update(full_in=T_FULL + 0.05, full_poc=T_FULL + 0.75, full_zoom=(ZQ, ZQ + 0.5), full_out=(CD_END, CD_END + 0.2),
+                # the timer and BUY / SELL leave before the chart moves under them
+                timer_out=(CD_END, CD_END + 0.12), timer_txt_out=(CD_END, CD_END + 0.08), bs_out=(CD_END, CD_END + 0.12), arr_out=(CD_END, CD_END + 0.12))
+    R.use_quiz_all()
 T_PATTERN = V4 + anc('pattern', s4[2][0] if len(s4) > 2 else s4[-1][1] - 1.45)   # "Isko kehte hain <pattern>"
 T_ANSWER = V5 + anc('answer', s5[2][0] if len(s5) > 2 else s5[-1][0])            # "Sahi jawab tha BUY/SELL"
 T_COMMENT = V5 + anc('comment', s5[3][0] if len(s5) > 3 else T_ANSWER - V5 + 1.3)   # "Tumne kya choose kiya? ..."
@@ -190,7 +193,8 @@ if R.VP:
     R.TL['vp_out'] = (R.TL['brk0'] - 0.35, R.TL['brk0'])
 
 if FULL:
-    R.CAM_SEGS[0] = (ZQ, ZQ + 0.5, 'full', 'quiz')
+    R.CAM_SEGS[0] = (ZQ, ZQ + 0.5, 'full', 'quiz_all')
+    R.CAM_SEGS[1] = (CD_END + 0.1, CD_END + 0.4, 'quiz_all', 'base')
 
 TIMELINE = dict(T_FULL=T_FULL if FULL else BIG, full_poc=R.TL['full_poc'], hook_need=CD_END + 0.35, V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
                 T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW, T_WHY=T_WHY, T_RULE=T_RULE,
@@ -318,6 +322,9 @@ CHART_T = [R.Txt(s, INTER, 45, res=1.0) for s in CHART_LINES]
 
 # ---------------------------------------------------------------- face video
 BUB_C, BUB_R = tuple(PJ.get('BUBBLE', [540.0, 1290.0]))[:2], float(PJ.get('BUBBLE', [0, 0, 160.0])[2])
+Q_XY = PJ.get('QUESTION_X', W / 2), PJ.get('QUESTION_Y', 1062)
+if FULL:                             # smaller bubble and lower question: the chart gets the room down to y 985
+    BUB_C, BUB_R, Q_XY = (540.0, 1340.0), 138.0, (W / 2, PJ.get('FULL_QUESTION_Y', 1046))
 _w = FACE[:, 2]
 _k = 45
 def _smooth_shots(a, k):              # smooth each shot separately so the crop snaps at a jump cut
@@ -507,7 +514,7 @@ def frame_at(f, hook=None):
             T.draw(ctx, W / 2, 474 + k * 53, 'c', reveal=rv[k], alpha=a)
     if V_Q < v < CD_END + 0.3:
         s, a = pop(v, ZQ + 0.35 if FULL else PJ.get('T_QTEXT', V_Q + 0.17))
-        q_args = (SP_QUESTION, PJ.get('QUESTION_X', W / 2), PJ.get('QUESTION_Y', 1062), s, a * (1 - seg(v, CD_END, CD_END + 0.12)))
+        q_args = (SP_QUESTION, *Q_XY, s, a * (1 - seg(v, CD_END, CD_END + 0.12)))
         if not POPOUT:
             put(ctx, *q_args)
     if v > T_PATTERN:

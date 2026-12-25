@@ -13,6 +13,7 @@
 - [ ] The chart reveal lands on the reveal phrase.
 - [ ] The question pops while it's being said.
 - [ ] The full chart (timeframe, volume profile, POC, no answer candles) holds for about 3 s after the hook, before the countdown.
+- [ ] After the zoom, the timeframe, the whole volume profile and the POC are still visible until the countdown ends.
 - [ ] The countdown is 3 s and starts right after the full-chart view.
 - [ ] Each step's animation starts as its clip starts. The circles land on "teen baar". The pattern label lands on the pattern name.
 - [ ] The answer badge lands on "Sahi jawab", the why caption on "kyunki…", the rule card on "Rule…", the comment prompt on "Comment…", and the follow pill on "follow karo…".

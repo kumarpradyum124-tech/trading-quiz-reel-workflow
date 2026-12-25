@@ -91,11 +91,12 @@ Camera segments:
 |---|---|
 | `T_FULL` (hook finished and all question candles drawn) | `full_text` ("Pehle *poora chart* dekho"), the volume profile grows, any day/week breaks appear |
 | `T_FULL` + 0.75 | the POC bar turns gold and its level line is drawn |
-| `T_FULL` + `FULL_VIEW` (3.0 s) | zoom to the last candle, bars fade, the POC line stays through the countdown |
+| `T_FULL` + `FULL_VIEW` (3.0 s) | zoom to the last candles; the timeframe, the whole volume profile, the POC and any day/week breaks stay visible through the countdown |
 | 0.45 s later | the countdown starts |
 
 - The camera view `full` is fitted to the chart automatically (y 545-1110, inside the side margins).
-- `V_Q`, `ZOOM_Q` and `T_QTEXT` in `project.json` are ignored while the full view is on.
+- The zoom (`quiz_all`) stretches the **time axis only**; the price axis is fitted so the whole profile stays on screen (LESSONS L56). BUY / SELL sit between the last candle and the profile, and the countdown box goes to the emptiest spot on the left by itself.
+- `V_Q`, `ZOOM_Q`, `T_QTEXT`, `BUBBLE`, `QUESTION_X` and `QUESTION_Y` in `project.json` are ignored while the full view is on (the bubble is 138 px at y 1340, the question at y 1046; `FULL_QUESTION_Y` moves it).
 - **The hook file must be long enough:** `hook_need` in `timeline.json` is the length `in/hook.mp4` must reach (hook + about 6.9 s of B-roll). Use at least that for `track_face.py` and `segment_person.py` too.
 - `compose.py` stops if the chart has no `"timeframe"`.
 - To re-render a reel made before 2026-12-25 as it was, set `"FULL_VIEW": 0` in its `project.json`. Never copy that into a new reel.

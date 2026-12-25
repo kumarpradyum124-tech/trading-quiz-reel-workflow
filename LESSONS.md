@@ -409,3 +409,11 @@ Each entry has the same parts:
   - it uses about 6.9 s of B-roll instead of 3.4 s, so take the clip from `library.py pick` and compare the file with `hook_need`
   - the profile is computed from the question candles only: never include answer candles
   - the view adds about 3.5 s. Count it when planning the length: clips 2-4 at about 65 words (instead of 75, L44) keep a reel near 42 s
+
+### L56. The zoom hid the volume profile again
+- **What happened:** in the first preview of the new opening, the volume profile faded when the chart zoomed for the countdown and only the POC line stayed. The creator said: "No when you zoom there should be all visible : time frame volume profile".
+- **Cost:** a second preview.
+- **Rule:**
+  - what viewers need for the decision stays on screen until the countdown ends, not only before it
+  - zoom the time axis, not the price axis: a uniform 1.6x zoom pushes most of the profile off screen
+  - when a new element is added to one view, check it in every view up to the end of the countdown before showing a preview

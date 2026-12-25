@@ -458,7 +458,7 @@ def cam_xy(cam, x, y):
 
 QUIZ_ALL = False
 def use_quiz_all():
-    """Switch the countdown to the view that keeps the whole volume profile (compose.py, FULL_VIEW)."""
+    """Switch the countdown to the view that keeps the whole volume profile (compose.py, full-chart opening)."""
     global QUIZ_ALL, TIMER_C, BUY_P, SELL_P, BUY_AR, SELL_AR
     QUIZ_ALL = True
     ui = lambda x, y: ((x - W / 2) / 1.6 + W / 2, (y - H / 2) / 1.6 + H / 2)
@@ -469,14 +469,16 @@ def use_quiz_all():
     BUY_AR, SELL_AR = (ui(588, y - 10), ui(698, y - 92)), (ui(588, y + 10), ui(698, y + 92))
     # countdown box: the emptiest spot left of the last candle, top left when several are equal
     pts = [(*cam_xy(cam, wx(i), wy(c[1])), cam_xy(cam, 0, wy(c[2]))[1]) for i, c in enumerate(_q)]
+    full = [(*cam_xy(CAMS['full'], wx(i), wy(c[1])), cam_xy(CAMS['full'], 0, wy(c[2]))[1]) for i, c in enumerate(_q)]
     ypoc = cam_xy(cam, 0, wy(FP_POC))[1]
     def cost(x, yy):
-        hit = sum(max(0, min(b, yy + 80) - max(a, yy - 80)) for px, a, b in pts if abs(px - x) < 150)
+        hit = sum(w * max(0, min(b, yy + 80) - max(a, yy - 80)) for ps, w in ((pts, 1), (full, 0.25))   # zoomed / full view
+                  for px, a, b in ps if abs(px - x) < 150)
         for z in CFG['sessions']:                        # and clear of the day / week names
             sx, sy = cam_xy(cam, wx(z['at']), wy(z['hi']))
-            hit += 60 * (abs(sx - x) < 260 and abs(sy + 10 - yy) < 85)
+            hit += 200 * (abs(sx - x) < 260 and abs(sy + 10 - yy) < 85)
         return hit + 25 * (abs(yy - ypoc) < 75) + 0.01 * (x - 180) + 0.005 * (yy - 510)
-    TIMER_C = ui(*min(((x, yy) for x in range(180, 421, 20) for yy in range(510, 916, 15)), key=lambda q: cost(*q)))
+    TIMER_C = ui(*min(((x, yy) for x in range(180, 441, 20) for yy in range(510, 916, 15)), key=lambda q: cost(*q)))
 
 # ---------------------------------------------------------------- timeline
 # Every animation time lives here. The defaults are the 22.8 s template; a

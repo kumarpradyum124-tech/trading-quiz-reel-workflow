@@ -12,9 +12,9 @@
 - [ ] Every clip's segments were printed and their count checked (LESSONS L15).
 - [ ] The chart reveal lands on the reveal phrase.
 - [ ] The question pops while it's being said.
-- [ ] The full chart (timeframe, volume profile, POC, no answer candles) holds for about 3 s after the hook, before the countdown.
+- [ ] The full chart (timeframe, volume profile, POC, no answer candles) is complete before the countdown starts.
 - [ ] After the zoom, the timeframe, the whole volume profile and the POC are still visible until the countdown ends.
-- [ ] The countdown is 3 s and starts right after the full-chart view.
+- [ ] The countdown is 3 s and starts right after the hook's last word, with no wait.
 - [ ] Each step's animation starts as its clip starts. The circles land on "teen baar". The pattern label lands on the pattern name.
 - [ ] The answer badge lands on "Sahi jawab", the why caption on "kyunki…", the rule card on "Rule…", the comment prompt on "Comment…", and the follow pill on "follow karo…".
 - [ ] The reel is **25–30 s** long and the answer appears by about 21 s (docs/03).

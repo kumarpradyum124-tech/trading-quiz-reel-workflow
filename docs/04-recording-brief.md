@@ -21,7 +21,7 @@ Attach the 5-panel chart preview (docs/02), then paste the script (docs/03) and 
 - **Framing:** head and shoulders, face slightly above centre. Keep your head roughly in place, because it gets cropped into a circle.
 - **Light:** face the light (a window or lamp) and avoid a bright window behind you. A plain background works best. A dark or solid t-shirt suits the black theme.
 - **Delivery:** look into the lens, with high energy and a half-second pause between lines.
-- **The hold:** after the last line, **stay quiet on camera for about 8 s**. That footage plays inside the bubble during the full-chart view and the countdown.
+- **The hold:** after the last line, **stay quiet on camera for about 3 s**. That footage plays inside the bubble during the countdown.
 - **Takes:** record 2–3 and send the best.
 
 ### Recording the voice clips (audio): only if the creator asks to record instead of ElevenLabs

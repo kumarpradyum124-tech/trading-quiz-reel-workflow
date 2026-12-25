@@ -192,9 +192,6 @@ def add_broll(v, bid, look, desc):
     print(json.dumps(c['broll'][-1], indent=1))
 
 
-BROLL_NEED = 6.9     # s of B-roll after the hook: 3.0 full-chart view + 0.45 zoom + 3.0 countdown + the bubble's exit
-
-
 def pick(answer=None, pattern=None):
     c = _load()
     last = c['uses'][-1] if c['uses'] else {}
@@ -235,7 +232,7 @@ def pick(answer=None, pattern=None):
     def b_score(b):
         return ((3.0 if b['look'] == h['look'] else 0.0) + (1.0 if h.get('type') in b.get('suits', []) else 0.0)
                 - 0.8 * b_used.get(b['id'], 0) - (2.0 if b['id'] == last.get('broll') else 0.0))
-    br = sorted([b for b in c['broll'] if b['duration'] >= BROLL_NEED], key=b_score, reverse=True)
+    br = sorted(c['broll'], key=b_score, reverse=True)
     b = br[0] if br else None
     dur = t.get('dur', t['src'][1] - t['src'][0] + 0.1)        # the take file is src + 0.1 s
     knobs = dict(HOOK_T0=0.0, T_HOOKTXT=0.2, V_AUR=t.get('V_AUR', 0.85), V_Q=max(t.get('V_Q', dur - 1.0), t.get('V_AUR', 0.85) + 0.3),
@@ -254,7 +251,7 @@ def pick(answer=None, pattern=None):
     knobs['BUILD_SPAN'] = round(max(0.9, min(1.45, knobs['ZOOM_Q'] + 0.2 - (knobs['V_AUR'] + 0.2))), 2)
     res = dict(hook=h['id'], take=t['take'], file=os.path.join(LIB, t['file']), line=h['line'], look=h['look'],
                broll=b['id'] if b else None, broll_file=os.path.join(LIB, b['file']) if b else None,
-               broll_start=round(max(0.0, min(b.get('next_start', 0.0), b['duration'] - BROLL_NEED)), 2) if b else None, project_json=knobs)
+               broll_start=b.get('next_start', 0.0) if b else None, project_json=knobs)
     print(json.dumps(res, indent=1, ensure_ascii=False))
     return res
 
@@ -264,9 +261,9 @@ def used(hid, take, bid, reel):
     c['uses'].append(dict(hook=hid, take=int(take), broll=bid, reel=reel, date=reel[:10] if reel[:4].isdigit() else str(datetime.date.today())))
     for b in c['broll']:
         if b['id'] == bid:                                # next reel starts the B-roll later (fresh frames)
-            # alternate between the start and the end of the clip, the only two windows most clips have room for
-            late = round(max(0.0, b['duration'] - BROLL_NEED), 2)
-            b['next_start'] = 0.0 if b.get('next_start', 0.0) > 0 else late
+            if b['duration'] < 7.4:
+                continue                                  # too short for two different 3.4 s windows
+            b['next_start'] = 0.0 if b.get('next_start', 0.0) + 4.0 + 3.4 > b['duration'] else b.get('next_start', 0.0) + 4.0
     _save(c)
     print('logged', c['uses'][-1])
 

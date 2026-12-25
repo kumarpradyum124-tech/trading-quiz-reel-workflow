@@ -46,17 +46,20 @@ T_HOOKTXT = PJ.get('T_HOOKTXT', 0.38)                # "Tum ek TRADER ho..." pop
 HOOK_CUTS = [int(round((c - HOOK_T0) * FPS)) for c in PJ.get('HOOK_CUTS', [])]   # jump cuts in hook.mp4 (source s)
 POPOUT = PJ.get('POPOUT')           # "break the frame" during the countdown, needs person_masks.npy
 H_END = SEG['hook']['segments'][-1][1] + 0.05        # the hook's last word
-# full-chart view before the countdown (creator, 2026-12-25): the whole question chart with its timeframe and volume
-# profile holds for FULL_VIEW seconds, then the camera zooms to the last candle and the countdown starts.
-# FULL_VIEW 0 = the old layout, only for re-rendering a reel made before 2026-12-25.
-FULL = float(PJ.get('FULL_VIEW', 3.0))
+# full-chart opening (creator, 2026-12-25): the whole question chart, its timeframe and its volume profile build while
+# the hook is spoken, so they are all on screen when the countdown starts, right after the last word (no wait). The
+# camera zooms during the first second of the countdown.
+# "OLD_OPENING": true = the layout before 2026-12-25, only for re-rendering an older reel.
+FULL = not PJ.get('OLD_OPENING')
 BUILD0, BUILD_SPAN = V_AUR + 0.2, PJ.get('BUILD_SPAN', 1.45)
-T_FULL = max(H_END, BUILD0 + BUILD_SPAN + 0.22)      # hook finished and every question candle drawn
+CD0 = H_END                                          # countdown start
 if FULL:
     if not R.CFG.get('timeframe'):
-        sys.exit('set "timeframe" in the chart config, e.g. "15 MIN" (FULL_VIEW 0 in project.json only for reels before 2026-12-25)')
-    V_Q = T_FULL + FULL                              # the zoom, the question and the countdown wait for the full view
-CD0 = V_Q + 0.45 if FULL else H_END                  # countdown start
+        sys.exit('set "timeframe" in the chart config, e.g. "15 MIN" ("OLD_OPENING": true in project.json only for reels before 2026-12-25)')
+    BUILD_SPAN = max(0.5, min(BUILD_SPAN, H_END - 0.4 - BUILD0))   # finished before the last word, so the chart is seen whole
+    T_BUILT = BUILD0 + BUILD_SPAN + 0.22
+    CD0 = max(H_END, T_BUILT + 0.1)
+    V_Q = CD0 + 0.4                                  # zoom and question text, inside the countdown
 CD_END = CD0 + 3.0
 GAP = 0.15
 V2 = CD_END + PJ.get('LEAD_IN', 0.45)        # countdown end -> first explanation line
@@ -116,7 +119,8 @@ R.CAM_SEGS = [(ZQ, ZQ + 0.5, 'base', 'quiz'), (CD_END, CD_END + 0.3, 'quiz', 'ba
               (V4 - 0.3, V4 + 0.25, 'sup', 'liq'), (V5 - 0.1, V5 + 0.6, 'liq', 'end')]
 
 if FULL:
-    R.TL.update(full_in=T_FULL + 0.05, full_poc=T_FULL + 0.75, full_zoom=(ZQ, ZQ + 0.5), full_out=(CD_END, CD_END + 0.2),
+    R.TL.update(full_in=T_BUILT - 0.65, full_poc=T_BUILT - 0.3, ui_win=(CD0 - 0.3, CD_END + 0.5), timer_in=(CD0 - 0.2, CD0 + 0.05),
+                full_zoom=(ZQ, ZQ + 0.5), full_out=(CD_END, CD_END + 0.2),
                 # the timer and BUY / SELL leave before the chart moves under them
                 timer_out=(CD_END, CD_END + 0.12), timer_txt_out=(CD_END, CD_END + 0.08), bs_out=(CD_END, CD_END + 0.12), arr_out=(CD_END, CD_END + 0.12))
     R.use_quiz_all()
@@ -196,7 +200,7 @@ if FULL:
     R.CAM_SEGS[0] = (ZQ, ZQ + 0.5, 'full', 'quiz_all')
     R.CAM_SEGS[1] = (CD_END + 0.1, CD_END + 0.4, 'quiz_all', 'base')
 
-TIMELINE = dict(T_FULL=T_FULL if FULL else BIG, full_poc=R.TL['full_poc'], hook_need=CD_END + 0.35, V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
+TIMELINE = dict(full_in=R.TL['full_in'], full_poc=R.TL['full_poc'], hook_need=CD_END + 0.35, V_AUR=V_AUR, build0=R.TL['build0'], build_span=R.TL['build_span'], CD0=CD0, CD_END=CD_END, V2=V2, V3=V3, V4=V4, V5=V5, END=END, T_PATTERN=T_PATTERN,
                 T_ANSWER=T_ANSWER, T_COMMENT=T_COMMENT, T_FOLLOW=T_FOLLOW, T_WHY=T_WHY, T_RULE=T_RULE,
                 circles=R.TL['circles'], vp=R.TL['vp'], vp_poc=R.TL['vp_poc'], fvg=R.TL['fvg'][:len(R.FVG_BANDS)], pattern_labels=[t for t, _ in PLABELS], fvg_flip=R.TL['fvg_flip'][0] if any(b['flip'] for b in R.FVG_BANDS) else BIG, brk0=R.TL['brk0'], liq_box=R.TL['liq_box'][0], cams=R.CAM_SEGS)
 
@@ -314,7 +318,6 @@ SP_RULE = _card(PJ.get('rule_text', []))
 SP_FOLLOW = sprite([('FOLLOW  ', GREEN8), (HANDLE, WHITE)], 40, 700,
                    pill=dict(fill=(0, 0, 0, 160), outline=(255, 255, 255, 230), width=3, padx=36, pady=22))
 SP_DISC = sprite([('Educational purpose only. Not financial advice.', (150, 150, 150))], 27, 400, font=INTER)
-SP_FULL = sprite(_parts(PJ.get('full_text', 'Pehle *poora chart* dekho')), 46, 800, glow=((255, 255, 255), 12, 0.3))
 SP_TF = sprite([('TIMEFRAME: ', (205, 205, 205)), (str(R.CFG.get('timeframe') or ''), R.GREEN8)], 26, 700,
                pill=dict(fill=(0, 0, 0, 150), outline=(255, 255, 255, 150), width=2, padx=18, pady=9))
 CHART_LINES = PJ.get('chart_lines', ['Aur tumhare saamne', 'ye chart hai…'])
@@ -502,18 +505,15 @@ def frame_at(f, hook=None):
 
     if FULL and v >= V_AUR:                         # timeframe tag under the title, for the whole reel
         put(ctx, SP_TF, W / 2, 407, 1.0, seg(v, V_AUR + 0.2, V_AUR + 0.5))
-    if FULL and T_FULL < v < ZQ + 0.2:
-        s, a = pop(v, T_FULL + 0.05)
-        put(ctx, SP_FULL, W / 2, 482, s, a * (1 - seg(v, ZQ, ZQ + 0.15)))
     # chart-scene captions (screen space)
-    t_ln = T_FULL if FULL else V_Q                  # the chart lines leave when the full view / the question starts
+    t_ln = CD0 if FULL else V_Q                     # the chart lines leave when the countdown / the question starts
     if V_AUR + 0.15 < v < t_ln + 0.1:
         rv = R.typed(CHART_LINES, seg(v, V_AUR + 0.2, max(V_AUR + 0.5, min(V_AUR + 1.1, t_ln - 0.35))))   # fully typed before the zoom
         a = 1 - seg(v, t_ln - 0.15, t_ln)
         for k, T in enumerate(CHART_T):
             T.draw(ctx, W / 2, 474 + k * 53, 'c', reveal=rv[k], alpha=a)
     if V_Q < v < CD_END + 0.3:
-        s, a = pop(v, ZQ + 0.35 if FULL else PJ.get('T_QTEXT', V_Q + 0.17))
+        s, a = pop(v, ZQ + 0.3 if FULL else PJ.get('T_QTEXT', V_Q + 0.17))
         q_args = (SP_QUESTION, *Q_XY, s, a * (1 - seg(v, CD_END, CD_END + 0.12)))
         if not POPOUT:
             put(ctx, *q_args)

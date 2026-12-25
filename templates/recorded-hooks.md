@@ -36,7 +36,7 @@ These clips are kept so we can reuse them in future reels. The line is pattern-n
 The countdown then starts at about 2.4 s, which is within the hook-library target of "countdown by about 3 s".
 
 ## Getting more out of the B-roll
-- The countdown and the full-chart view use about 6.9 s of its 9.7 s (since 2026-12-25). For the next reel, start the B-roll at **2.8 s** (`-ss 2.8` when joining), so the circle doesn't show the exact same frames twice in a row.
+- The countdown uses only about 3.4 s of its 9.7 s. For the next reel, start the B-roll at **4.0 s** (`-ss 4` when joining), so the circle doesn't show the exact same frames twice in a row.
 - The calm smiling hold would also suit an **end-card bubble** beside "Comment karo! / FOLLOW". compose.py doesn't support that yet; it's a small addition if you want it.
 
 ## Rotation advice

@@ -405,10 +405,9 @@ Each entry has the same parts:
 - **What happened:** the complete chart was on screen for well under a second before the zoom, with no timeframe and no volume profile. The creator asked: "From the next reel add time frame volume profile and show full chart before the countdown starts so the viewers will know everything before making a decision".
 - **Cost:** none for finished reels; applies from the next reel.
 - **Rule:**
-  - the full-chart view (docs/05 §4b) is on by default; set `"timeframe"` in every new chart config
-  - it uses about 6.9 s of B-roll instead of 3.4 s, so take the clip from `library.py pick` and compare the file with `hook_need`
+  - the full-chart opening (docs/05 §4b) is on by default; set `"timeframe"` in every new chart config
   - the profile is computed from the question candles only: never include answer candles
-  - the view adds about 3.5 s. Count it when planning the length: clips 2-4 at about 65 words (instead of 75, L44) keep a reel near 42 s
+  - the timing is in L57: the first version held the chart for 3 s and was rejected
 
 ### L56. The zoom hid the volume profile again
 - **What happened:** in the first preview of the new opening, the volume profile faded when the chart zoomed for the countdown and only the POC line stayed. The creator said: "No when you zoom there should be all visible : time frame volume profile".
@@ -417,3 +416,8 @@ Each entry has the same parts:
   - what viewers need for the decision stays on screen until the countdown ends, not only before it
   - zoom the time axis, not the price axis: a uniform 1.6x zoom pushes most of the profile off screen
   - when a new element is added to one view, check it in every view up to the end of the countdown before showing a preview
+
+### L57. A 3 s hold before the countdown felt like waiting
+- **What happened:** to show the full chart, the second preview held it silently for 3 s after the hook. The creator said: "Dont wait before the count down".
+- **Cost:** a third preview.
+- **Rule:** new information goes on screen **while the hook is spoken**, never in an added pause. The countdown starts within about 0.1 s of the last word (`CD0`), and the camera zooms inside the countdown.

@@ -19,7 +19,7 @@ Rotate patterns, and alternate BUY and SELL answers, so the audience can't guess
 - **Candle count:** about 53 *question* candles (`quiz_candles`), then about 10 *answer* candles (the breakout).
 - **`closes`:** hand-written, so the pattern reads instantly. Make the key touches exact with `high_overrides` and `low_overrides`. Cap stray wicks with `clamp_ranges`, for example "nothing above resistance before the breakout".
 - **Annotations:**
-  - `circles`: `[candle, price]` centres, about 3.5 below the peak high
+  - `circles`: `[candle, price]` centres, about 3.5 below the peak high. Add a radius, or two radii for an ellipse, to mark one or two candles (LESSONS L58)
   - `lines`: `{from: [i, p], to: [i, p], step: 1|2|3, dash}`, for trendlines and levels
   - `zone1`: a box with a brace. Use `null` when step 2 is a line instead; then set `zone1_caption_at`.
   - `zone2`: a box with an arrow and a caption

@@ -421,3 +421,15 @@ Each entry has the same parts:
 - **What happened:** to show the full chart, the second preview held it silently for 3 s after the hook. The creator said: "Dont wait before the count down".
 - **Cost:** a third preview.
 - **Rule:** new information goes on screen **while the hook is spoken**, never in an added pause. The countdown starts within about 0.1 s of the last word (`CD0`), and the camera zooms inside the countdown.
+
+## 2026-12-25 (Engulfing candle at the POC)
+
+### L58. The default circle took in the neighbouring candles
+- **What happened:** the pattern is two adjacent candles, but a circle big enough for the tall green one also covered three earlier candles, so it was unclear which candle engulfs which.
+- **Cost:** one round of stills; no render.
+- **Rule:** for one or two candles, give the `circles` entry its own size: `[i, p, r]` for a small candle, `[i, p, rx, ry]` (ellipse) for a tall one, with a tight clip view (scale about 2.4). Mark the covered body with an `fvg_bands` band.
+
+### L59. A tight view pushed the volume profile through the header
+- **What happened:** at 2.4x the profile bars ran up behind TRADING QUIZ and out of the safe zone, and the POC label was cut at the right edge.
+- **Cost:** one round of stills; no render.
+- **Rule:** the bars now fade out above y 530 by themselves. For the label, place the view so that the profile's `right` candle lands at x 880 or less at 2.4x (x 930 or less near 1x).

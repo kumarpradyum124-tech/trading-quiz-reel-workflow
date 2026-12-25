@@ -1,0 +1,52 @@
+{
+ "STRUCTURE": "short",
+ "ANSWER_CLIP": "clip5",
+ "HOOK_T0": 0.0,
+ "V_AUR": 1.13,
+ "BUILD_SPAN": 0.97,
+ "T_HOOKTXT": 0.2,
+ "HOOK_CUTS": [2.667],
+ "hook_text": "*Game palat* candle",
+ "chart_lines": ["Kaunsi candle? Dekho…"],
+ "question_text": "*BUY* ya ~SELL?~",
+ "views": {
+  "clip2": [33.8, 58, 540, 850, 0.86],
+  "clip3": [52, 47.5, 355, 840, 2.4],
+  "clip4": [52, 47.5, 450, 850, 1.8]
+ },
+ "END_VIEW": [44, 64, 540, 815, 1.0],
+ "POPOUT": {"lead": 0.35, "face_up": 0.4, "cut": 0.9, "feather": 18, "masks": "popout_masks.npy"},
+ "BUBBLE_CORNER": 1.0,
+ "STACK": {"answer": 1150, "why": 1262, "comment": 1352, "follow": 1418, "disc": 1478},
+ "comment_text": "Tumne kya socha tha? ",
+ "rule_text": ["RULE: engulfing + *POC*", "= *STRONG* signal"],
+ "pattern_labels": [
+  {"text": "POC = Point of Control", "at": ["clip2", 4.1]},
+  {"text": "BULLISH ENGULFING", "at": ["clip3", 6.95]},
+  {"text": "ENGULFING + POC", "at": ["clip4", 7.25]}
+ ],
+ "anchors": {
+  "line1": 0.8,
+  "hs_cap": 99,
+  "vp": ["clip2", 2.3],
+  "vp_low": 99,
+  "vp_poc": ["clip2", 3.0],
+  "circles": [["clip3", 1.0], ["clip3", 3.1]],
+  "circ_out": {"0": ["clip3", 2.5]},
+  "fvg": [["clip3", 4.15]],
+  "fvg_out": {"0": ["clip4", 0.0]},
+  "brk": -0.25,
+  "answer": 0.77,
+  "rule": 0.6,
+  "comment": 2.28,
+  "follow": 4.9
+ },
+ "captions": {
+  "y": 1290, "size": 52, "max_chars": 22, "until": "T_ANSWER",
+  "texts": {
+   "clip2": ["Dekho,", "price upar se|~gir raha~ tha,", "aur seedha *POC* par|aa gaya.", "*POC* wo price hai|jahan *sabse zyada*|volume trade hua hai."],
+   "clip3": ["Yahan pehle ek|~chhoti red candle~ bani.", "Phir ek *badi*|*green candle* ne|uski poori body ko|*cover* kar liya.", "Isko kehte hain|*Bullish Engulfing*|Candle."],
+   "clip4": ["Isi ek candle ne|*game palat* diya,", "kyunki yahan *buyers* ne|~sellers~ se|*control* le liya.", "Rule yaad rakho:", "engulfing candle|*POC* jaise|*strong level* par bane,", "to signal|zyada *strong* hota hai."]
+  }
+ }
+}

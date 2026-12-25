@@ -42,6 +42,8 @@ DEFAULTS = {
     "clamp_range": [48, 52, 73.2, 81.6],                # candles i0..i1 kept within lo..hi
     "candle_spacing": 16.6,
     # step 1 — pattern circles: [candle index (may be fractional), price at circle centre]
+    # optional third value: radius (default 44), e.g. a small one for a single candle in a tight view; with a
+    # fourth value the two are the x and y radii of an ellipse, for a tall candle without its neighbours
     "circles": [[16, 86.5], [26.5, 92.5], [33.5, 85.5]],
     "circle_caption": ["Potential head and", "shoulders"],
     # step 2 — zone with a brace under it: [from candle, to candle, top price, bottom price]
@@ -159,6 +161,7 @@ _qlo, _qhi = min(c[2] for c in _q), max(c[1] for c in _q)
 FP = dict(CFG.get('quiz_profile') or VP or {'from': 0, 'to': NQ - 1, 'lo': _qlo, 'hi': _qhi, 'bin': (_qhi - _qlo) / 28})
 FP['to'] = min(FP['to'], NQ - 1)
 FP_BINS, FP_POC = profile_bins(FP)
+VP_HEAD_Y = 530                                          # screen y where the bars have faded out, under the name pill
 VP_BLUE, VP_GOLD = (0.38, 0.66, 1.0), (1.0, 0.78, 0.16)
 
 # ---------------------------------------------------------------- camera
@@ -167,8 +170,10 @@ def _cam_putting(world, screen, s):
     return (world[0] - (screen[0] - W / 2) / s, world[1] - (screen[1] - H / 2) / s, s)
 
 # annotation layout in world units (base view == screen at scale 1)
-CIRCLES = [(wx(i), wy(p)) for i, p in CFG['circles']]
 CIRC_R = 44.0
+CIRCLES = [(wx(c[0]), wy(c[1])) for c in CFG['circles']]
+CIRC_RS = [(float(c[2]) if len(c) > 2 else CIRC_R, float(c[-1]) if len(c) > 2 else CIRC_R)
+           for c in CFG['circles']]                         # optional radius, or two radii (ellipse), in world units
 _z1, _z2 = CFG['zone1'], CFG['zone2']
 SUP_BOX = (wx(_z1[0]), wy(_z1[2]), wx(_z1[1]), wy(_z1[3])) if _z1 else None   # x0, y0(top), x1, y1(bottom)
 LINES = [dict(a=(wx(l['from'][0]), wy(l['from'][1])), b=(wx(l['to'][0]), wy(l['to'][1])),
@@ -313,7 +318,7 @@ def typed(lines, p):
     tot = sum(n)
     out, acc = [], 0
     for k in n:
-        out.append(clamp((p * tot - acc) / k))
+        out.append(clamp((p * tot - acc) / max(1, k)))   # an empty caption line is allowed
         acc += k
     return out
 
@@ -603,11 +608,13 @@ def draw_volume_profile(ctx, t, glow=False):
     bars = A * (1 - seg(t, *TL['vp_out']))           # the bars leave before the answer candles; the POC line stays
     q = e_out(seg(t, TL['vp_poc'], TL['vp_poc'] + 0.4))
     n = len(VP_BINS)
+    cam = camera(t)
     for k, (lo, hi, v) in enumerate(VP_BINS):
+        head = seg(cam_xy(cam, 0, wy(hi))[1], VP_HEAD_Y, VP_HEAD_Y + 60)   # a tight view must not push bars into the header
         p = e_out(seg(t, TL['vp'] + 0.35 * k / n, TL['vp'] + 0.35 * k / n + 0.45))
         is_poc = v >= 1.0
         col = [u + (g - u) * (q if is_poc else 0) for u, g in zip(VP_BLUE, VP_GOLD)]
-        ctx.set_source_rgba(*col, (0.10 if glow else 0.55 + (0.4 * q if is_poc else 0)) * bars)
+        ctx.set_source_rgba(*col, (0.10 if glow else 0.55 + (0.4 * q if is_poc else 0)) * bars * head)
         L = wd * v * p
         ctx.rectangle(xr - L, wy(hi) + 0.8, L, wy(lo) - wy(hi) - 1.6)
         ctx.fill()
@@ -727,11 +734,16 @@ def draw_world(ctx, t, glow=False):
         ctx.save()
         ctx.set_source_rgba(1, 1, 1, 0.95 * A * _left(TL['circ_out'], k, t))
         ctx.set_line_width(2.4)
-        circ = 2 * math.pi * CIRC_R
+        rx, ry = CIRC_RS[k]
+        circ = math.pi * (3 * (rx + ry) - math.sqrt((3 * rx + ry) * (rx + 3 * ry)))   # perimeter
         ctx.set_dash([circ / 9 * 0.74, circ / 9 * 0.26])
         a0 = -math.pi * 0.75
         ctx.new_sub_path()
-        ctx.arc(cx, cy, CIRC_R, a0, a0 + 2 * math.pi * p)
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.scale(1, ry / rx)
+        ctx.arc(0, 0, rx, a0, a0 + 2 * math.pi * p)
+        ctx.restore()                                      # stroke with an even line width
         ctx.stroke()
         ctx.restore()
 

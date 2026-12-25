@@ -1,0 +1,58 @@
+{
+ "brand": "@tradewith_pradyum",
+ "title_white": "TRADING ",
+ "title_green": "QUIZ",
+ "timeframe": "15 MIN",
+ "closes": [40, 38, 41, 39, 42, 40, 38.5, 41, 39.5, 42.5, 40.5, 39, 41.5, 40, 43, 41, 39.5, 42, 40.5, 44, 47, 52, 50, 56, 61, 59, 65, 70, 68, 74, 79, 77, 80, 78, 74, 76, 71, 67, 69, 64, 60, 62, 57, 53, 55, 51, 48, 49.5, 46, 47, 44.5, 41, 53.5, 57, 55.5, 61, 66, 64.5, 71, 77, 75.5, 83, 90],
+ "quiz_candles": 53,
+ "first_open": 37.5,
+ "seed": 12,
+ "ohlc_overrides": {
+  "50": [47, 47.8, 43.6, 44.5],
+  "51": [44.3, 45.2, 40.0, 41.0],
+  "52": [40.6, 54.6, 38.8, 53.5]
+ },
+ "high_overrides": {},
+ "low_overrides": {},
+ "clamp_range": null,
+ "clamp_ranges": [
+  [0, 19, 35.6, 45.5]
+ ],
+ "fvg_bands": [
+  {
+   "from": 50.45,
+   "to": 53.0,
+   "lo": 41.0,
+   "hi": 44.3,
+   "color": "red"
+  }
+ ],
+ "volume_profile": {
+  "from": 0,
+  "to": 52,
+  "lo": 34.5,
+  "hi": 82.5,
+  "bin": 1.6,
+  "right": 65,
+  "width": 10.5,
+  "poc_from": 0
+ },
+ "circles": [
+  [51, 42.6, 24],
+  [51.75, 46.7, 27, 78]
+ ],
+ "circle_caption": ["", ""],
+ "lines": [{"from": [34.5, 84.5], "to": [48.5, 55.5], "step": 1, "dash": true}],
+ "zone1": null,
+ "zone1_caption_at": [30, 40],
+ "zone1_caption": ["", ""],
+ "zone2": [50, 53, 55, 39],
+ "zone2_side": "right",
+ "zone2_caption": ["", ""],
+ "zone2_fill": false,
+ "timer_backing": 0.8,
+ "header_y": [262, 352],
+ "caption_y": 474,
+ "pattern_name": "BULLISH ENGULFING",
+ "answer": "BUY"
+}

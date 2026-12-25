@@ -12,6 +12,8 @@ The reel runs **25–30 s**. It follows the short structure below, which the cre
 | ~15–21 s | **Answer + why** | audio `clip4` | Breakout → "SAHI JAWAB: BUY/SELL" → a short "why" caption | 5–6 s |
 | ~21–30 s | **Takeaway + CTA** | audio `clip5` | One rule card → "Comment karo!" → "FOLLOW @handle" → disclaimer | 6–8 s |
 
+**Updated 2026-12-25 (creator):** between the hook and the challenge there are now about 3 s of **full chart** (timeframe, volume profile, POC, "Pehle *poora chart* dekho"), with no voice. The countdown and everything after it land about 3.5 s later than in the table.
+
 Notes on the timing:
 - The reference puts the challenge at 3–5 s, but the countdown stays at **3 s** (a settled preference), so everything after it lands about 1 s later. That's fine as long as the answer appears by about 21 s and the reel ends by 30 s.
 - The file names stay `hook`, `clip2`…`clip5`, so the pipeline in `src/` keeps working. What changes is which clip holds the answer (see docs/05).

@@ -24,7 +24,7 @@ The score measures delivery only (voice emphasis, a short line, calm gestures, a
 | ID | What | Length | Used for |
 |---|---|---|---|
 | B001 | Brown t-shirt: silent hold, hands together, calm, slight smile | 9.7 s (2 windows) | Calm countdown after question, urgency, ego or loss hooks |
-| B002 | Brown t-shirt: hands together, calm (a second take) | 6.0 s (1 window) | Same as B001, so the two can alternate |
+| B002 | Brown t-shirt: hands together, calm (a second take) | 6.0 s | Too short since the full-chart view was added (6.9 s needed) |
 | B003 | **Red t-shirt**: pointing up at the chart with both index fingers, smiling | 11.5 s (2 windows) | Pairs with H012; "look at the chart" energy for "Ruko!"-style and role-play hooks. Tested on stills: the fingers stay in the circle and the head pops out cleanly |
 | B004 | Brown t-shirt: thinking pose, hand on chin | 13.3 s (3 windows) | Curiosity and pattern-interrupt hooks ("clue chhupa hai", "game palat candle", "instinct mat suno"): it looks like you're working out the answer during the countdown |
 
@@ -33,8 +33,8 @@ B-roll audio is never used (B003 and B004 have loud background sound). The count
 ## How each hook is placed for retention
 1. **Frame 1 is your face plus the hook text.** No intro, and the text pops at 0.2 s.
 2. **The chart appears on the hook's second phrase**, the moment the line points at it ("…*is chart*", "*ye chart* dhyan se dekho", "*tum* top 10%", "*trade* lene se pehle"…), never later than about 1.2 s. You shrink into the circle there, and the second phrase types in above the chart.
-3. **The question pops as the camera zooms onto the last candle**, at the end of the hook, so the countdown starts at about 2.2–3.1 s, in the window where most people decide to stay.
-4. **The B-roll plays in the countdown circle**, starting where the last reel stopped (B001 now starts at 4.0 s), so the footage looks fresh.
+3. **The full chart holds for about 3 s after the hook** (timeframe, volume profile, POC; since 2026-12-25), then the question pops as the camera zooms onto the last candle. The countdown starts at about 5.7–6.6 s.
+4. **The B-roll plays in the countdown circle**, for the full-chart view and the countdown, about 6.9 s in all. The picker alternates between the start and the end of each clip, and skips clips shorter than 6.9 s (B002 is 6.0 s, so it is out of rotation).
 5. **The hook's promise must pay off in the reel.** "Ek candle ne game palat diya" only goes on a chart where one candle decides it, "clue chhupa hai" on a chart with a hidden cue (an FVG or a sweep), and "instinct mat suno" on a trap where the obvious answer is wrong. A hook that promises something the chart doesn't deliver loses viewers before the answer.
 
 ## How the picker chooses (`library.py pick --pattern "<pattern>"`)

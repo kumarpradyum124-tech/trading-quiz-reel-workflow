@@ -26,6 +26,8 @@ Rotate patterns, and alternate BUY and SELL answers, so the audience can't guess
   - `fvg_bands`: coloured FVG bands behind the candles, `[{"from": i0, "to": i1, "lo": p, "hi": p, "color": "green"|"red"}]`, wiped in on `anchors.fvg` (offsets in clip 2). Use for FVG, IFVG and BPR charts (LESSONS L46; example `configs/bpr.json`). Add `"label": "NAME"` (and `"label_at": [i, p]`) to name a zone on the chart (LESSONS L50).
   - `sessions`: dotted day / week breaks with a name on each side, for opening gaps (NDOG, NWOG)
   - `volume_profile`: volume-by-price bars computed from the candles, with a low-volume tag and a gold POC line (LESSONS L54; example `configs/volume_imbalance_gaps.json`)
+- **`timeframe` (required since 2026-12-25):** `"15 MIN"`, `"1 HOUR"`… shown under the title for the whole reel. Keep it consistent with the chart: with `sessions`, the candles per day must be plausible for it.
+- **Full-chart volume profile (automatic):** computed from the question candles, or from the `volume_profile` range when the chart has one, so both show the same POC. Override with `quiz_profile` (`from`, `to`, `lo`, `hi`, `bin`). Check that the POC doesn't contradict the answer you teach, and shape the closes if it does.
 - **Captions:** 22 characters or fewer per line. A caption to the right of a zone gets 14 or fewer per line, in 3 lines (LESSONS L17).
 - **Instagram layout:**
   - `"header_y": [262, 352]` and `"caption_y": 474` keep the header out of the top 220 px

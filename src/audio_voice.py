@@ -117,6 +117,9 @@ place(sfx, riser(0.7), TLN['cams'][0][0] - 0.65, 0.07)
 for (t0, t1, a, b) in TLN['cams']:
     place(sfx, whoosh(0.5), t0 - 0.05, 0.08)
 place(sfx, impact(), TLN['cams'][0][1], 0.16)
+if TLN.get('T_FULL', 1e9) < TLN['END']:                              # full-chart view: profile bars grow, then the POC
+    place(sfx, whoosh(0.7, lo=400, hi=3000), TLN['T_FULL'], 0.08)
+    place(sfx, blip(620, 930, 0.25), TLN['full_poc'], 0.10)
 for d in range(3):                                                   # 3-2-1 countdown
     place(sfx, tick(1.0, 0.12), TLN['CD0'] + d, 0.22)
     place(sfx, tick(0.75, 0.1), TLN['CD0'] + d + 0.5, 0.10)

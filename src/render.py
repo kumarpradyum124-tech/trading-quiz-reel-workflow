@@ -65,6 +65,9 @@ DEFAULTS = {
                                     #   "poc_from": i, "low": {"label": "LOW VOLUME", "at": [i, p]}}
                                     # volume by price of candles i0..i1, computed from the candles themselves (each candle = 1 unit,
                                     # 70% over its body, 30% over its range), bars right-aligned at candle position `right`
+    "timeframe": None,              # "15 MIN", "1 HOUR", ... shown under the title in every reel (compose.py stops without it)
+    "quiz_profile": None,           # volume profile of the full-chart view before the countdown; None = automatic: the
+                                    # question candles only, or the "volume_profile" range when the chart has one (same POC)
     "zone1_caption_at": None,       # [i, p] caption centre when zone1 is null (step 2 without a box)
     "clamp_ranges": [],             # extra [i0, i1, lo, hi] wick clamps
     "timer_backing": 0.0,           # 0..1 dark fill inside the countdown box (use if candles sit behind it)
@@ -134,20 +137,28 @@ def wx(i): return X0 + i * DX
 def wy(p): return 1512.0 - 8.09 * p
 
 # ---------------------------------------------------------------- volume profile + session breaks
-VP = CFG.get('volume_profile')
-VP_BINS, VP_POC = [], None              # [(price lo, price hi, share of the biggest bin)], POC price (bin centre)
-if VP:
-    _n = int(round((VP['hi'] - VP['lo']) / VP['bin']))
-    _vol = [0.0] * _n
-    for o, h, l, c in OHLC[int(VP['from']):int(VP['to']) + 1]:
+def profile_bins(v):
+    """Volume by price of candles v['from']..v['to']: ([(price lo, price hi, share of the biggest bin)], POC price)."""
+    n = int(round((v['hi'] - v['lo']) / v['bin']))
+    vol = [0.0] * n
+    for o, h, l, c in OHLC[int(v['from']):int(v['to']) + 1]:
         for a, b, w in ((min(o, c), max(o, c), 0.7), (l, h, 0.3)):
             b = max(b, a + 0.2)
-            for k in range(_n):
-                b0 = VP['lo'] + k * VP['bin']
-                _vol[k] += w * max(0.0, min(b, b0 + VP['bin']) - max(a, b0)) / (b - a)
-    _k = max(range(_n), key=lambda k: _vol[k])
-    VP_BINS = [(VP['lo'] + k * VP['bin'], VP['lo'] + (k + 1) * VP['bin'], v / _vol[_k]) for k, v in enumerate(_vol)]
-    VP_POC = VP['lo'] + (_k + 0.5) * VP['bin']
+            for k in range(n):
+                b0 = v['lo'] + k * v['bin']
+                vol[k] += w * max(0.0, min(b, b0 + v['bin']) - max(a, b0)) / (b - a)
+    k = max(range(n), key=lambda j: vol[j])
+    return ([(v['lo'] + j * v['bin'], v['lo'] + (j + 1) * v['bin'], u / vol[k]) for j, u in enumerate(vol)],
+            v['lo'] + (k + 0.5) * v['bin'])
+
+VP = CFG.get('volume_profile')
+VP_BINS, VP_POC = profile_bins(VP) if VP else ([], None)
+# profile of the full-chart view: never includes answer candles, so it can't give the breakout away
+_q = OHLC[:NQ]
+_qlo, _qhi = min(c[2] for c in _q), max(c[1] for c in _q)
+FP = dict(CFG.get('quiz_profile') or VP or {'from': 0, 'to': NQ - 1, 'lo': _qlo, 'hi': _qhi, 'bin': (_qhi - _qlo) / 28})
+FP['to'] = min(FP['to'], NQ - 1)
+FP_BINS, FP_POC = profile_bins(FP)
 VP_BLUE, VP_GOLD = (0.38, 0.66, 1.0), (1.0, 0.78, 0.16)
 
 # ---------------------------------------------------------------- camera
@@ -187,12 +198,23 @@ CAMS = {
 _FOCUS = {'hs': _circ_mid, 'sup': _sup_mid, 'liq': _liq_mid}
 for _k, _v in (CFG.get('cams') or {}).items():
     CAMS[_k] = _cam_putting(_FOCUS[_k], (_v[0], _v[1]), _v[2])
+# full-chart view before the countdown: every question candle + the volume profile, fitted between the
+# header (y 545) and the face bubble (y 1110), inside the side margins
+FP_X0 = wx(NQ - 1) + 16                                  # bars grow from FP_X1 leftwards to FP_X0
+FP_X1 = FP_X0 + 8.5 * DX
+_near = [c for c in _q[-11:]]                            # candles under the "VOLUME PROFILE" title
+FP_TITLE_Y = min(wy(max([c[1] for c in _near] + [FP['hi']])), wy(FP['hi'])) - 26
+_fx0, _fx1 = wx(0) - 12, FP_X1 + 66
+_fy0 = min([FP_TITLE_Y - 14, wy(_qhi)] + [wy(x['hi']) - 4 for x in CFG['sessions']])
+_fy1 = wy(min(_qlo, FP['lo']))
+_fs = min(1.15, 990 / (_fx1 - _fx0), 565 / (_fy1 - _fy0))
+CAMS['full'] = _cam_putting(((_fx0 + _fx1) / 2, (_fy0 + _fy1) / 2), (540, 827), _fs)
 CAM_SEGS = [(4.50, 5.00, 'base', 'quiz'), (11.00, 11.35, 'quiz', 'base'),
             (11.45, 11.80, 'base', 'hs'), (14.10, 14.60, 'hs', 'sup'),
             (17.20, 17.70, 'sup', 'liq'), (19.55, 20.15, 'liq', 'base')]
 
 def camera(t):
-    cur = CAMS['base']
+    cur = CAMS[CAM_SEGS[0][2]]
     for t0, t1, a, b in CAM_SEGS:
         if t < t0:
             break
@@ -291,9 +313,10 @@ for _b in FVG_BANDS:                    # zone name tags; default place: just pa
         _b['txt'] = Txt(_b['label'], MONT, _b['label_size'], res=3, weight=800)
         _b['label_at'] = _b['label_at'] or (_b['x1'] + 8, (_b['y0'] + _b['y1']) / 2)
 SESS_T = [(Txt(x['left'], MONT, 20, res=3, weight=700), Txt(x['right'], MONT, 20, res=3, weight=700)) for x in CFG['sessions']]
-if VP:
-    VP_POC_T = Txt('POC', MONT, 26, res=3, weight=800, color=tuple(int(255 * u) for u in VP_GOLD))
-    VP_LOW_T = Txt(VP['low']['label'], MONT, 20, res=3, weight=800, color=tuple(int(255 * u) for u in VP_BLUE)) if VP.get('low') else None
+VP_POC_T = Txt('POC', MONT, 26, res=3, weight=800, color=tuple(int(255 * u) for u in VP_GOLD))
+VP_LOW_T = Txt(VP['low']['label'], MONT, 20, res=3, weight=800, color=tuple(int(255 * u) for u in VP_BLUE)) if VP and VP.get('low') else None
+FP_TITLE_T = Txt('VOLUME PROFILE', MONT, 29, res=3, weight=800, color=tuple(int(255 * u) for u in VP_BLUE))
+FP_POC_T = Txt('POC', MONT, 19, res=3, weight=800, color=tuple(int(255 * u) for u in VP_GOLD))    # POC tag of the zoomed quiz view
 # screen-space sprite
 HS_LINES = list(CFG['circle_caption'])
 HS_T = [Txt(s, INTER, 45, res=1.0) for s in HS_LINES]
@@ -433,6 +456,7 @@ TL = dict(
     fvg=[11.75, 12.35], fvg_dur=0.5,                   # one start time per fvg_bands entry
     fvg_flip=(1e9, 1e9 + 0.5),                         # bands with "flip" change colour over this window
     sessions=[1e9], vp=1e9, vp_low=1e9, vp_poc=1e9, vp_out=(1e9, 1e9 + 1),   # session breaks, volume profile (compose.py times them)
+    full_in=1e9, full_poc=1e9, full_out=(1e9, 1e9 + 1), full_poc_out=(1e9, 1e9 + 1),   # full-chart view (compose.py times it)
     sup_box=(14.5, 14.85), brace=(14.65, 15.0), sup_cap=(14.75, 15.75),
     liq_box=(17.55, 17.85), liq_arrow=(17.65, 18.0), liq_cap=(17.8, 18.9),
     hs_win=(11.8, 14.25), hs_cap=(11.85, 12.9), hs_out=(14.0, 14.2),
@@ -508,6 +532,7 @@ def draw_sessions(ctx, t, glow=False):
     for k, x in enumerate(CFG['sessions']):
         t0 = TL['sessions'][min(k, len(TL['sessions']) - 1)]
         p = e_out(seg(t, t0, t0 + 0.45))
+        p = max(p, e_out(seg(t, TL['full_in'], TL['full_in'] + 0.45)) * (1 - seg(t, *TL['full_out'])))   # full-chart view
         if p <= 0 or A <= 0:
             continue
         X, y0, y1 = wx(x['at']), wy(x['hi']), wy(x['lo'])
@@ -549,7 +574,55 @@ def draw_volume_profile(ctx, t, glow=False):
         VP_LOW_T.draw(ctx, wx(VP['low']['at'][0]), wy(VP['low']['at'][1]), 'l', reveal=e_out(seg(t, TL['vp_low'], TL['vp_low'] + 0.4)),
                       alpha=bars * (0.4 if glow else 1.0))
 
+def _poc_tag_x():
+    """Leftmost place on the POC line in the quiz view where the POC tag covers no candle and no timer box."""
+    y, w = wy(FP_POC), FP_POC_T.ink
+    sy = (y - CAMS['quiz'][1]) * CAMS['quiz'][2] + H / 2
+    for sx in range(48, 600, 6):
+        x = _quiz_w(sx, 0)[0]
+        if 415 < sy < 577 and sx + w * CAMS['quiz'][2] > 90 and sx < 395:
+            continue
+        if all(wx(i) + 8 < x - 4 or wx(i) - 8 > x + w + 4 or wy(c[1]) > y + 12 or wy(c[2]) < y - 12 for i, c in enumerate(_q)):
+            return x
+    return _quiz_w(48, 0)[0]
+FP_TAG_X = _poc_tag_x()
+
+def draw_full_profile(ctx, t, glow=False):
+    """Volume profile of the full-chart view: bars on the right; the POC level stays through the countdown."""
+    if not TL['full_in'] < t < TL['full_poc_out'][1]:
+        return
+    bars = 1 - seg(t, *TL['full_out'])
+    A = 1 - seg(t, *TL['full_poc_out'])
+    q = e_out(seg(t, TL['full_poc'], TL['full_poc'] + 0.4))
+    n = len(FP_BINS)
+    for k, (lo, hi, v) in enumerate(FP_BINS):
+        t0 = TL['full_in'] + 0.3 * k / n
+        L = (FP_X1 - FP_X0) * v * e_out(seg(t, t0, t0 + 0.4))
+        g = q if v >= 1.0 else 0.0
+        ctx.set_source_rgba(*[u + (w - u) * g for u, w in zip(VP_BLUE, VP_GOLD)], (0.10 if glow else 0.6 + 0.35 * g) * bars)
+        ctx.rectangle(FP_X1 - L, wy(hi) + 0.8, L, wy(lo) - wy(hi) - 1.6)
+        ctx.fill()
+    FP_TITLE_T.draw(ctx, FP_X1 + 60, FP_TITLE_Y, 'r', reveal=e_out(seg(t, TL['full_in'] + 0.1, TL['full_in'] + 0.5)),
+                    alpha=bars * (0.4 if glow else 1.0))
+    if q > 0:
+        y = wy(FP_POC)
+        xe = FP_X1 + (wx(NQ - 1) + 14 - FP_X1) * seg(t, *TL['full_out'])   # in the quiz view it ends at the last candle
+        ctx.set_source_rgba(*VP_GOLD, (0.2 if glow else 0.85) * A)
+        ctx.set_line_width(2.0)
+        ctx.move_to(xe, y); ctx.line_to(xe - (xe - wx(FP['from'])) * q, y)
+        ctx.stroke()
+        VP_POC_T.draw(ctx, FP_X1 + 6, y, 'l', alpha=q * bars * (0.4 if glow else 1.0))
+        z = seg(t, TL['full_out'][1], TL['full_out'][1] + 0.25) * A
+        if z > 0:
+            x = FP_TAG_X
+            if not glow:
+                ctx.set_source_rgba(0, 0, 0, 0.75 * z)
+                ctx.rectangle(x - 4, y - 10, FP_POC_T.ink + 8, 20)
+                ctx.fill()
+            FP_POC_T.draw(ctx, x, y, 'l', alpha=z * (0.4 if glow else 1.0))
+
 def draw_world(ctx, t, glow=False):
+    draw_full_profile(ctx, t, glow)
     draw_fvg_bands(ctx, t, glow)
     draw_sessions(ctx, t, glow)
     draw_volume_profile(ctx, t, glow)

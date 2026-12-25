@@ -16,6 +16,8 @@ Text, faces, the countdown, the answer and the CTA must all sit inside. Chart ca
 |---|---|
 | Handle line | y 262 (`header_y[0]`) |
 | "TRADING QUIZ" | y 352 (`header_y[1]`) |
+| Timeframe tag | y 407, 26 px (above the countdown box) |
+| Full-chart view before the countdown | "Pehle poora chart dekho" y 482; chart and volume profile y 545-1110 |
 | Step-1 caption / chart-intro lines | y 474 and 527 |
 | Pattern label pill | y 492 |
 | Countdown box | centre (242, 496), 274×134 |

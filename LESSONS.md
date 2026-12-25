@@ -398,3 +398,14 @@ Each entry has the same parts:
 - **What happened:** the profile's low-volume area and POC carry the answer, so hand-drawn bars could contradict the chart.
 - **Cost:** none; built that way from the start.
 - **Rule:** use `volume_profile` (computed from the candles), print `render.VP_POC` and `VP_BINS`, and shape the closes until the POC sits where price holds. Four concepts ran 44.4 s: for the next one, stay at three (L50).
+
+## 2026-12-25 (full chart before the countdown)
+
+### L55. Viewers had to decide without seeing the whole chart
+- **What happened:** the complete chart was on screen for well under a second before the zoom, with no timeframe and no volume profile. The creator asked: "From the next reel add time frame volume profile and show full chart before the countdown starts so the viewers will know everything before making a decision".
+- **Cost:** none for finished reels; applies from the next reel.
+- **Rule:**
+  - the full-chart view (docs/05 §4b) is on by default; set `"timeframe"` in every new chart config
+  - it uses about 6.9 s of B-roll instead of 3.4 s, so take the clip from `library.py pick` and compare the file with `hook_need`
+  - the profile is computed from the question candles only: never include answer candles
+  - the view adds about 3.5 s. Count it when planning the length: clips 2-4 at about 65 words (instead of 75, L44) keep a reel near 42 s

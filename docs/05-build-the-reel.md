@@ -44,7 +44,7 @@ Run every command from `work/`. Set `export QUIZ_CONFIG=<repo>/configs/<chart>.j
 ```bash
 apt-get update -qq && apt-get install -y libegl1 libgles2 && pip install --break-system-packages mediapipe
 curl -sSLfo models/selfie_multiclass.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
-python3 <repo>/src/segment_person.py in/hook.mp4 <HOOK_T0> 9.0 models/selfie_multiclass.tflite   # -> person_masks.npy
+python3 <repo>/src/segment_person.py in/hook.mp4 <HOOK_T0> <hook_need> models/selfie_multiclass.tflite   # -> person_masks.npy
 ```
 During the countdown the face moves up in the bubble (`face_up`) and the person is drawn again on top of the ring above the bubble's centre line (soft `feather`), so the head and hands come out of the circle.
 
@@ -83,6 +83,22 @@ Camera segments:
 - liq → **end**: a custom closing view that frames the triangle and breakout, prices 45–120, between the header and the answer stack
 
 `timeline.json` feeds the soundtrack, so picture and sound always share the same cues.
+
+## 4b. Full-chart view before the countdown (every reel since 2026-12-25)
+`compose.py` adds it by itself between the hook and the countdown:
+
+| Moment | What happens |
+|---|---|
+| `T_FULL` (hook finished and all question candles drawn) | `full_text` ("Pehle *poora chart* dekho"), the volume profile grows, any day/week breaks appear |
+| `T_FULL` + 0.75 | the POC bar turns gold and its level line is drawn |
+| `T_FULL` + `FULL_VIEW` (3.0 s) | zoom to the last candle, bars fade, the POC line stays through the countdown |
+| 0.45 s later | the countdown starts |
+
+- The camera view `full` is fitted to the chart automatically (y 545-1110, inside the side margins).
+- `V_Q`, `ZOOM_Q` and `T_QTEXT` in `project.json` are ignored while the full view is on.
+- **The hook file must be long enough:** `hook_need` in `timeline.json` is the length `in/hook.mp4` must reach (hook + about 6.9 s of B-roll). Use at least that for `track_face.py` and `segment_person.py` too.
+- `compose.py` stops if the chart has no `"timeframe"`.
+- To re-render a reel made before 2026-12-25 as it was, set `"FULL_VIEW": 0` in its `project.json`. Never copy that into a new reel.
 
 ## 5. Look at stills, with the safe-zone overlay
 ```bash

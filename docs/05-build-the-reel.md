@@ -44,7 +44,7 @@ Run every command from `work/`. Set `export QUIZ_CONFIG=<repo>/configs/<chart>.j
 ```bash
 apt-get update -qq && apt-get install -y libegl1 libgles2 && pip install --break-system-packages mediapipe
 curl -sSLfo models/selfie_multiclass.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
-python3 <repo>/src/segment_person.py in/hook.mp4 <HOOK_T0> 9.0 models/selfie_multiclass.tflite   # -> person_masks.npy
+python3 <repo>/src/segment_person.py in/hook.mp4 <HOOK_T0> <hook_need> models/selfie_multiclass.tflite   # -> person_masks.npy
 ```
 During the countdown the face moves up in the bubble (`face_up`) and the person is drawn again on top of the ring above the bubble's centre line (soft `feather`), so the head and hands come out of the circle.
 
@@ -83,6 +83,23 @@ Camera segments:
 - liq → **end**: a custom closing view that frames the triangle and breakout, prices 45–120, between the header and the answer stack
 
 `timeline.json` feeds the soundtrack, so picture and sound always share the same cues.
+
+## 4b. Full-chart opening (every reel since 2026-12-25)
+`compose.py` does it by itself. Nothing waits: the countdown starts right after the hook's last word (`CD0`).
+
+| Moment | What happens |
+|---|---|
+| `V_AUR` | the face shrinks into the bubble, the timeframe tag appears, the candles start building |
+| before the last word | every question candle, the volume profile, the POC line and any day/week breaks are drawn (`BUILD_SPAN` is shortened by itself if the hook is short) |
+| `CD0` | the countdown starts on the full chart |
+| `CD0` + 0.4 | zoom to the last candles, then BUY / SELL and the question text; the timeframe, the whole profile and the POC stay visible until the countdown ends |
+
+- The camera view `full` is fitted to the chart automatically (y 545-1110, inside the side margins).
+- The zoom (`quiz_all`) stretches the **time axis only**; the price axis is fitted so the whole profile stays on screen (LESSONS L56). BUY / SELL sit between the last candle and the profile, and the countdown box goes to the emptiest spot on the left by itself.
+- `V_Q`, `ZOOM_Q`, `T_QTEXT`, `BUBBLE`, `QUESTION_X` and `QUESTION_Y` in `project.json` are ignored (the bubble is 138 px at y 1340, the question at y 1046; `FULL_QUESTION_Y` moves it).
+- `hook_need` in `timeline.json` is the length `in/hook.mp4` must reach (hook + about 3.4 s of B-roll).
+- `compose.py` stops if the chart has no `"timeframe"`.
+- To re-render a reel made before 2026-12-25 as it was, set `"OLD_OPENING": true` in its `project.json`. Never copy that into a new reel.
 
 ## 5. Look at stills, with the safe-zone overlay
 ```bash

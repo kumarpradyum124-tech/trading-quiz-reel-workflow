@@ -16,6 +16,9 @@ Text, faces, the countdown, the answer and the CTA must all sit inside. Chart ca
 |---|---|
 | Handle line | y 262 (`header_y[0]`) |
 | "TRADING QUIZ" | y 352 (`header_y[1]`) |
+| Timeframe tag | y 407, 26 px (above the countdown box) |
+| Full-chart view (hook and first 0.4 s of the countdown) | chart and volume profile y 545-1110 |
+| Zoomed countdown view | last candle x 560; BUY / SELL x 712; volume profile x 842-976, its title and POC tag end by x 1040; chart y 490-985; question y 1046; bubble (540, 1340), R 138 |
 | Step-1 caption / chart-intro lines | y 474 and 527 |
 | Pattern label pill | y 492 |
 | Countdown box | centre (242, 496), 274×134 |

@@ -65,6 +65,9 @@ DEFAULTS = {
                                     #   "poc_from": i, "low": {"label": "LOW VOLUME", "at": [i, p]}}
                                     # volume by price of candles i0..i1, computed from the candles themselves (each candle = 1 unit,
                                     # 70% over its body, 30% over its range), bars right-aligned at candle position `right`
+    "timeframe": None,              # "15 MIN", "1 HOUR", ... shown under the title in every reel (compose.py stops without it)
+    "quiz_profile": None,           # volume profile of the full-chart view before the countdown; None = automatic: the
+                                    # question candles only, or the "volume_profile" range when the chart has one (same POC)
     "zone1_caption_at": None,       # [i, p] caption centre when zone1 is null (step 2 without a box)
     "clamp_ranges": [],             # extra [i0, i1, lo, hi] wick clamps
     "timer_backing": 0.0,           # 0..1 dark fill inside the countdown box (use if candles sit behind it)
@@ -134,20 +137,28 @@ def wx(i): return X0 + i * DX
 def wy(p): return 1512.0 - 8.09 * p
 
 # ---------------------------------------------------------------- volume profile + session breaks
-VP = CFG.get('volume_profile')
-VP_BINS, VP_POC = [], None              # [(price lo, price hi, share of the biggest bin)], POC price (bin centre)
-if VP:
-    _n = int(round((VP['hi'] - VP['lo']) / VP['bin']))
-    _vol = [0.0] * _n
-    for o, h, l, c in OHLC[int(VP['from']):int(VP['to']) + 1]:
+def profile_bins(v):
+    """Volume by price of candles v['from']..v['to']: ([(price lo, price hi, share of the biggest bin)], POC price)."""
+    n = int(round((v['hi'] - v['lo']) / v['bin']))
+    vol = [0.0] * n
+    for o, h, l, c in OHLC[int(v['from']):int(v['to']) + 1]:
         for a, b, w in ((min(o, c), max(o, c), 0.7), (l, h, 0.3)):
             b = max(b, a + 0.2)
-            for k in range(_n):
-                b0 = VP['lo'] + k * VP['bin']
-                _vol[k] += w * max(0.0, min(b, b0 + VP['bin']) - max(a, b0)) / (b - a)
-    _k = max(range(_n), key=lambda k: _vol[k])
-    VP_BINS = [(VP['lo'] + k * VP['bin'], VP['lo'] + (k + 1) * VP['bin'], v / _vol[_k]) for k, v in enumerate(_vol)]
-    VP_POC = VP['lo'] + (_k + 0.5) * VP['bin']
+            for k in range(n):
+                b0 = v['lo'] + k * v['bin']
+                vol[k] += w * max(0.0, min(b, b0 + v['bin']) - max(a, b0)) / (b - a)
+    k = max(range(n), key=lambda j: vol[j])
+    return ([(v['lo'] + j * v['bin'], v['lo'] + (j + 1) * v['bin'], u / vol[k]) for j, u in enumerate(vol)],
+            v['lo'] + (k + 0.5) * v['bin'])
+
+VP = CFG.get('volume_profile')
+VP_BINS, VP_POC = profile_bins(VP) if VP else ([], None)
+# profile of the full-chart view: never includes answer candles, so it can't give the breakout away
+_q = OHLC[:NQ]
+_qlo, _qhi = min(c[2] for c in _q), max(c[1] for c in _q)
+FP = dict(CFG.get('quiz_profile') or VP or {'from': 0, 'to': NQ - 1, 'lo': _qlo, 'hi': _qhi, 'bin': (_qhi - _qlo) / 28})
+FP['to'] = min(FP['to'], NQ - 1)
+FP_BINS, FP_POC = profile_bins(FP)
 VP_BLUE, VP_GOLD = (0.38, 0.66, 1.0), (1.0, 0.78, 0.16)
 
 # ---------------------------------------------------------------- camera
@@ -187,27 +198,55 @@ CAMS = {
 _FOCUS = {'hs': _circ_mid, 'sup': _sup_mid, 'liq': _liq_mid}
 for _k, _v in (CFG.get('cams') or {}).items():
     CAMS[_k] = _cam_putting(_FOCUS[_k], (_v[0], _v[1]), _v[2])
+# full-chart view before the countdown: every question candle + the volume profile, fitted between the
+# header (y 545) and the face bubble (y 1110), inside the side margins
+FP_X0 = wx(NQ - 1) + 16                                  # bars grow from FP_X1 leftwards to FP_X0
+FP_X1 = FP_X0 + 8.5 * DX
+_near = [c for c in _q[-11:]]                            # candles under the "VOLUME PROFILE" title
+FP_TITLE_Y = min(wy(max([c[1] for c in _near] + [FP['hi']])), wy(FP['hi'])) - 26
+_fx0, _fx1 = wx(0) - 12, FP_X1 + 66
+_fy0 = min([FP_TITLE_Y - 14, wy(_qhi)] + [wy(x['hi']) - 4 for x in CFG['sessions']])
+_fy1 = wy(min(_qlo, FP['lo']))
+_fs = min(1.15, 990 / (_fx1 - _fx0), 565 / (_fy1 - _fy0))
+# zoomed countdown view that goes with it (creator, 2026-12-25: "when you zoom there should be all visible"): only the
+# time axis zooms (QV_PITCH), the price axis is fitted so the whole volume profile stays on screen
+QV_LAST_X, QV_Y0, QV_Y1, QV_PITCH = 560, 490, 985, 1.45
+QV_BARS = (842, 976)                                     # screen x of the profile bars (longest bar .. price side)
+_qv_n = int((QV_LAST_X - 35) / (DX * QV_PITCH)) + 1      # candles on screen
+_qv = _q[-_qv_n:]
+_qt = min([wy(max([c[1] for c in _qv] + [FP['hi']]))] + [wy(x['hi']) - 4 for x in CFG['sessions'] if x['at'] > NQ - _qv_n])
+_qb = wy(min([c[2] for c in _qv] + [FP['lo']]))
+_qs = min(1.25, (QV_Y1 - QV_Y0) / (_qb - _qt))
+CAMS['quiz_all'] = (wx(NQ - 1) - (QV_LAST_X - W / 2) / QV_PITCH, (_qt + _qb) / 2 - ((QV_Y0 + QV_Y1) / 2 - H / 2) / _qs,
+                    _qs, QV_PITCH / _qs)
+CAMS['ui'] = (540.0, 960.0, 1.6)                         # fixed frame of the timer and BUY / SELL in that view
+CAMS['full'] = _cam_putting(((_fx0 + _fx1) / 2, (_fy0 + _fy1) / 2), (540, 827), _fs)
 CAM_SEGS = [(4.50, 5.00, 'base', 'quiz'), (11.00, 11.35, 'quiz', 'base'),
             (11.45, 11.80, 'base', 'hs'), (14.10, 14.60, 'hs', 'sup'),
             (17.20, 17.70, 'sup', 'liq'), (19.55, 20.15, 'liq', 'base')]
 
+def _cam4(c):
+    return c if len(c) == 4 else (*c, 1.0)
+
 def camera(t):
-    cur = CAMS['base']
+    """(cx, cy, s, ax): ax stretches the time axis only, like zooming the time axis of a real chart."""
+    cur = CAMS[CAM_SEGS[0][2]]
     for t0, t1, a, b in CAM_SEGS:
         if t < t0:
             break
         if t < t1:
             p = e_io(seg(t, t0, t1))
-            A, B = CAMS[a], CAMS[b]
+            A, B = _cam4(CAMS[a]), _cam4(CAMS[b])
             s = math.exp(math.log(A[2]) * (1 - p) + math.log(B[2]) * p)
-            return (A[0] + (B[0] - A[0]) * p, A[1] + (B[1] - A[1]) * p, s)
+            ax = math.exp(math.log(A[3]) * (1 - p) + math.log(B[3]) * p)
+            return (A[0] + (B[0] - A[0]) * p, A[1] + (B[1] - A[1]) * p, s, ax)
         cur = CAMS[b]
-    return cur
+    return _cam4(cur)
 
 def apply_cam(ctx, cam):
-    cx, cy, s = cam
+    cx, cy, s, ax = _cam4(cam)
     ctx.translate(W / 2, H / 2)
-    ctx.scale(s, s)
+    ctx.scale(s * ax, s)
     ctx.translate(-cx, -cy)
 
 # ---------------------------------------------------------------- text sprites
@@ -291,9 +330,9 @@ for _b in FVG_BANDS:                    # zone name tags; default place: just pa
         _b['txt'] = Txt(_b['label'], MONT, _b['label_size'], res=3, weight=800)
         _b['label_at'] = _b['label_at'] or (_b['x1'] + 8, (_b['y0'] + _b['y1']) / 2)
 SESS_T = [(Txt(x['left'], MONT, 20, res=3, weight=700), Txt(x['right'], MONT, 20, res=3, weight=700)) for x in CFG['sessions']]
-if VP:
-    VP_POC_T = Txt('POC', MONT, 26, res=3, weight=800, color=tuple(int(255 * u) for u in VP_GOLD))
-    VP_LOW_T = Txt(VP['low']['label'], MONT, 20, res=3, weight=800, color=tuple(int(255 * u) for u in VP_BLUE)) if VP.get('low') else None
+VP_POC_T = Txt('POC', MONT, 26, res=3, weight=800, color=tuple(int(255 * u) for u in VP_GOLD))
+VP_LOW_T = Txt(VP['low']['label'], MONT, 20, res=3, weight=800, color=tuple(int(255 * u) for u in VP_BLUE)) if VP and VP.get('low') else None
+FP_TITLE_T = Txt('VOLUME PROFILE', MONT, 29, res=3, weight=800, color=tuple(int(255 * u) for u in VP_BLUE))
 # screen-space sprite
 HS_LINES = list(CFG['circle_caption'])
 HS_T = [Txt(s, INTER, 45, res=1.0) for s in HS_LINES]
@@ -413,6 +452,34 @@ SELL_P = _quiz_w(866, 884)
 BUY_AR = (_quiz_w(712, 722), _quiz_w(836, 612))
 SELL_AR = (_quiz_w(712, 744), _quiz_w(836, 858))
 
+def cam_xy(cam, x, y):
+    cx, cy, s, ax = _cam4(cam)
+    return (x - cx) * s * ax + W / 2, (y - cy) * s + H / 2
+
+QUIZ_ALL = False
+def use_quiz_all():
+    """Switch the countdown to the view that keeps the whole volume profile (compose.py, full-chart opening)."""
+    global QUIZ_ALL, TIMER_C, BUY_P, SELL_P, BUY_AR, SELL_AR
+    QUIZ_ALL = True
+    ui = lambda x, y: ((x - W / 2) / 1.6 + W / 2, (y - H / 2) / 1.6 + H / 2)
+    cam = CAMS['quiz_all']
+    # BUY / SELL sit between the last candle and the profile, around the last price
+    y = clamp(cam_xy(cam, 0, wy(OHLC[NQ - 1][3]))[1], 590, 880)
+    BUY_P, SELL_P = ui(712, y - 100), ui(712, y + 100)
+    BUY_AR, SELL_AR = (ui(588, y - 10), ui(698, y - 92)), (ui(588, y + 10), ui(698, y + 92))
+    # countdown box: the emptiest spot left of the last candle, top left when several are equal
+    pts = [(*cam_xy(cam, wx(i), wy(c[1])), cam_xy(cam, 0, wy(c[2]))[1]) for i, c in enumerate(_q)]
+    full = [(*cam_xy(CAMS['full'], wx(i), wy(c[1])), cam_xy(CAMS['full'], 0, wy(c[2]))[1]) for i, c in enumerate(_q)]
+    ypoc = cam_xy(cam, 0, wy(FP_POC))[1]
+    def cost(x, yy):
+        hit = sum(w * max(0, min(b, yy + 80) - max(a, yy - 80)) for ps, w in ((pts, 1), (full, 0.25))   # zoomed / full view
+                  for px, a, b in ps if abs(px - x) < 150)
+        for z in CFG['sessions']:                        # and clear of the day / week names
+            sx, sy = cam_xy(cam, wx(z['at']), wy(z['hi']))
+            hit += 200 * (abs(sx - x) < 260 and abs(sy + 10 - yy) < 85)
+        return hit + 25 * (abs(yy - ypoc) < 75) + 0.01 * (x - 180) + 0.005 * (yy - 510)
+    TIMER_C = ui(*min(((x, yy) for x in range(180, 441, 20) for yy in range(510, 916, 15)), key=lambda q: cost(*q)))
+
 # ---------------------------------------------------------------- timeline
 # Every animation time lives here. The defaults are the 22.8 s template; a
 # voice-driven reel replaces TL (and CAM_SEGS) with times taken from the voiceover.
@@ -433,6 +500,7 @@ TL = dict(
     fvg=[11.75, 12.35], fvg_dur=0.5,                   # one start time per fvg_bands entry
     fvg_flip=(1e9, 1e9 + 0.5),                         # bands with "flip" change colour over this window
     sessions=[1e9], vp=1e9, vp_low=1e9, vp_poc=1e9, vp_out=(1e9, 1e9 + 1),   # session breaks, volume profile (compose.py times them)
+    full_in=1e9, full_poc=1e9, full_zoom=(1e9, 1e9 + 1), full_out=(1e9, 1e9 + 1),   # full-chart view (compose.py times it)
     sup_box=(14.5, 14.85), brace=(14.65, 15.0), sup_cap=(14.75, 15.75),
     liq_box=(17.55, 17.85), liq_arrow=(17.65, 18.0), liq_cap=(17.8, 18.9),
     hs_win=(11.8, 14.25), hs_cap=(11.85, 12.9), hs_out=(14.0, 14.2),
@@ -508,6 +576,7 @@ def draw_sessions(ctx, t, glow=False):
     for k, x in enumerate(CFG['sessions']):
         t0 = TL['sessions'][min(k, len(TL['sessions']) - 1)]
         p = e_out(seg(t, t0, t0 + 0.45))
+        p = max(p, e_out(seg(t, TL['full_in'], TL['full_in'] + 0.45)) * (1 - seg(t, *TL['full_out'])))   # full-chart view
         if p <= 0 or A <= 0:
             continue
         X, y0, y1 = wx(x['at']), wy(x['hi']), wy(x['lo'])
@@ -518,8 +587,12 @@ def draw_sessions(ctx, t, glow=False):
         ctx.move_to(X, y0); ctx.line_to(X, y0 + (y1 - y0) * p)
         ctx.stroke()
         ctx.restore()
+        ctx.save()
+        ctx.translate(X, y0 + 10)
+        ctx.scale(1 / camera(t)[3], 1)
         for T, sg, an in ((SESS_T[k][0], -1, 'r'), (SESS_T[k][1], 1, 'l')):
-            T.draw(ctx, X + sg * 10, y0 + 10, an, alpha=A * p * (0.3 if glow else 0.95))
+            T.draw(ctx, sg * 10, 0, an, alpha=A * p * (0.3 if glow else 0.95))
+        ctx.restore()
 
 def draw_volume_profile(ctx, t, glow=False):
     """Volume-by-price bars behind the candles, right-aligned; the POC bar turns gold and sends out its level line."""
@@ -549,15 +622,46 @@ def draw_volume_profile(ctx, t, glow=False):
         VP_LOW_T.draw(ctx, wx(VP['low']['at'][0]), wy(VP['low']['at'][1]), 'l', reveal=e_out(seg(t, TL['vp_low'], TL['vp_low'] + 0.4)),
                       alpha=bars * (0.4 if glow else 1.0))
 
-def draw_world(ctx, t, glow=False):
-    draw_fvg_bands(ctx, t, glow)
-    draw_sessions(ctx, t, glow)
-    draw_volume_profile(ctx, t, glow)
-    draw_candles(ctx, t)
-    draw_band_labels(ctx, t, glow)
-    A = 1 - seg(t, *TL['ann_out'])          # global annotation fade at the end
-    ta = 0.55 if glow else 1.0              # text strength in glow pass
+def draw_full_profile(ctx, t, cam, glow=False):
+    """Volume profile of the full-chart view and the countdown (screen space, behind the candles). The bars follow the
+    camera's price axis and slide to their own column when the view zooms, so the whole profile stays visible."""
+    if not TL['full_in'] < t < TL['full_out'][1]:
+        return
+    A = 1 - seg(t, *TL['full_out'])
+    z = e_io(seg(t, *TL['full_zoom']))
+    sy = lambda p: cam_xy(cam, 0, wy(p))[1]
+    mix = lambda a, b: a + (b - a) * z
+    f0, f1 = (cam_xy(CAMS['full'], x, 0)[0] for x in (FP_X0, FP_X1))
+    x0, x1 = mix(f0, QV_BARS[0]), mix(f1, QV_BARS[1])
+    k_t = mix(CAMS['full'][2], 0.94)                      # text scale
+    def text(T, x, y, anchor, **kw):
+        ctx.save(); ctx.translate(x, y); ctx.scale(k_t, k_t); T.draw(ctx, 0, 0, anchor, **kw); ctx.restore()
+    q = e_out(seg(t, TL['full_poc'], TL['full_poc'] + 0.4))
+    if q > 0:                                             # level line; dimmed where BUY / SELL sit
+        y, xl = sy(FP_POC), max(0.0, cam_xy(cam, wx(FP['from']), 0)[0])
+        xc = cam_xy(cam, wx(NQ - 1), 0)[0] + 16
+        ctx.set_line_width(2.4)
+        for a, b, al in ((xl, xc, 0.85), (xc, x0, 0.85 - 0.5 * z)):
+            a = max(a, x1 - (x1 - xl) * q)
+            if b > a:
+                ctx.set_source_rgba(*VP_GOLD, (0.2 if glow else al) * A)
+                ctx.move_to(a, y); ctx.line_to(b, y); ctx.stroke()
+    n = len(FP_BINS)
+    for k, (lo, hi, v) in enumerate(FP_BINS):
+        t0 = TL['full_in'] + 0.3 * k / n
+        L = (x1 - x0) * v * e_out(seg(t, t0, t0 + 0.4))
+        g = q if v >= 1.0 else 0.0
+        ctx.set_source_rgba(*[u + (w - u) * g for u, w in zip(VP_BLUE, VP_GOLD)], (0.10 if glow else 0.6 + 0.35 * g) * A)
+        ctx.rectangle(x1 - L, sy(hi) + 0.8, L, sy(lo) - sy(hi) - 1.6)
+        ctx.fill()
+    ty = mix(cam_xy(CAMS['full'], 0, FP_TITLE_Y)[1], sy(FP['hi']) - 26)
+    text(FP_TITLE_T, mix(cam_xy(CAMS['full'], FP_X1 + 60, 0)[0], 1040), ty, 'r', alpha=A * (0.4 if glow else 1.0),
+         reveal=e_out(seg(t, TL['full_in'] + 0.1, TL['full_in'] + 0.5)))
+    if q > 0:
+        text(VP_POC_T, x1 + 6, sy(FP_POC), 'l', alpha=q * A * (0.4 if glow else 1.0))
 
+def draw_quiz_ui(ctx, t, glow=False):
+    ta = 0.55 if glow else 1.0
     # --- quiz UI: timer box + countdown, BUY / SELL arrows
     if TL['ui_win'][0] < t < TL['ui_win'][1]:
         frac = e_out(seg(t, *TL['timer_in'])) if t < TL['timer_out'][0] else 1 - e_io(seg(t, *TL['timer_out']))
@@ -600,6 +704,17 @@ def draw_world(ctx, t, glow=False):
                 ctx.stroke()
                 arrow_head(ctx, (ex, ey), ang, hl, 12 * min(1, ap * 1.5))
 
+def draw_world(ctx, t, glow=False):
+    draw_fvg_bands(ctx, t, glow)
+    draw_sessions(ctx, t, glow)
+    draw_volume_profile(ctx, t, glow)
+    draw_candles(ctx, t)
+    draw_band_labels(ctx, t, glow)
+    A = 1 - seg(t, *TL['ann_out'])          # global annotation fade at the end
+    ta = 0.55 if glow else 1.0              # text strength in glow pass
+
+    if not QUIZ_ALL:
+        draw_quiz_ui(ctx, t, glow)
     if A <= 0:
         return
 
@@ -722,7 +837,10 @@ def render_frame(t):
     ctx.set_source_surface(BG_SURF, 0, 0)
     ctx.paint()
     cam = camera(t)
+    draw_full_profile(ctx, t, cam)
     ctx.save(); apply_cam(ctx, cam); draw_world(ctx, t); ctx.restore()
+    if QUIZ_ALL:
+        ctx.save(); apply_cam(ctx, CAMS['ui']); draw_quiz_ui(ctx, t); ctx.restore()
     draw_screen(ctx, t)
     ctx.set_source_surface(TITLE_SURF, 0, 0)
     ctx.paint()
@@ -730,7 +848,10 @@ def render_frame(t):
     gs = cairo.ImageSurface(cairo.FORMAT_ARGB32, W // GQ, H // GQ)
     g = cairo.Context(gs)
     g.scale(1 / GQ, 1 / GQ)
+    draw_full_profile(g, t, cam, glow=True)
     g.save(); apply_cam(g, cam); draw_world(g, t, glow=True); g.restore()
+    if QUIZ_ALL:
+        g.save(); apply_cam(g, CAMS['ui']); draw_quiz_ui(g, t, glow=True); g.restore()
     draw_screen(g, t, glow=True)
 
     surf.flush(); gs.flush()

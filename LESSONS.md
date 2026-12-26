@@ -205,9 +205,18 @@ Each entry has the same parts:
   - each stressed word held 0.45 to 0.6 s, with its pitch 5 to 6 semitones above the median and higher than every word around it
   - the overall median pitch still at the creator's normal level (about 185 Hz)
 
-  Fix a wrong word stress with Praat (`parselmouth`): change the pitch and length word by word, by 6 semitones at most. `projects/2026-12-26-avatar-hook/shape_voice.py` shows how. Writing the stressed word in CAPITALS makes HeyGen's voice hold it. The `[excited]` tag adds stress but slows everything down.
+  Fix a wrong word stress with Praat (`parselmouth`): change the pitch and length word by word, by 6 semitones at most. `projects/2026-12-26-avatar-hook/shape_voice.py` shows how. Don't write the stressed word in CAPITALS to make the voice hold it: that breaks its vowel (L29). The `[excited]` tag adds stress but slows everything down.
 
 ### L28. Lip-sync to the creator's own recording when the rhythm matters most
 - **What happened:** the AI voice needed three takes and hand-shaping to reach the wanted rhythm.
 - **Cost:** 2 credits of voice takes.
 - **Rule:** offer first to lip-sync the avatar to the creator's own phone recording of the line (`audioAssetId`). It keeps their real timing and energy.
+
+### L29. "CHART" and "SELL" were mispronounced in v2
+- **What happened:** the creator said the pronunciation was off, "especially chart and sell". Those words were typed in CAPITALS, and HeyGen's voice changed their vowels: CHART measured F1 about 400 Hz (it should be about 750, an open "aa"), and SELL measured about 300 (it should be about 600). The voice was also joined from two takes and re-pitched word by word. HeyGen's automatic subtitles still showed every word as correct.
+- **Cost:** another revision (v3).
+- **Rule:**
+  - Never use CAPITALS in the text sent to the voice. Capitals are for on-screen text only.
+  - Write Hindi words in Devanagari and English words in lowercase, and set `pronunciationDictionary` for the key words: `chart` = `/tʃɑːrt/`, `sell` = `/sɛl/`. A dictionary with five Indian-style entries (`ʈ`, `ɖ`, `aːj`) was rejected as invalid, at no cost.
+  - Use one take. Shorten only the silences; don't stretch, re-pitch or join words.
+  - Correct subtitles don't prove correct pronunciation. Measure the vowels of the key words (Praat formants) and ask the creator to listen.

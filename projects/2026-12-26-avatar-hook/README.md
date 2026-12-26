@@ -1,6 +1,6 @@
 # 2026-12-26: avatar hook (HeyGen)
 
-**Status:** v2 (5 s, tone + rhythm) delivered. The sections below describe v1 (6 s); v2 changes are in the revision log. The next reel's chart wasn't specified, so the hook works with any pattern.
+**Status:** v3 (5 s, pronunciation fixed) delivered. The sections below describe v1 (6 s); later changes are in the revision log. The next reel's chart wasn't specified, so the hook works with any pattern.
 
 ## Script
 - **On screen (Hinglish):** "Tum ek TRADER ho…" → "Aur tumhare saamne / ye CHART open hua hai" → "Jaldi batao… / BUY karoge ya SELL?"
@@ -28,3 +28,5 @@ About 4 s of silent hold for the face bubble during the countdown (LESSONS L8).
 - **v1 (6 s):** delivered.
 - **Creator feedback on v1:** "too slow for the hook"; match the tone and rhythm of a reference reel.
 - **v2 (5 s):** delivered. "tumhare" dropped, so the line is "Tum ek TRADER ho, aur saamne ye CHART open hua hai. Jaldi batao, BUY karoge ya SELL?". Stress on TUM, CHART, JALDI and SELL; one 0.37 s pause. Text cues: 0.04, 1.00, 1.50, 3.00, 3.56 s (`word_timings_v2.json`, `shape_voice.py`). Livelier motion prompt: a nod on the first word, leaning in with raised eyebrows on stressed words. Cost: 2 credits for voice takes, 2 for the video.
+- **Creator feedback on v2:** the pronunciation is off, "especially chart and sell".
+- **v3 (5 s):** delivered. Same words, one new voice take. Text sent to the voice: "तुम एक trader हो और सामने ये chart open हुआ है! जल्दी बताओ buy करोगे, या sell?", lowercase English, with `chart` = `/tʃɑːrt/` and `sell` = `/sɛl/` in the pronunciation dictionary. Only silences were shortened (one 0.34 s pause left). Text cues: 0.02, 1.04, 1.68, 2.96, 3.56 s (`word_timings_v3.json`). `shape_voice.py` was not used; see LESSONS L29. Cost: 2 credits for voice takes, 2 for the video.

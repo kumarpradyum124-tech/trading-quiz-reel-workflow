@@ -179,3 +179,20 @@ Each entry has the same parts:
   5. `git push -u origin main`.
 
   Ask for the repo link in the **same message** as delivering the zip. Don't do it as a separate step.
+
+## HeyGen avatar
+
+### L24. The HeyGen API wallet was empty
+- **What happened:** the avatar hook was refused with `insufficient_credit` twice. The API key spends a separate API wallet, not the credits of the HeyGen plan.
+- **Cost:** two blocked deliveries and two round trips with the creator.
+- **Rule:** use the creator's HeyGen connector (it shows up as "HeyGen Computer"), which spends plan credits. Check `get_account_info` first. A 6 s Avatar 6 Turbo clip at 1080p cost 2 credits. Only use the CLI and API key if `heygen auth status` shows a balance above 0.
+
+### L25. HeyGen speech gives word timings
+- **What happened:** `heygen model audio tts create --model heygen-voice-1-turbo-free --language hi --with-timestamps` spoke the hook in the creator's cloned voice and returned a start and end time for every word. The free model stops after 3 generations per workspace, and all 3 are used.
+- **Cost:** none.
+- **Rule:** for generated voice, time the on-screen text from word timings instead of silence detection (L7 still applies to recorded clips). Write the spoken text in Devanagari with the English words in Latin script; keep the on-screen text in Roman Hinglish. About 14 words is 5 s, 17 words is 6 s.
+
+### L26. The usual hook text position covers the avatar's mouth
+- **What happened:** the "Pradum Kumar" look is framed closer than the creator's phone footage, so text at y 1140 (docs/06) would sit on the mouth. Caught on stills.
+- **Cost:** none.
+- **Rule:** for this look, put hook text on the wall above the head: one line at y 345, or two lines at y 300 and 395, 76 to 84 px.

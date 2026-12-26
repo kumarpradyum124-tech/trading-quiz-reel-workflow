@@ -14,6 +14,7 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
   - **Everything must sit inside the Instagram safe zone** (docs/06-instagram-safe-zone.md).
   - A small "Educational purpose only. Not financial advice." line goes at the end.
   - Never use another creator's logo, music or exact captions.
+  - For HeyGen videos, **always use the "Pradum Kumar" avatar** and its default cloned voice. Look up its IDs by name at run time; this repo is public, so don't write IDs or keys here.
 
 ## The workflow (in order)
 | Step | Doc | Output |

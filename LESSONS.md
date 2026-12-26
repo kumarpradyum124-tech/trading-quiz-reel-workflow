@@ -179,3 +179,15 @@ Each entry has the same parts:
   5. `git push -u origin main`.
 
   Ask for the repo link in the **same message** as delivering the zip. Don't do it as a separate step.
+
+## HeyGen avatar
+
+### L24. The HeyGen API wallet was empty
+- **What happened:** the avatar hook was submitted and refused with `insufficient_credit`. The API wallet is separate from the HeyGen subscription's credits.
+- **Cost:** a blocked delivery and a round trip with the creator.
+- **Rule:** run `heygen auth status` first. If `remaining_balance` is 0, tell the creator before anything else, and carry on with the script and the voice, which are free (L25).
+
+### L25. HeyGen's free speech model gives word timings
+- **What happened:** `heygen model audio tts create --model heygen-voice-1-turbo-free --language hi --with-timestamps` spoke the hook in the creator's cloned voice at no charge and returned a start and end time for every word.
+- **Cost:** none.
+- **Rule:** for generated voice, time the on-screen text from these word timings instead of silence detection (L7 still applies to recorded clips). Write the spoken text in Devanagari with the English words in Latin script; keep the on-screen text in Roman Hinglish. About 14 words is 5 s.

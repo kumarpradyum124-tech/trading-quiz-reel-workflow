@@ -1,0 +1,87 @@
+[
+ {
+  "word": "tum",
+  "start": 0.079,
+  "end": 0.292
+ },
+ {
+  "word": "ek",
+  "start": 0.322,
+  "end": 0.399
+ },
+ {
+  "word": "trader",
+  "start": 0.459,
+  "end": 0.721
+ },
+ {
+  "word": "ho",
+  "start": 0.781,
+  "end": 0.914
+ },
+ {
+  "word": "aur",
+  "start": 1.004,
+  "end": 1.081
+ },
+ {
+  "word": "saamne",
+  "start": 1.11,
+  "end": 1.394
+ },
+ {
+  "word": "ye",
+  "start": 1.438,
+  "end": 1.547
+ },
+ {
+  "word": "CHART",
+  "start": 1.577,
+  "end": 2.204
+ },
+ {
+  "word": "open",
+  "start": 2.234,
+  "end": 2.315
+ },
+ {
+  "word": "hua",
+  "start": 2.435,
+  "end": 2.605
+ },
+ {
+  "word": "hai",
+  "start": 2.635,
+  "end": 2.731
+ },
+ {
+  "word": "jaldi",
+  "start": 3.031,
+  "end": 3.249
+ },
+ {
+  "word": "batao",
+  "start": 3.268,
+  "end": 3.473
+ },
+ {
+  "word": "buy",
+  "start": 3.588,
+  "end": 3.769
+ },
+ {
+  "word": "karoge",
+  "start": 3.808,
+  "end": 4.058
+ },
+ {
+  "word": "ya",
+  "start": 4.086,
+  "end": 4.265
+ },
+ {
+  "word": "SELL",
+  "start": 4.284,
+  "end": 4.73
+ }
+]

@@ -196,3 +196,18 @@ Each entry has the same parts:
 - **What happened:** the "Pradum Kumar" look is framed closer than the creator's phone footage, so text at y 1140 (docs/06) would sit on the mouth. Caught on stills.
 - **Cost:** none.
 - **Rule:** for this look, put hook text on the wall above the head: one line at y 345, or two lines at y 300 and 395, 76 to 84 px.
+
+### L27. The generated hook voice was flat and slow
+- **What happened:** the creator said the 6 s hook was "too slow" and sent a reference reel that ranks deliveries: rushing is bad, tone + rhythm is best. The 6 s voice had 1.1 s of pauses inside it, and its highest pitch was on "karoge", not on "SELL".
+- **Cost:** a full revision (v2).
+- **Rule:** write each hook line as: strong first word, 5 to 9 quick flat syllables, one stressed word, a short tail. Then check the voice before rendering:
+  - only one real pause (0.3 to 0.4 s, between the two lines)
+  - each stressed word held 0.45 to 0.6 s, with its pitch 5 to 6 semitones above the median and higher than every word around it
+  - the overall median pitch still at the creator's normal level (about 185 Hz)
+
+  Fix a wrong word stress with Praat (`parselmouth`): change the pitch and length word by word, by 6 semitones at most. `projects/2026-12-26-avatar-hook/shape_voice.py` shows how. Writing the stressed word in CAPITALS makes HeyGen's voice hold it. The `[excited]` tag adds stress but slows everything down.
+
+### L28. Lip-sync to the creator's own recording when the rhythm matters most
+- **What happened:** the AI voice needed three takes and hand-shaping to reach the wanted rhythm.
+- **Cost:** 2 credits of voice takes.
+- **Rule:** offer first to lip-sync the avatar to the creator's own phone recording of the line (`audioAssetId`). It keeps their real timing and energy.

@@ -1,6 +1,6 @@
-# 2026-12-26: 6-second avatar hook (HeyGen)
+# 2026-12-26: avatar hook (HeyGen)
 
-**Status:** v1 delivered. The next reel's chart wasn't specified, so the hook works with any pattern.
+**Status:** v2 (5 s, tone + rhythm) delivered. The sections below describe v1 (6 s); v2 changes are in the revision log. The next reel's chart wasn't specified, so the hook works with any pattern.
 
 ## Script
 - **On screen (Hinglish):** "Tum ek TRADER ho…" → "Aur tumhare saamne / ye CHART open hua hai" → "Jaldi batao… / BUY karoge ya SELL?"
@@ -26,3 +26,5 @@ About 4 s of silent hold for the face bubble during the countdown (LESSONS L8).
 ## Revision log
 - **5 s version:** voice made, never rendered (LESSONS L24).
 - **v1 (6 s):** delivered.
+- **Creator feedback on v1:** "too slow for the hook"; match the tone and rhythm of a reference reel.
+- **v2 (5 s):** delivered. "tumhare" dropped, so the line is "Tum ek TRADER ho, aur saamne ye CHART open hua hai. Jaldi batao, BUY karoge ya SELL?". Stress on TUM, CHART, JALDI and SELL; one 0.37 s pause. Text cues: 0.04, 1.00, 1.50, 3.00, 3.56 s (`word_timings_v2.json`, `shape_voice.py`). Livelier motion prompt: a nod on the first word, leaning in with raised eyebrows on stressed words. Cost: 2 credits for voice takes, 2 for the video.

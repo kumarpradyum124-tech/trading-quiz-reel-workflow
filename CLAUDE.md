@@ -15,6 +15,7 @@ Read this file first. Then read **LESSONS.md** in full **before doing any work**
   - A small "Educational purpose only. Not financial advice." line goes at the end.
   - Never use another creator's logo, music or exact captions.
   - For HeyGen videos, **always use the "Pradum Kumar" avatar** and its default cloned voice. Look up its IDs by name at run time; this repo is public, so don't write IDs or keys here.
+  - **Hook voice = "tone + rhythm", never just faster:** a strong first word, quick flat words, one word that rises and is held, a fall, a short pause, then repeat (LESSONS L27).
 
 ## The workflow (in order)
 | Step | Doc | Output |

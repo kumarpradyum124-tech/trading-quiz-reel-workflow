@@ -1,0 +1,160 @@
+{
+ "STRUCTURE": "short",
+ "ANSWER_CLIP": "clip5",
+ "HOOK_T0": 0.0,
+ "V_AUR": 1.05,
+ "BUILD_SPAN": 1.75,
+ "T_HOOKTXT": 0.02,
+ "HOOK_Y": 345,
+ "HOOK_CUTS": [
+  4.8
+ ],
+ "hook_text": "Tum ek *TRADER* ho…",
+ "chart_lines": [
+  "Aur saamne ye",
+  "chart open hua hai…"
+ ],
+ "hook_line2": {
+  "text": "Jaldi batao… *BUY* ya ~SELL?~",
+  "at": 2.97
+ },
+ "question_text": "*BUY* karoge ya ~SELL?~",
+ "views": {
+  "clip2": [
+   30,
+   60,
+   540,
+   830,
+   1.2
+  ],
+  "clip3": [
+   47,
+   70,
+   540,
+   830,
+   2.0
+  ],
+  "clip4": [
+   40,
+   66,
+   540,
+   830,
+   1.4
+  ]
+ },
+ "END_VIEW": [
+  44,
+  72,
+  540,
+  800,
+  1.0
+ ],
+ "POPOUT": {
+  "lead": 0.35,
+  "face_up": 0.24,
+  "cut": 0.9,
+  "feather": 18,
+  "masks": "popout_masks.npy"
+ },
+ "BUBBLE_CORNER": 1.0,
+ "STACK": {
+  "answer": 1150,
+  "why": 1262,
+  "comment": 1352,
+  "follow": 1418,
+  "disc": 1478
+ },
+ "comment_text": "Tumne kya socha tha? ",
+ "rule_text": [
+  "RULE: ~breakout~ par mat bhaago,",
+  "*RETEST* ka wait karo"
+ ],
+ "pattern_labels": [
+  {
+   "text": "BREAKOUT",
+   "at": [
+    "clip2",
+    6.74
+   ]
+  },
+  {
+   "text": "BREAK AND RETEST",
+   "at": [
+    "clip3",
+    6.0
+   ]
+  },
+  {
+   "text": "RESISTANCE BANA SUPPORT",
+   "at": [
+    "clip4",
+    2.8
+   ]
+  },
+  {
+   "text": "BREAK AND RETEST",
+   "at": [
+    "clip5",
+    0.0
+   ]
+  }
+ ],
+ "anchors": {
+  "hs_cap": 99,
+  "line2": 1.35,
+  "circles": [
+   2.2,
+   2.45,
+   2.7,
+   3.85,
+   [
+    "clip3",
+    3.9
+   ]
+  ],
+  "circ_out": {
+   "0": 3.5,
+   "1": 3.5,
+   "2": 3.5,
+   "3": [
+    "clip3",
+    0.3
+   ]
+  },
+  "fvg": [
+   1.1
+  ],
+  "fvg_flip": 2.55,
+  "brk": -0.25,
+  "answer": 0.77,
+  "rule": 0.6,
+  "comment": 2.28,
+  "follow": 4.9
+ },
+ "captions": {
+  "y": 1290,
+  "size": 52,
+  "max_chars": 22,
+  "until": "T_ANSWER",
+  "texts": {
+   "clip2": [
+    "Dekho,",
+    "price is ~resistance~ se|teen baar ~neeche gira~ tha.",
+    "Phir ek *badi green*|*candle* ne resistance|ko *tod diya*.",
+    "Isko *Breakout*|kehte hain."
+   ],
+   "clip3": [
+    "Breakout ke baad price|wapas *usi level* par aaya,",
+    "aur wahan se ek|*green candle* bani.",
+    "Isko kehte hain|*Break and Retest*."
+   ],
+   "clip4": [
+    "Jo level pehle|~resistance~ tha,",
+    "wahi ab *support*|ban gaya hai.",
+    "Rule yaad rakho:",
+    "breakout ke peeche|~mat bhaago~,",
+    "*retest* ke baad|*green candle* ka|*wait* karo."
+   ]
+  }
+ }
+}

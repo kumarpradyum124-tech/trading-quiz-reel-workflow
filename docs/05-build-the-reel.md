@@ -98,6 +98,7 @@ Camera segments:
 - The zoom (`quiz_all`) stretches the **time axis only**; the price axis is fitted so the whole profile stays on screen (LESSONS L56). BUY / SELL sit between the last candle and the profile, and the countdown box goes to the emptiest spot on the left by itself.
 - `V_Q`, `ZOOM_Q`, `T_QTEXT`, `BUBBLE`, `QUESTION_X` and `QUESTION_Y` in `project.json` are ignored (the bubble is 138 px at y 1340, the question at y 1046; `FULL_QUESTION_Y` moves it).
 - `hook_need` in `timeline.json` is the length `in/hook.mp4` must reach (hook + about 3.4 s of B-roll).
+- Hooks over about 3 s: `hook_line2` `{"text": "Jaldi batao… *BUY* ya ~SELL?~", "at": 2.97}` replaces `chart_lines` at that time. `HOOK_Y` moves the hook text (345 for the HeyGen avatar look, LESSONS L60).
 - `compose.py` stops if the chart has no `"timeframe"`.
 - To re-render a reel made before 2026-12-25 as it was, set `"OLD_OPENING": true` in its `project.json`. Never copy that into a new reel.
 

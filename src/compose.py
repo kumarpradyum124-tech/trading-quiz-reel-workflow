@@ -378,7 +378,12 @@ def draw_face(ctx, frame, fi, v):
     i = min(fi, len(FACE) - 1)
     po = 0.0
     if POPOUT:                       # 0..1: how far we are into the break-the-frame look
-        po = e_io(seg(v, CD0 - POPOUT.get('lead', 0.35), CD0))
+        # from the moment the bubble forms, while the hook is still spoken (creator, 2026-12-26); before that the head
+        # only came out at the countdown and the circle cut it in half: "from": "countdown" re-renders those reels
+        if POPOUT.get('from') == 'countdown':
+            po = e_io(seg(v, CD0 - POPOUT.get('lead', 0.35), CD0))
+        else:
+            po = e_io(seg(v, V_AUR + 0.15, V_AUR + 0.6))
     fcx, fcy = FACE[i, 0], FACE[i, 1] + (0.10 + (POPOUT.get('face_up', 0.30) - 0.10) * po if POPOUT else 0.10) * FACE_S[i]
     S = FACE_S[i]
     if p > 0:                        # keep the crop inside the video, or a close-up face leaves empty edges in the bubble
@@ -420,7 +425,7 @@ def draw_face(ctx, frame, fi, v):
         ctx.set_source_rgba(1, 1, 1, 0.95 * p * min(1, q * 1.5))
         ctx.set_line_width(5)
         ctx.stroke()
-    if po > 0.001 and MASKS is not None and p > 0.98:
+    if po > 0.001 and MASKS is not None and (p > 0.98 or POPOUT.get('from') != 'countdown'):
         # break the frame: head, arms and hands (popout mask = hair + skin, no clothes) are drawn
         # again on top of the ring, so they come out of the circle while the shirt and shoulders stay
         # inside. Nothing pops out below the cut line (cy + cut * R), so hands at the waist don't float.
@@ -432,16 +437,16 @@ def draw_face(ctx, frame, fi, v):
         person = (frame.astype(np.uint16) * mk[..., None] // 255).astype(np.uint8)
         person[..., 3] = mk.astype(np.uint8)
         ps = cairo.ImageSurface.create_for_data(memoryview(person).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)
-        cut = cy + POPOUT.get('cut', 0.0) * rad
+        cut = cy + POPOUT.get('cut', 0.0) * (rad if p >= 1 else hh)
         fe = POPOUT.get('feather', 30.0)
         ctx.save()
-        ctx.translate(cx, cy)
+        ctx.translate(vx, vy)
         ctx.scale(k, k)
         ctx.translate(-fcx, -fcy)
         ctx.set_source_surface(ps, 0, 0)
         ctx.get_source().set_filter(cairo.FILTER_GOOD)
-        y0 = fcy + (cut - fe - cy) / k
-        y1 = fcy + (cut + fe - cy) / k
+        y0 = fcy + (cut - fe - vy) / k
+        y1 = fcy + (cut + fe - vy) / k
         g = cairo.LinearGradient(0, y0, 0, y1)
         a_ = min(1.0, q * 1.5)
         g.add_color_stop_rgba(0, 0, 0, 0, a_)

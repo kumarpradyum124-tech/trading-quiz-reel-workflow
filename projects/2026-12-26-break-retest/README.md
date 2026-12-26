@@ -27,3 +27,5 @@ Three touches of 61-62 (candles 9, 22, 34); breakout candle 40; rally to 84; pul
 
 ## Revision log
 - 2026-12-26: chart, script and **v1** (40.4 s).
+- 2026-12-26, creator on v1: "Every thing is ok just when you bring my face in the circle and i am [talking] at that time my face is half seen … make my face break the circle at that time".
+- **v2** (40.4 s): the head comes out of the circle from 1.2-1.65 s, through the talking part and the countdown. Nothing else changed.

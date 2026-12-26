@@ -454,3 +454,8 @@ Each entry has the same parts:
 - **What happened:** "RESISTANCE → SUPPORT" showed an empty box instead of the arrow.
 - **Cost:** one round of stills; no render.
 - **Rule:** use words in name pills ("RESISTANCE BANA SUPPORT"), and read every new label on a still.
+
+### L63. The circle cut the head in half while the hook was still being spoken
+- **What happened:** the head only broke out of the circle at the countdown. Since the full-chart opening (L55-L57) the creator talks inside the circle for 1.5-3 s before that, and the ring cropped the hair and forehead. The creator said: "my face is half seen".
+- **Cost:** a second version (v2).
+- **Rule:** `compose.py` now lifts the head out as the circle forms (`V_AUR` + 0.15 to + 0.6), and `POPOUT.lead` is ignored. Check bubble crops every 0.1 s while the circle forms and every 0.4 s until the countdown. `"from": "countdown"` in `POPOUT` is only for re-rendering older reels.

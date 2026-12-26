@@ -320,6 +320,10 @@ SP_FOLLOW = sprite([('FOLLOW  ', GREEN8), (HANDLE, WHITE)], 40, 700,
 SP_DISC = sprite([('Educational purpose only. Not financial advice.', (150, 150, 150))], 27, 400, font=INTER)
 SP_TF = sprite([('TIMEFRAME: ', (205, 205, 205)), (str(R.CFG.get('timeframe') or ''), R.GREEN8)], 26, 700,
                pill=dict(fill=(0, 0, 0, 150), outline=(255, 255, 255, 150), width=2, padx=18, pady=9))
+# optional second chart line for longer hooks: {"text": "Jaldi batao… *BUY* ya ~SELL?~", "at": 2.97} replaces chart_lines there
+HOOK_LINE2 = PJ.get('hook_line2')
+SP_LINE2 = sprite(_parts(HOOK_LINE2['text']), 50, 800, glow=((255, 255, 255), 10, 0.25)) if HOOK_LINE2 else None
+HOOK_Y = PJ.get('HOOK_Y', 1140)     # hook text over the full-screen face; 345 for the HeyGen avatar look (it is framed closer)
 CHART_LINES = PJ.get('chart_lines', ['Aur tumhare saamne', 'ye chart hai…'])
 CHART_T = [R.Txt(s, INTER, 45, res=1.0) for s in CHART_LINES]
 
@@ -335,7 +339,7 @@ def _smooth_shots(a, k):              # smooth each shot separately so the crop 
     return np.concatenate([np.convolve(np.pad(a[x:y], k // 2, mode='edge'), np.ones(k) / k, 'valid')
                            for x, y in zip(b, b[1:]) if y > x])
 BUB_CORNER = float(PJ.get('BUBBLE_CORNER', 1.0))
-FACE_S = _smooth_shots(_w, _k) * 2.15   # crop side
+FACE_S = np.minimum(_smooth_shots(_w, _k) * 2.15, W - 8)   # crop side; never wider than the video (close-up avatar look)
 MASKS = np.load(POPOUT.get('masks', 'popout_masks.npy'), mmap_mode='r') if POPOUT else None
 MASK_LUT = (np.clip((np.arange(256) - 90) / (200 - 90), 0, 1) * 255).astype(np.uint8)
 
@@ -374,9 +378,17 @@ def draw_face(ctx, frame, fi, v):
     i = min(fi, len(FACE) - 1)
     po = 0.0
     if POPOUT:                       # 0..1: how far we are into the break-the-frame look
-        po = e_io(seg(v, CD0 - POPOUT.get('lead', 0.35), CD0))
+        # from the moment the bubble forms, while the hook is still spoken (creator, 2026-12-26); before that the head
+        # only came out at the countdown and the circle cut it in half: "from": "countdown" re-renders those reels
+        if POPOUT.get('from') == 'countdown':
+            po = e_io(seg(v, CD0 - POPOUT.get('lead', 0.35), CD0))
+        else:
+            po = e_io(seg(v, V_AUR + 0.15, V_AUR + 0.6))
     fcx, fcy = FACE[i, 0], FACE[i, 1] + (0.10 + (POPOUT.get('face_up', 0.30) - 0.10) * po if POPOUT else 0.10) * FACE_S[i]
     S = FACE_S[i]
+    if p > 0:                        # keep the crop inside the video, or a close-up face leaves empty edges in the bubble
+        fcx += (min(max(fcx, S / 2), W - S / 2) - fcx) * p
+        fcy += (min(max(fcy, S / 2), H - S / 2) - fcy) * p
     k1 = 2 * BUB_R / S
     k = math.exp(math.log(k1) * p) * q
     cx = fcx + (BUB_C[0] - fcx) * p
@@ -385,6 +397,11 @@ def draw_face(ctx, frame, fi, v):
     rad = BUB_R * q
     hw = hw0 + (rad - hw0) * p
     hh = hh0 + (rad - hh0) * p
+    vx, vy = cx, cy                    # where the tracked face point lands; the window below may be off-centre
+    if 0 < p < 1:                    # while shrinking, the window never opens wider than the scaled video
+        wx0, wx1 = max(cx - hw, vx - k * fcx), min(cx + hw, vx + k * (W - fcx))
+        wy0, wy1 = max(cy - hh, vy - k * fcy), min(cy + hh, vy + k * (H - fcy))
+        cx, cy, hw, hh = (wx0 + wx1) / 2, (wy0 + wy1) / 2, (wx1 - wx0) / 2, (wy1 - wy0) / 2
     rr = rad * p * BUB_CORNER          # 1 = circle, ~0.15 = square with rounded corners
     surf = cairo.ImageSurface.create_for_data(memoryview(frame).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)
     if p > 0.02:     # soft shadow/glow behind the bubble
@@ -396,7 +413,7 @@ def draw_face(ctx, frame, fi, v):
     ctx.save()
     rounded_rect(ctx, cx, cy, hw, hh, rr)
     ctx.clip()
-    ctx.translate(cx, cy)
+    ctx.translate(vx, vy)
     ctx.scale(k, k)
     ctx.translate(-fcx, -fcy)
     ctx.set_source_surface(surf, 0, 0)
@@ -408,7 +425,7 @@ def draw_face(ctx, frame, fi, v):
         ctx.set_source_rgba(1, 1, 1, 0.95 * p * min(1, q * 1.5))
         ctx.set_line_width(5)
         ctx.stroke()
-    if po > 0.001 and MASKS is not None and p > 0.98:
+    if po > 0.001 and MASKS is not None and (p > 0.98 or POPOUT.get('from') != 'countdown'):
         # break the frame: head, arms and hands (popout mask = hair + skin, no clothes) are drawn
         # again on top of the ring, so they come out of the circle while the shirt and shoulders stay
         # inside. Nothing pops out below the cut line (cy + cut * R), so hands at the waist don't float.
@@ -420,16 +437,16 @@ def draw_face(ctx, frame, fi, v):
         person = (frame.astype(np.uint16) * mk[..., None] // 255).astype(np.uint8)
         person[..., 3] = mk.astype(np.uint8)
         ps = cairo.ImageSurface.create_for_data(memoryview(person).cast('B'), cairo.FORMAT_ARGB32, W, H, W * 4)
-        cut = cy + POPOUT.get('cut', 0.0) * rad
+        cut = cy + POPOUT.get('cut', 0.0) * (rad if p >= 1 else hh)
         fe = POPOUT.get('feather', 30.0)
         ctx.save()
-        ctx.translate(cx, cy)
+        ctx.translate(vx, vy)
         ctx.scale(k, k)
         ctx.translate(-fcx, -fcy)
         ctx.set_source_surface(ps, 0, 0)
         ctx.get_source().set_filter(cairo.FILTER_GOOD)
-        y0 = fcy + (cut - fe - cy) / k
-        y1 = fcy + (cut + fe - cy) / k
+        y0 = fcy + (cut - fe - vy) / k
+        y1 = fcy + (cut + fe - vy) / k
         g = cairo.LinearGradient(0, y0, 0, y1)
         a_ = min(1.0, q * 1.5)
         g.add_color_stop_rgba(0, 0, 0, 0, a_)
@@ -509,9 +526,13 @@ def frame_at(f, hook=None):
     t_ln = CD0 if FULL else V_Q                     # the chart lines leave when the countdown / the question starts
     if V_AUR + 0.15 < v < t_ln + 0.1:
         rv = R.typed(CHART_LINES, seg(v, V_AUR + 0.2, max(V_AUR + 0.5, min(V_AUR + 1.1, t_ln - 0.35))))   # fully typed before the zoom
-        a = 1 - seg(v, t_ln - 0.15, t_ln)
+        t_off = HOOK_LINE2['at'] if HOOK_LINE2 else t_ln
+        a = 1 - seg(v, t_off - 0.15, t_off)
         for k, T in enumerate(CHART_T):
             T.draw(ctx, W / 2, 474 + k * 53, 'c', reveal=rv[k], alpha=a)
+        if HOOK_LINE2 and v > HOOK_LINE2['at']:
+            s, a = pop(v, HOOK_LINE2['at'])
+            put(ctx, SP_LINE2, W / 2, 492, s, a * (1 - seg(v, t_ln - 0.35, t_ln - 0.2)))   # gone before the timer box draws
     if V_Q < v < CD_END + 0.3:
         s, a = pop(v, ZQ + 0.3 if FULL else PJ.get('T_QTEXT', V_Q + 0.17))
         q_args = (SP_QUESTION, *Q_XY, s, a * (1 - seg(v, CD_END, CD_END + 0.12)))
@@ -555,7 +576,7 @@ def frame_at(f, hook=None):
         put(ctx, *q_args)
     if v < V_AUR + 0.2:
         s, a = pop(v, T_HOOKTXT)
-        put(ctx, SP_HOOK, W / 2, 1140, s, a * (1 - seg(v, V_AUR, V_AUR + 0.18)))
+        put(ctx, SP_HOOK, W / 2, HOOK_Y, s, a * (1 - seg(v, V_AUR, V_AUR + 0.18)))
     surf.flush()
     out[..., 3] = 255
     return out

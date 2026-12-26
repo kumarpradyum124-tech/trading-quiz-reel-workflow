@@ -433,3 +433,29 @@ Each entry has the same parts:
 - **What happened:** at 2.4x the profile bars ran up behind TRADING QUIZ and out of the safe zone, and the POC label was cut at the right edge.
 - **Cost:** one round of stills; no render.
 - **Rule:** the bars now fade out above y 530 by themselves. For the label, place the view so that the profile's `right` candle lands at x 880 or less at 2.4x (x 930 or less near 1x).
+
+## 2026-12-26 (Break and retest, first avatar hook)
+
+(L24-L29 of the avatar-hook project are in PR 15 under the same numbers as other lessons here; renumber them when both are merged.)
+
+### L60. A close-up avatar left empty edges in the face bubble
+- **What happened:** the HeyGen look is framed much closer than the phone hooks. The bubble crop (2.15 x the face width) came out wider than the video, so the circle showed black strips at the sides and bottom, and the shrinking frame opened wider than the picture.
+- **Cost:** two rounds of stills; no render.
+- **Rule:** `compose.py` now keeps the crop and the shrinking window inside the video. For this look set `HOOK_Y` 345 (text on the wall above the head, not on the mouth) and `POPOUT.face_up` 0.24 (keeps about 50 px between the hair and the question).
+
+### L61. An avatar hook needs its own silent hold and its clean render
+- **What happened:** the delivered hook had text burned in, which would have shrunk into the bubble with the face, and it ended 0.3 s after the last word, so there was nothing for the countdown.
+- **Cost:** 1 short HeyGen clip; no round trip.
+- **Rule:**
+  - take the clean render from HeyGen (`lookup_videos`) and check that it is the same picture; draw the text in `compose.py` (`hook_text`, `chart_lines`, `hook_line2` for a second line in hooks over about 3 s)
+  - for the countdown, reuse library B005; for a new look, make a clip lip-synced to 4.6 s of silence with the motion prompt "Silent, lips closed the whole time, waiting for an answer"
+
+### L62. Montserrat (latin) has no arrow glyph
+- **What happened:** "RESISTANCE → SUPPORT" showed an empty box instead of the arrow.
+- **Cost:** one round of stills; no render.
+- **Rule:** use words in name pills ("RESISTANCE BANA SUPPORT"), and read every new label on a still.
+
+### L63. The circle cut the head in half while the hook was still being spoken
+- **What happened:** the head only broke out of the circle at the countdown. Since the full-chart opening (L55-L57) the creator talks inside the circle for 1.5-3 s before that, and the ring cropped the hair and forehead. The creator said: "my face is half seen".
+- **Cost:** a second version (v2).
+- **Rule:** `compose.py` now lifts the head out as the circle forms (`V_AUR` + 0.15 to + 0.6), and `POPOUT.lead` is ignored. Check bubble crops every 0.1 s while the circle forms and every 0.4 s until the countdown. `"from": "countdown"` in `POPOUT` is only for re-rendering older reels.

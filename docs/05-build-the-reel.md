@@ -46,7 +46,7 @@ apt-get update -qq && apt-get install -y libegl1 libgles2 && pip install --break
 curl -sSLfo models/selfie_multiclass.tflite https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
 python3 <repo>/src/segment_person.py in/hook.mp4 <HOOK_T0> <hook_need> models/selfie_multiclass.tflite   # -> person_masks.npy
 ```
-During the countdown the face moves up in the bubble (`face_up`) and the person is drawn again on top of the ring above the bubble's centre line (soft `feather`), so the head and hands come out of the circle.
+From the moment the bubble forms until the countdown ends (LESSONS L63), the face moves up in the bubble (`face_up`) and the person is drawn again on top of the ring above the bubble's centre line (soft `feather`), so the head and hands come out of the circle.
 
 ## 4. Timeline: `compose.py timeline`
 Put the per-project knobs in **`project.json`** in the work folder (example: `projects/2026-12-14-double-top/project.json`): `HOOK_T0`, `V_AUR`, `V_Q`, `T_HOOKTXT`, `T_QTEXT`, `ZOOM_Q`, `QUESTION_Y`, `HOOK_CUTS`, `END_VIEW`, `POPOUT` and `anchors` (offsets inside each clip for circles, lines, captions, pattern label, breakout, answer, comment, follow). Missing keys fall back to the 2026-12-13 rules below. The pattern label and answer come from `pattern_name` and `answer` in the chart config.
@@ -98,6 +98,7 @@ Camera segments:
 - The zoom (`quiz_all`) stretches the **time axis only**; the price axis is fitted so the whole profile stays on screen (LESSONS L56). BUY / SELL sit between the last candle and the profile, and the countdown box goes to the emptiest spot on the left by itself.
 - `V_Q`, `ZOOM_Q`, `T_QTEXT`, `BUBBLE`, `QUESTION_X` and `QUESTION_Y` in `project.json` are ignored (the bubble is 138 px at y 1340, the question at y 1046; `FULL_QUESTION_Y` moves it).
 - `hook_need` in `timeline.json` is the length `in/hook.mp4` must reach (hook + about 3.4 s of B-roll).
+- Hooks over about 3 s: `hook_line2` `{"text": "Jaldi batao… *BUY* ya ~SELL?~", "at": 2.97}` replaces `chart_lines` at that time. `HOOK_Y` moves the hook text (345 for the HeyGen avatar look, LESSONS L60).
 - `compose.py` stops if the chart has no `"timeframe"`.
 - To re-render a reel made before 2026-12-25 as it was, set `"OLD_OPENING": true` in its `project.json`. Never copy that into a new reel.
 
